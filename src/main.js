@@ -71,6 +71,7 @@ window.addEventListener('keyup', e => {
 let carRef = null;
 let chase = null;
 let people = null;
+let lastState = 'chase';
 const missionEl = document.getElementById('mtitle');
 const distEl = document.getElementById('mdist');
 const caughtEl = document.getElementById('caught');
@@ -184,7 +185,7 @@ async function start() {
   };
   carRef = buildCar(scene, { ramps, blocked });
   chase = createChase(scene, data.roads, { start: [0, 30], campus: data.campus });
-  people = createPeople(scene, { campus: data.campus, buildings: data.buildings, count: 40, focus: [0, 30] });
+  people = createPeople(scene, { campus: data.campus, buildings: data.buildings, count: 64, focus: [0, 30] });
   window.__people = people;
   document.getElementById('load').classList.add('hide');
   animate();
@@ -285,6 +286,13 @@ function animate() {
     if (info.marker) {
       const d = Math.hypot(info.marker[0] - st.x, info.marker[1] - st.z);
       distEl.textContent = Math.round(d) + ' م للهروب';
+    }
+    if (info.state !== lastState) {
+      if (info.state === 'escaped') {
+        window.__game.add(250 + info.level * 150);
+        distEl.textContent = '+' + (250 + info.level * 150) + ' دولار';
+      }
+      lastState = info.state;
     }
     const caught = info.state === 'caught';
     caughtEl.classList.toggle('show', caught);
