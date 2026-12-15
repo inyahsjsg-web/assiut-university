@@ -349,7 +349,11 @@ export function buildWorld(scene, data, TEX) {
   }
 
   const round = [], palms = avenue.slice();
-  spots.forEach((sp, i) => (i % 3 === 1 ? palms : round).push(sp));
+  const onAvenue = (x, z) => Math.abs(x - AVENUE_X) < 11.5 && z < 46 && z > -418;
+  spots.forEach((sp, i) => {
+    if (onAvenue(sp[0], sp[1])) return;
+    (i % 3 === 1 ? palms : round).push(sp);
+  });
 
   const trunks = new THREE.InstancedMesh(trunkG, trunkM, round.length);
   const leaves = new THREE.InstancedMesh(leafG, leafM, round.length);
