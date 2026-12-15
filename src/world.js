@@ -432,5 +432,39 @@ export function buildWorld(scene, data, TEX) {
   });
   scene.add(benches);
 
+  // parked cars on the verge, facing along the avenue
+  const parkedSpots = [];
+  for (let z = 26; z > -398; z -= 58) {
+    parkedSpots.push([AVENUE_X - 13.2, z, 0]);
+    parkedSpots.push([AVENUE_X + 13.2, z - 29, Math.PI]);
+  }
+  const pBodyParts = [];
+  const pbG = new THREE.BoxGeometry(1.72, 0.6, 4.0); pbG.translate(0, 0.62, 0); pBodyParts.push(pbG);
+  const pcG = new THREE.BoxGeometry(1.56, 0.52, 2.0); pcG.translate(0, 1.16, -0.15); pBodyParts.push(pcG);
+  const parkedBodyG = mergeGeoms(pBodyParts);
+  const wheelParts = [];
+  for (const wx of [-0.82, 0.82]) for (const wz of [1.32, -1.32]) {
+    const wG = new THREE.CylinderGeometry(0.33, 0.33, 0.24, 8);
+    wG.rotateZ(Math.PI / 2); wG.translate(wx, 0.33, wz); wheelParts.push(wG);
+  }
+  const pGlassG = new THREE.BoxGeometry(1.58, 0.34, 2.04); pGlassG.translate(0, 1.2, -0.15);
+  wheelParts.push(pGlassG);
+  const parkedWheelG = mergeGeoms(wheelParts);
+  const parkedM = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.25 });
+  const parkedWheelM = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.85 });
+  const PARKED_TONES = [0xb7bcc0, 0x8e2f2a, 0x2f4a6b, 0xd8d2c4, 0x3a3f45, 0x6d7f5a, 0xc9a24a];
+  const parkedBody = new THREE.InstancedMesh(parkedBodyG, parkedM, parkedSpots.length);
+  const parkedWheels = new THREE.InstancedMesh(parkedWheelG, parkedWheelM, parkedSpots.length);
+  parkedBody.castShadow = true;
+  parkedSpots.forEach(([x, z, ry], i) => {
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z),
+      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(1, 1, 1));
+    parkedBody.setMatrixAt(i, m);
+    parkedWheels.setMatrixAt(i, m);
+    col.setHex(PARKED_TONES[i % PARKED_TONES.length]);
+    parkedBody.setColorAt(i, col);
+  });
+  scene.add(parkedBody); scene.add(parkedWheels);
+
   return { shapes, treeSpots: spots };
 }

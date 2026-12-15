@@ -54,8 +54,7 @@ Managerial building: -226,-253
 - Generic buildings cycle five glass tones and nine wall tones so neighbouring blocks differ.
 
 ## Next, in order
-1. Parked cars along the avenue kerb (static, instanced) and a few on faculty forecourts.
-2. Gate end: guard booth, barrier arm, campus sign board on the arch piers.
+1. Gate end: guard booth, barrier arm, campus sign board on the arch piers.
 3. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
 4. Speed-bump ramps on the avenue (the faculty forecourt ramps already work).
 
