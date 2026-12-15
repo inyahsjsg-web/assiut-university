@@ -60,7 +60,8 @@ export function buildCar(scene, opts = {}) {
   car.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   scene.add(car);
 
-  const state = { x: 0, z: 30, heading: 0, speed: 0, steer: 0, wheelSpin: 0, nitro: 1, boosting: false, y: 0, vy: 0, air: false, land: 0, crash: 0 };
+  const st0 = opts.start || [0, 30];
+  const state = { x: st0[0], z: st0[1], heading: 0, speed: 0, steer: 0, wheelSpin: 0, nitro: 1, boosting: false, y: 0, vy: 0, air: false, land: 0, crash: 0 };
 
   function update(dt, input) {
     const boosting = !!input.nitro && state.nitro > 0.02 && state.speed > 2;

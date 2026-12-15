@@ -90,6 +90,8 @@ const GLASS_TONES = [[0.28, 0.38, 0.46], [0.22, 0.31, 0.38], [0.34, 0.42, 0.48]]
 
 const MODELLED = new Set(['كلية الهندسة', 'Faculty of Law and Commerce', 'كلية طب أسنان', 'Faculty of Medicine']);
 
+export const AVENUE_X = -16;
+
 export function buildWorld(scene, data, TEX) {
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(4000, 4000),
@@ -342,7 +344,7 @@ export function buildWorld(scene, data, TEX) {
   for (let z = 44; z > -412; z -= 16) {
     for (const sx of [-1, 1]) {
       if (Math.random() < 0.18) continue;
-      avenue.push([sx * (12.8 + Math.random() * 2.4), z + (Math.random() - 0.5) * 3]);
+      avenue.push([AVENUE_X + sx * (12.8 + Math.random() * 2.4), z + (Math.random() - 0.5) * 3]);
     }
   }
 

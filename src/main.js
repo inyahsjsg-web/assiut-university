@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { loadTextures, TEX } from './tex.js';
-import { buildWorld } from './world.js';
+import { buildWorld, AVENUE_X } from './world.js';
 import { buildGate } from './gate.js';
 import { buildCar } from './car.js';
 import { facultyBlock, bandBlock } from './facade.js';
@@ -122,7 +122,7 @@ async function start() {
   const data = await fetch('data/campus.json').then(r => r.json());
   const paths = await fetch('data/paths.json').then(r => r.json());
   data.roads.push(...paths);
-  data.roads.push({ t: 'main', w: 16, p: [[0, 46], [0, -420]] });
+  data.roads.push({ t: 'main', w: 16, p: [[AVENUE_X, 46], [AVENUE_X, -420]] });
   data.roads.push({ t: 'street', w: 15, p: [[-280, 40], [280, 40]] });
   window.__roads = data.roads;
   window.__buildings = data.buildings;
@@ -132,11 +132,13 @@ async function start() {
   const lawnMat = new THREE.MeshStandardMaterial({ color: 0x5d7a37, roughness: 1 });
   for (const s of [-1, 1]) {
     const walk = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 458), walkMat);
-    walk.position.set(s * 9.3, 0.19, -184); walk.receiveShadow = true; scene.add(walk);
+    walk.position.set(AVENUE_X + s * 9.3, 0.19, -184); walk.receiveShadow = true; scene.add(walk);
     const lawn = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.08, 458), lawnMat);
-    lawn.position.set(s * 14.9, 0.03, -184); lawn.receiveShadow = true; scene.add(lawn);
+    lawn.position.set(AVENUE_X + s * 14.9, 0.03, -184); lawn.receiveShadow = true; scene.add(lawn);
   }
-  buildGate(scene, TEX);
+  const gateG = buildGate(scene, TEX);
+  gateG.position.x = AVENUE_X;
+  scene.add(gateG);
   const stone = new THREE.MeshStandardMaterial({ color: 0xcfc4ae, roughness: 0.92 });
   const glassM = new THREE.MeshStandardMaterial({ color: 0x7f97a8, roughness: 0.15, metalness: 0.15, emissive: 0x1b2a34, emissiveIntensity: 0.6 });
   const trimM = new THREE.MeshStandardMaterial({ color: 0xe8dfcc, roughness: 0.9 });
@@ -184,8 +186,8 @@ async function start() {
     scene.add(wing);
   }
   const ramps = [
-    { x: 0, z: -150, w: 16, d: 9, rot: 0 },
-    { x: 0, z: -310, w: 16, d: 9, rot: 0 },
+    { x: AVENUE_X, z: -150, w: 16, d: 9, rot: 0 },
+    { x: AVENUE_X, z: -310, w: 16, d: 9, rot: 0 },
     { x: -70, z: 40, w: 15, d: 9, rot: Math.PI / 2 },
     { x: -420, z: -58, w: 11, d: 8, rot: 0.55 },
   ];
@@ -195,9 +197,9 @@ async function start() {
     for (let i = 0; i < bpolys.length; i++) if (pointInPolyLocal(x, z, bpolys[i])) return true;
     return false;
   };
-  carRef = buildCar(scene, { ramps, blocked });
-  chase = createChase(scene, data.roads, { start: [0, 30], campus: data.campus });
-  people = createPeople(scene, { campus: data.campus, buildings: data.buildings, count: 64, focus: [0, 30] });
+  carRef = buildCar(scene, { ramps, blocked, start: [AVENUE_X, 30] });
+  chase = createChase(scene, data.roads, { start: [AVENUE_X, 30], campus: data.campus });
+  people = createPeople(scene, { campus: data.campus, buildings: data.buildings, count: 64, focus: [AVENUE_X, 30] });
   window.__people = people;
   document.getElementById('load').classList.add('hide');
   animate();
