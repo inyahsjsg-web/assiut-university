@@ -89,20 +89,32 @@ function pointInPolyLocal(x, z, poly) {
 
 function makeRamp(r) {
   const h = 1.5;
-  const shape = new THREE.Shape();
-  shape.moveTo(-r.d / 2, 0);
-  shape.lineTo(r.d / 2, 0);
-  shape.lineTo(r.d / 2, h);
-  shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: r.w, bevelEnabled: false });
-  geo.translate(0, 0, -r.w / 2);
-  geo.rotateY(-Math.PI / 2);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xb9b2a4, roughness: 0.95 });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(r.x, 0.16, r.z);
-  mesh.rotation.y = r.rot;
-  mesh.castShadow = true; mesh.receiveShadow = true;
-  return mesh;
+  const g = new THREE.Group();
+  const L = Math.hypot(r.d, h);
+  const a = Math.atan2(h, r.d);
+  const asphalt = new THREE.MeshStandardMaterial({ color: 0x3a3936, roughness: 0.98 });
+  const paint = new THREE.MeshStandardMaterial({ color: 0xefece2, roughness: 0.9 });
+  const slope = new THREE.Mesh(new THREE.BoxGeometry(r.w, 0.3, L), asphalt);
+  slope.rotation.x = a;
+  slope.position.y = h / 2;
+  slope.castShadow = true; slope.receiveShadow = true;
+  g.add(slope);
+  for (const sx of [-1, 1]) {
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.34, L * 0.94), paint);
+    stripe.rotation.x = a;
+    stripe.position.set(sx * (r.w / 2 - 0.75), h / 2 + 0.02, 0);
+    g.add(stripe);
+  }
+  const back = new THREE.Mesh(new THREE.BoxGeometry(r.w, h, 0.5), asphalt);
+  back.position.set(0, h / 2, -r.d / 2 + 0.25);
+  back.castShadow = true; back.receiveShadow = true;
+  g.add(back);
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(r.w, 0.16, 0.5), paint);
+  lip.position.set(0, h - 0.08, -r.d / 2 + 0.25);
+  g.add(lip);
+  g.position.set(r.x, 0.16, r.z);
+  g.rotation.y = r.rot;
+  return g;
 }
 
 async function start() {
@@ -115,14 +127,14 @@ async function start() {
   window.__roads = data.roads;
   window.__buildings = data.buildings;
   buildWorld(scene, data, TEX);
-  // avenue: kerbed sidewalks and lawn borders so the campus reads as a campus
+  // avenue: continuous kerb strips and lawn borders
   const walkMat = new THREE.MeshStandardMaterial({ color: 0xd6d1c4, roughness: 0.95 });
   const lawnMat = new THREE.MeshStandardMaterial({ color: 0x5d7a37, roughness: 1 });
   for (const s of [-1, 1]) {
-    const walk = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 466), walkMat);
-    walk.position.set(s * 9.6, 0.07, -187); walk.receiveShadow = true; scene.add(walk);
-    const lawn = new THREE.Mesh(new THREE.BoxGeometry(10, 0.1, 466), lawnMat);
-    lawn.position.set(s * 16, 0.05, -187); lawn.receiveShadow = true; scene.add(lawn);
+    const walk = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 458), walkMat);
+    walk.position.set(s * 9.3, 0.19, -184); walk.receiveShadow = true; scene.add(walk);
+    const lawn = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.08, 458), lawnMat);
+    lawn.position.set(s * 14.9, 0.03, -184); lawn.receiveShadow = true; scene.add(lawn);
   }
   buildGate(scene, TEX);
   const stone = new THREE.MeshStandardMaterial({ color: 0xcfc4ae, roughness: 0.92 });
