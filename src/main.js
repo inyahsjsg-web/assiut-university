@@ -5,6 +5,7 @@ import { buildGate } from './gate.js';
 import { buildCar } from './car.js';
 import { facultyBlock } from './facade.js';
 import { createChase } from './chase.js';
+import { createPeople } from './people.js';
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -69,6 +70,7 @@ window.addEventListener('keyup', e => {
 
 let carRef = null;
 let chase = null;
+let people = null;
 const missionEl = document.getElementById('mtitle');
 const distEl = document.getElementById('mdist');
 const caughtEl = document.getElementById('caught');
@@ -92,6 +94,8 @@ async function start() {
   scene.add(eng);
   carRef = buildCar(scene);
   chase = createChase(scene, data.roads, { start: [0, 30], campus: data.campus });
+  people = createPeople(scene, { campus: data.campus, buildings: data.buildings, count: 40, focus: [0, 30] });
+  window.__people = people;
   document.getElementById('load').classList.add('hide');
   animate();
   window.__ready = true;
@@ -162,6 +166,7 @@ function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
   const st = carRef.update(dt, input);
+  window.__st = st;
   if (freeCam) {
     camera.position.set(freeCam[0], freeCam[1], freeCam[2]);
     camera.lookAt(freeCam[3], freeCam[4], freeCam[5]);
@@ -182,6 +187,7 @@ function animate() {
   if (chase) {
     info = chase.update(dt, st);
     window.__chaseInfo = info; window.__st = st;
+    if (people) people.update(dt, [{ x: st.x, z: st.z }, ...info.cars.map(c => ({ x: c[0], z: c[1] }))]);
     if (info.marker) {
       const d = Math.hypot(info.marker[0] - st.x, info.marker[1] - st.z);
       distEl.textContent = Math.round(d) + ' م للهروب';
