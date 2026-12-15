@@ -1,0 +1,141 @@
+import * as THREE from 'three';
+
+export const TEX = {};
+
+function noiseCanvas(size, base, spread, speckle) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  const [r, g, b] = base;
+  for (let i = 0; i < size * size; i++) {
+    const n = (Math.random() - 0.5) * spread;
+    img.data[i * 4] = r + n;
+    img.data[i * 4 + 1] = g + n;
+    img.data[i * 4 + 2] = b + n;
+    img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  if (speckle) {
+    for (let i = 0; i < size * 2; i++) {
+      const x = Math.random() * size, y = Math.random() * size, s = Math.random() * 2 + 0.5;
+      ctx.fillStyle = `rgba(${20 + Math.random() * 60 | 0},${20 + Math.random() * 60 | 0},${20 + Math.random() * 60 | 0},${Math.random() * 0.5})`;
+      ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill();
+    }
+  }
+  return c;
+}
+
+function makeAsphalt() {
+  const size = 512;
+  const c = noiseCanvas(size, [58, 58, 62], 24, true);
+  const ctx = c.getContext('2d');
+  // cracks
+  ctx.strokeStyle = 'rgba(12,12,14,0.55)';
+  for (let i = 0; i < 26; i++) {
+    ctx.lineWidth = Math.random() * 1.6 + 0.4;
+    ctx.beginPath();
+    let x = Math.random() * size, y = Math.random() * size;
+    ctx.moveTo(x, y);
+    for (let s = 0; s < 5; s++) { x += (Math.random() - 0.5) * 90; y += (Math.random() - 0.5) * 90; ctx.lineTo(x, y); }
+    ctx.stroke();
+  }
+  // faint patches
+  for (let i = 0; i < 14; i++) {
+    ctx.fillStyle = `rgba(${Math.random() > .5 ? 70 : 18},${Math.random() > .5 ? 70 : 18},${20},0.06)`;
+    ctx.beginPath(); ctx.arc(Math.random() * size, Math.random() * size, 30 + Math.random() * 70, 0, 7); ctx.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeGround() {
+  const c = noiseCanvas(512, [196, 178, 148], 22, true);
+  const ctx = c.getContext('2d');
+  for (let i = 0; i < 40; i++) {
+    ctx.fillStyle = `rgba(${150 + Math.random() * 40 | 0},${140 + Math.random() * 30 | 0},${110 + Math.random() * 30 | 0},0.25)`;
+    ctx.beginPath(); ctx.arc(Math.random() * 512, Math.random() * 512, 20 + Math.random() * 60, 0, 7); ctx.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeTile() {
+  const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#b9b3a7'; ctx.fillRect(0, 0, s, s);
+  const n = 4, step = s / n;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const v = 178 + Math.random() * 20 | 0;
+    ctx.fillStyle = `rgb(${v},${v - 4},${v - 12})`;
+    ctx.fillRect(x * step + 1.5, y * step + 1.5, step - 3, step - 3);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeBrick() {
+  const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#8d5a44'; ctx.fillRect(0, 0, s, s);
+  const bh = 16, bw = 42;
+  for (let row = 0; row * bh < s; row++) {
+    for (let col = -1; col * bw < s; col++) {
+      const x = col * bw + (row % 2 ? bw / 2 : 0), y = row * bh;
+      const v = 20 * Math.random();
+      ctx.fillStyle = `rgb(${150 + v | 0},${86 + v | 0},${64 + v | 0})`;
+      ctx.fillRect(x + 1, y + 1, bw - 2, bh - 2);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeConcrete() {
+  const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#efece4'; ctx.fillRect(0, 0, s, s);
+  for (let i = 0; i < 9000; i++) {
+    const v = 220 + Math.random() * 30 | 0;
+    ctx.fillStyle = `rgba(${v},${v - 2},${v - 8},0.35)`;
+    ctx.fillRect(Math.random() * s, Math.random() * s, 2, 2);
+  }
+  ctx.strokeStyle = 'rgba(190,186,176,0.5)'; ctx.lineWidth = 1;
+  for (let y = 0; y < s; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke(); }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+export async function loadTextures() {
+  const loader = new THREE.TextureLoader();
+  const files = {
+    admin: 'tex/facade_admin.jpg',
+    medicine: 'tex/facade_medicine.jpg',
+    cream: 'tex/facade_cream.jpg',
+    balcony: 'tex/facade_brick.jpg',
+    gate: 'tex/gate_white.jpg',
+  };
+  await Promise.all(Object.entries(files).map(([k, u]) => new Promise((res) => {
+    loader.load(u, (t) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      TEX[k] = t; res();
+    }, undefined, () => { TEX[k] = null; res(); });
+  })));
+  TEX.asphalt = makeAsphalt();
+  TEX.ground = makeGround();
+  TEX.tile = makeTile();
+  TEX.brick = makeBrick();
+  TEX.concrete = makeConcrete();
+  return TEX;
+}

@@ -1,0 +1,110 @@
+import * as THREE from 'three';
+import { loadTextures, TEX } from './tex.js';
+import { buildWorld } from './world.js';
+import { buildGate } from './gate.js';
+import { buildCar } from './car.js';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.02;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xd6cdb8, 200, 1100);
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 4000);
+
+const skyGeo = new THREE.SphereGeometry(2000, 32, 16);
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { top: { value: new THREE.Color(0x4f8fd0) }, bot: { value: new THREE.Color(0xe9dcc2) } },
+  vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: 'varying vec3 vP; uniform vec3 top; uniform vec3 bot; void main(){ float h = normalize(vP).y; float t = clamp(h*1.7+0.12,0.0,1.0); gl_FragColor = vec4(mix(bot,top,t),1.0); }'
+});
+scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+const hemi = new THREE.HemisphereLight(0xcfe0ff, 0xb39a74, 0.85);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d6, 2.5);
+sun.position.set(-140, 170, 110);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+const sc = sun.shadow.camera;
+sc.left = -110; sc.right = 110; sc.top = 110; sc.bottom = -110; sc.near = 1; sc.far = 600;
+sun.shadow.bias = -0.0006;
+scene.add(sun);
+scene.add(sun.target);
+
+const input = { gas: false, brake: false, left: false, right: false };
+function bind(id, key) {
+  const el = document.getElementById(id);
+  const on = e => { e.preventDefault(); input[key] = true; };
+  const off = e => { e.preventDefault(); input[key] = false; };
+  el.addEventListener('pointerdown', on);
+  el.addEventListener('pointerup', off);
+  el.addEventListener('pointercancel', off);
+  el.addEventListener('pointerleave', off);
+}
+bind('bg', 'gas'); bind('bb', 'brake'); bind('bl', 'left'); bind('br', 'right');
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp' || e.key === 'w') input.gas = true;
+  if (e.key === 'ArrowDown' || e.key === 's') input.brake = true;
+  if (e.key === 'ArrowLeft' || e.key === 'a') input.left = true;
+  if (e.key === 'ArrowRight' || e.key === 'd') input.right = true;
+});
+window.addEventListener('keyup', e => {
+  if (e.key === 'ArrowUp' || e.key === 'w') input.gas = false;
+  if (e.key === 'ArrowDown' || e.key === 's') input.brake = false;
+  if (e.key === 'ArrowLeft' || e.key === 'a') input.left = false;
+  if (e.key === 'ArrowRight' || e.key === 'd') input.right = false;
+});
+
+let carRef = null;
+
+async function start() {
+  await loadTextures();
+  const data = await fetch('data/campus.json').then(r => r.json());
+  data.roads.push({ t: 'main', w: 16, p: [[0, 46], [0, -420]] });
+  data.roads.push({ t: 'street', w: 15, p: [[-280, 40], [280, 40]] });
+  buildWorld(scene, data, TEX);
+  buildGate(scene, TEX);
+  carRef = buildCar(scene);
+  document.getElementById('load').classList.add('hide');
+  animate();
+  window.__ready = true;
+}
+
+const clock = new THREE.Clock();
+const camPos = new THREE.Vector3(0, 5.2, 44);
+const lookAt = new THREE.Vector3(0, 1.5, 20);
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const st = carRef.update(dt, input);
+  const fx = Math.sin(st.heading), fz = -Math.cos(st.heading);
+  const tx = st.x - fx * 11, tz = st.z - fz * 11;
+  camPos.lerp(new THREE.Vector3(tx, 5.2, tz), Math.min(1, dt * 4));
+  camera.position.copy(camPos);
+  lookAt.lerp(new THREE.Vector3(st.x + fx * 7, 1.7, st.z + fz * 7), Math.min(1, dt * 6));
+  camera.lookAt(lookAt);
+  sun.target.position.set(st.x, 0, st.z);
+  sun.position.set(st.x - 140, 170, st.z + 110);
+  document.getElementById('speed').textContent = Math.round(Math.abs(st.speed) * 3.6);
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+});
+
+start().catch(e => {
+  document.getElementById('load').textContent = 'خطأ: ' + e.message;
+  console.error(e);
+});

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101418">
+<title>جامعة أسيوط - لعبة التاكسي</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0d1117;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;}
+  #c{display:block;width:100vw;height:100vh;}
+  #hud{position:fixed;left:0;right:0;top:0;padding:8px 12px;display:flex;justify-content:space-between;
+    align-items:flex-start;color:#fff;font-size:13px;pointer-events:none;text-shadow:0 1px 3px #000a}
+  #badge{background:#0009;border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
+  #speed{background:#0009;border-radius:8px;padding:3px 10px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+  #pad{position:fixed;left:0;right:0;bottom:0;height:0;}
+  .btn{position:fixed;bottom:18px;width:74px;height:74px;border-radius:50%;background:#ffffff22;
+    border:2px solid #ffffff55;color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+  .btn:active{background:#ffffff55}
+  #bl{left:16px} #br{left:104px} #bb{right:104px} #bg{right:16px}
+  #load{position:fixed;inset:0;background:#0d1117;color:#cfd8e3;display:flex;align-items:center;justify-content:center;
+    font-size:15px;letter-spacing:.5px;transition:opacity .4s}
+  #load.hide{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><div id="badge">جامعة أسيوط · U1</div><div id="speed">0</div></div>
+<button class="btn" id="bl">◀</button><button class="btn" id="br">▶</button>
+<button class="btn" id="bb">▼</button><button class="btn" id="bg">▲</button>
+<div id="load">جاري تحميل الجامعة…</div>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

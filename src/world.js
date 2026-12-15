@@ -1,0 +1,253 @@
+import * as THREE from 'three';
+
+class Acc {
+  constructor() { this.pos = []; this.nor = []; this.uv = []; this.idx = []; }
+  _add(p, n, uv) { this.pos.push(p[0], p[1], p[2]); this.nor.push(n[0], n[1], n[2]); this.uv.push(uv[0], uv[1]); }
+  quad(a, b, c, d, n, uvs) {
+    const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    if (cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] < 0) { const t = b; b = d; d = t; const u = uvs[1]; uvs[1] = uvs[3]; uvs[3] = u; }
+    const base = this.pos.length / 3;
+    this._add(a, n, uvs[0]); this._add(b, n, uvs[1]); this._add(c, n, uvs[2]); this._add(d, n, uvs[3]);
+    this.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  tri(a, b, c, n, uvs) {
+    const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    if (cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] < 0) { const t = b; b = c; c = t; const u = uvs[1]; uvs[1] = uvs[2]; uvs[2] = u; }
+    const base = this.pos.length / 3;
+    this._add(a, n, uvs[0]); this._add(b, n, uvs[1]); this._add(c, n, uvs[2]);
+    this.idx.push(base, base + 1, base + 2);
+  }
+  geo() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    g.setIndex(this.idx);
+    return g;
+  }
+  get empty() { return this.pos.length === 0; }
+}
+
+function signedArea(poly) {
+  let a = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], q = poly[(i + 1) % poly.length];
+    a += p[0] * q[1] - q[0] * p[1];
+  }
+  return a / 2;
+}
+
+function pointInPoly(x, z, poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], zi = poly[i][1], xj = poly[j][0], zj = poly[j][1];
+    if (((zi > z) !== (zj > z)) && (x < (xj - xi) * (z - zi) / (zj - zi + 1e-12) + xi)) c = !c;
+  }
+  return c;
+}
+
+const TILE = { admin: { w: 42, h: 17 }, medicine: { w: 44, h: 17 }, cream: { w: 38, h: 20 }, balcony: { w: 30, h: 22 }, brick: { w: 24, h: 14 } };
+
+function texFor(name) {
+  const n = (name || '').toLowerCase();
+  if (n.includes('medicine') || n.includes('طب') || n.includes('dent') || n.includes('أسنان') || n.includes('اسنان')) return 'medicine';
+  if (n.includes('law') || n.includes('commerce') || n.includes('حقوق') || n.includes('managerial')) return 'admin';
+  if (n.includes('engineer') || n.includes('هندسة')) return 'balcony';
+  if (n.includes('hospital') || n.includes('مستشف')) return 'brick';
+  return 'cream';
+}
+
+function polyMesh(poly, y, material) {
+  const acc = new Acc();
+  const contour = poly.map(p => new THREE.Vector2(p[0], p[1]));
+  let tris = [];
+  try { tris = THREE.ShapeUtils.triangulateShape(contour, []); } catch (e) { tris = []; }
+  const minx = Math.min(...poly.map(p => p[0])), minz = Math.min(...poly.map(p => p[1]));
+  for (const t of tris) {
+    const a = poly[t[0]], b = poly[t[1]], c = poly[t[2]];
+    acc.tri([a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], [0, 1, 0],
+      [[(a[0] - minx) / 8, (a[1] - minz) / 8], [(b[0] - minx) / 8, (b[1] - minz) / 8], [(c[0] - minx) / 8, (c[1] - minz) / 8]]);
+  }
+  const m = new THREE.Mesh(acc.geo(), material);
+  m.receiveShadow = true;
+  return m;
+}
+
+export function buildWorld(scene, data, TEX) {
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(4000, 4000),
+    new THREE.MeshStandardMaterial({ map: TEX.ground, color: 0xb9ab8c, roughness: 1 })
+  );
+  TEX.ground.repeat.set(220, 220);
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  if (data.campus && data.campus.length > 5) {
+    const campusMat = new THREE.MeshStandardMaterial({ map: TEX.ground, color: 0x93a06a, roughness: 1 });
+    scene.add(polyMesh(data.campus, 0.02, campusMat));
+  }
+
+  const roadAcc = new Acc();
+  const dashXf = [];
+  for (const r of data.roads) {
+    const p = r.p, w = r.w;
+    let dist = 0;
+    for (let i = 0; i < p.length - 1; i++) {
+      const [x1, z1] = p[i], [x2, z2] = p[i + 1];
+      let dx = x2 - x1, dz = z2 - z1;
+      const len = Math.hypot(dx, dz);
+      if (len < 0.4) continue;
+      dx /= len; dz /= len;
+      const nx = dz, nz = -dx;
+      const a = [x1 + nx * w / 2, 0.16, z1 + nz * w / 2];
+      const b = [x2 + nx * w / 2, 0.16, z2 + nz * w / 2];
+      const c = [x2 - nx * w / 2, 0.16, z2 - nz * w / 2];
+      const d = [x1 - nx * w / 2, 0.16, z1 - nz * w / 2];
+      const v0 = dist / 7, v1 = (dist + len) / 7;
+      roadAcc.quad(a, b, c, d, [0, 1, 0], [[v0, 0], [v1, 0], [v1, w / 7], [v0, w / 7]]);
+      dist += len;
+      if (w >= 9) {
+        for (let s = 3; s < len - 3; s += 9) {
+          const cx = x1 + dx * s, cz = z1 + dz * s;
+          dashXf.push([cx, cz, Math.atan2(dx, dz)]);
+        }
+      }
+    }
+  }
+  window.__dbg = { roadVerts: roadAcc.pos.length, roadCount: data.roads.length };
+  if (!roadAcc.empty) {
+    const m = new THREE.Mesh(roadAcc.geo(), new THREE.MeshStandardMaterial({ map: TEX.asphalt, roughness: 0.95 }));
+    m.receiveShadow = true;
+    scene.add(m);
+  }
+  if (dashXf.length) {
+    const g = new THREE.PlaneGeometry(0.2, 2.8);
+    const mat = new THREE.MeshBasicMaterial({ color: 0xefece0 });
+    const inst = new THREE.InstancedMesh(g, mat, dashXf.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+    dashXf.forEach(([x, z, rot], i) => {
+      q.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, -rot, 'XYZ'));
+      m4.compose(new THREE.Vector3(x, 0.2, z), q, new THREE.Vector3(1, 1, 1));
+      inst.setMatrixAt(i, m4);
+    });
+    scene.add(inst);
+  }
+
+  {
+    const plaza = new THREE.Mesh(new THREE.PlaneGeometry(70, 55),
+      new THREE.MeshStandardMaterial({ map: TEX.tile, color: 0xa9a49a, roughness: 0.95 }));
+    TEX.tile.repeat.set(14, 11);
+    plaza.rotation.x = -Math.PI / 2;
+    plaza.position.set(0, 0.05, -28);
+    plaza.receiveShadow = true;
+    scene.add(plaza);
+  }
+
+  const groups = {};
+  const roofAcc = new Acc();
+  const parapetAcc = new Acc();
+  const shapes = [];
+  for (const b of data.buildings) {
+    let poly = b.p.slice();
+    if (signedArea(poly) < 0) poly.reverse();
+    shapes.push(poly);
+    const key = texFor(b.n);
+    const tile = TILE[key] || TILE.cream;
+    const acc = groups[key] || (groups[key] = new Acc());
+    const h = b.h;
+    for (let i = 0; i < poly.length; i++) {
+      const p1 = poly[i], p2 = poly[(i + 1) % poly.length];
+      const dx = p2[0] - p1[0], dz = p2[1] - p1[1];
+      const len = Math.hypot(dx, dz);
+      if (len < 0.5) continue;
+      const nx = dz / len, nz = -dx / len;
+      acc.quad([p1[0], 0, p1[1]], [p2[0], 0, p2[1]], [p2[0], h, p2[1]], [p1[0], h, p1[1]],
+        [nx, 0, nz], [[0, 0], [len / tile.w, 0], [len / tile.w, h / tile.h], [0, h / tile.h]]);
+      const o = 0.2, hp = h + 0.9;
+      parapetAcc.quad(
+        [p1[0] + nx * o, h, p1[1] + nz * o], [p2[0] + nx * o, h, p2[1] + nz * o],
+        [p2[0] + nx * o, hp, p2[1] + nz * o], [p1[0] + nx * o, hp, p1[1] + nz * o],
+        [nx, 0, nz], [[0, 0], [len / 4, 0], [len / 4, 1], [0, 1]]);
+    }
+    const contour = poly.map(p => new THREE.Vector2(p[0], p[1]));
+    let tris = [];
+    try { tris = THREE.ShapeUtils.triangulateShape(contour, []); } catch (e) { tris = []; }
+    for (const t of tris) {
+      const a = poly[t[0]], bb = poly[t[1]], c = poly[t[2]];
+      roofAcc.tri([a[0], h + 0.9, a[1]], [bb[0], h + 0.9, bb[1]], [c[0], h + 0.9, c[1]], [0, 1, 0],
+        [[0, 0], [1, 0], [1, 1]]);
+    }
+  }
+  for (const [k, acc] of Object.entries(groups)) {
+    if (acc.empty) continue;
+    const map = TEX[k] || TEX.cream;
+    const mesh = new THREE.Mesh(acc.geo(), new THREE.MeshStandardMaterial({ map, roughness: 0.92, metalness: 0 }));
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    scene.add(mesh);
+  }
+  if (!roofAcc.empty) {
+    const roof = new THREE.Mesh(roofAcc.geo(), new THREE.MeshStandardMaterial({ color: 0x9a958a, roughness: 1 }));
+    roof.receiveShadow = true; scene.add(roof);
+  }
+  if (!parapetAcc.empty) {
+    const par = new THREE.Mesh(parapetAcc.geo(), new THREE.MeshStandardMaterial({ color: 0xdad3c5, roughness: 0.95 }));
+    par.castShadow = true; scene.add(par);
+  }
+
+  const spots = [];
+  for (const r of data.roads) {
+    const p = r.p;
+    let acc = 0;
+    for (let i = 0; i < p.length - 1; i++) {
+      const [x1, z1] = p[i], [x2, z2] = p[i + 1];
+      const len = Math.hypot(x2 - x1, z2 - z1);
+      acc += len;
+      if (acc < 22) continue;
+      acc = 0;
+      const dx = (x2 - x1) / len, dz = (z2 - z1) / len, nx = dz, nz = -dx;
+      for (const s of [1, -1]) {
+        if (Math.random() > 0.55) continue;
+        const off = s * (r.w / 2 + 4 + Math.random() * 5);
+        const px = x1 + nx * off + (Math.random() - .5) * 3, pz = z1 + nz * off + (Math.random() - .5) * 3;
+        if (Math.hypot(px, pz - 30) < 55) continue;
+        if (Math.abs(px) < 26 && pz < 70 && pz > -120) continue;
+        spots.push([px, pz]);
+      }
+    }
+  }
+  let tries = 0;
+  while (spots.length < 520 && tries < 4000) {
+    tries++;
+    const x = -900 + Math.random() * 1400, z = -650 + Math.random() * 700;
+    if (Math.abs(x) > 480) continue;
+    if (Math.abs(x) < 26 && z < 70 && z > -120) continue;
+    let bad = false;
+    for (const poly of shapes) { if (pointInPoly(x, z, poly)) { bad = true; break; } }
+    if (!bad) spots.push([x, z]);
+  }
+  const trunkG = new THREE.CylinderGeometry(0.18, 0.26, 3.2, 6);
+  const leafG = new THREE.IcosahedronGeometry(1.9, 1);
+  const trunkM = new THREE.MeshStandardMaterial({ color: 0x6b5138, roughness: 1 });
+  const leafM = new THREE.MeshStandardMaterial({ color: 0x4a7a34, roughness: 1, flatShading: true });
+  const trunks = new THREE.InstancedMesh(trunkG, trunkM, spots.length);
+  const leaves = new THREE.InstancedMesh(leafG, leafM, spots.length);
+  leaves.castShadow = true;
+  const m4 = new THREE.Matrix4(), col = new THREE.Color();
+  spots.forEach(([x, z], i) => {
+    const s = 0.75 + Math.random() * 0.55;
+    m4.makeTranslation(x, 1.6 * s, z); m4.scale(new THREE.Vector3(s, s, s));
+    trunks.setMatrixAt(i, m4);
+    const m2 = new THREE.Matrix4().makeTranslation(x, (3.1 + Math.random() * 0.5) * s, z);
+    m2.scale(new THREE.Vector3(s * (0.9 + Math.random() * 0.25), s * (0.8 + Math.random() * 0.3), s * (0.9 + Math.random() * 0.25)));
+    leaves.setMatrixAt(i, m2);
+    col.setHSL(0.25 + Math.random() * 0.07, 0.33 + Math.random() * 0.18, 0.24 + Math.random() * 0.12);
+    leaves.setColorAt(i, col);
+  });
+  scene.add(trunks); scene.add(leaves);
+  return { shapes, treeSpots: spots };
+}
