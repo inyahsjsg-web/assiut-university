@@ -3,6 +3,7 @@ import { loadTextures, TEX } from './tex.js';
 import { buildWorld } from './world.js';
 import { buildGate } from './gate.js';
 import { buildCar } from './car.js';
+import { facultyBlock } from './facade.js';
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -72,6 +73,14 @@ async function start() {
   data.roads.push({ t: 'street', w: 15, p: [[-280, 40], [280, 40]] });
   buildWorld(scene, data, TEX);
   buildGate(scene, TEX);
+  const stone = new THREE.MeshStandardMaterial({ color: 0xcfc4ae, roughness: 0.92 });
+  const glassM = new THREE.MeshStandardMaterial({ color: 0x7f97a8, roughness: 0.15, metalness: 0.15, emissive: 0x1b2a34, emissiveIntensity: 0.6 });
+  const trimM = new THREE.MeshStandardMaterial({ color: 0xe8dfcc, roughness: 0.9 });
+  const baseM = new THREE.MeshStandardMaterial({ color: 0xa89d8b, roughness: 0.95 });
+  const eng = facultyBlock({ w: 64, d: 22, floors: 4, stone, glass: glassM, trim: trimM, base: baseM, roof: trimM });
+  eng.position.set(-381, 0, -83);
+  eng.rotation.y = 0.05;
+  scene.add(eng);
   carRef = buildCar(scene);
   document.getElementById('load').classList.add('hide');
   animate();

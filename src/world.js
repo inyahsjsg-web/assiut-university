@@ -159,6 +159,7 @@ export function buildWorld(scene, data, TEX) {
   for (const b of data.buildings) {
     let poly = b.p.slice();
     if (signedArea(poly) < 0) poly.reverse();
+    if (b.n === 'كلية الهندسة') { shapes.push(poly); bi++; continue; }
     shapes.push(poly);
     const key = texFor(b.n) || variants[(bi * 7 + Math.round(poly[0][0])) % variants.length];
     bi++;
