@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeoms } from './facade.js';
 
 class Acc {
   constructor() { this.pos = []; this.nor = []; this.uv = []; this.idx = []; this.col = []; }
@@ -82,7 +83,8 @@ function polyMesh(poly, y, material) {
   return m;
 }
 
-const WALL_TONES = [[0.80, 0.75, 0.66], [0.74, 0.66, 0.56], [0.68, 0.55, 0.47], [0.82, 0.79, 0.72], [0.63, 0.60, 0.56]];
+const WALL_TONES = [[0.80, 0.75, 0.66], [0.74, 0.66, 0.56], [0.68, 0.55, 0.47], [0.82, 0.79, 0.72],
+  [0.63, 0.60, 0.56], [0.66, 0.38, 0.31], [0.72, 0.56, 0.36], [0.60, 0.33, 0.27], [0.78, 0.70, 0.55]];
 const PIER_TONES = [[0.90, 0.87, 0.80], [0.86, 0.82, 0.74], [0.93, 0.91, 0.86]];
 const GLASS_TONES = [[0.28, 0.38, 0.46], [0.22, 0.31, 0.38], [0.34, 0.42, 0.48]];
 
@@ -91,7 +93,7 @@ const MODELLED = new Set(['كلية الهندسة', 'Faculty of Law and Commerc
 export function buildWorld(scene, data, TEX) {
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(4000, 4000),
-    new THREE.MeshStandardMaterial({ map: TEX.ground, color: 0xb9ab8c, roughness: 1 })
+    new THREE.MeshStandardMaterial({ map: TEX.ground, color: 0xc4b48c, roughness: 1 })
   );
   TEX.ground.repeat.set(220, 220);
   ground.rotation.x = -Math.PI / 2;
@@ -99,8 +101,8 @@ export function buildWorld(scene, data, TEX) {
   scene.add(ground);
 
   if (data.campus && data.campus.length > 5) {
-    const campusMat = new THREE.MeshStandardMaterial({ map: TEX.ground, color: 0x93a06a, roughness: 1 });
-    scene.add(polyMesh(data.campus, 0.02, campusMat));
+    const campusMat = new THREE.MeshStandardMaterial({ color: 0x6d8a48, roughness: 1, side: THREE.DoubleSide });
+    scene.add(polyMesh(data.campus, 0.12, campusMat));
   }
 
   const roadAcc = new Acc();
@@ -293,11 +295,48 @@ export function buildWorld(scene, data, TEX) {
   const leafG = new THREE.IcosahedronGeometry(1.9, 1);
   const trunkM = new THREE.MeshStandardMaterial({ color: 0x6b5138, roughness: 1 });
   const leafM = new THREE.MeshStandardMaterial({ color: 0x4a7a34, roughness: 1, flatShading: true });
-  const trunks = new THREE.InstancedMesh(trunkG, trunkM, spots.length);
-  const leaves = new THREE.InstancedMesh(leafG, leafM, spots.length);
+
+  // date palms: one trunk mesh and one crown mesh, both instanced
+  const palmTrunkG = new THREE.CylinderGeometry(0.17, 0.30, 7.4, 7);
+  palmTrunkG.translate(0, 3.7, 0);
+  const frondParts = [];
+  for (let k = 0; k < 13; k++) {
+    const fg = new THREE.BoxGeometry(3.6, 0.06, 0.42);
+    fg.translate(1.7, 0, 0);
+    fg.rotateZ(-0.42 - (k % 4) * 0.19);
+    fg.rotateY((k / 13) * Math.PI * 2 + 0.15);
+    fg.translate(0, 7.4, 0);
+    frondParts.push(fg);
+  }
+  for (let k = 0; k < 4; k++) {
+    const fg = new THREE.BoxGeometry(1.6, 0.06, 0.36);
+    fg.translate(0.8, 0, 0);
+    fg.rotateZ(-0.05 - k * 0.1);
+    fg.rotateY((k / 4) * Math.PI * 2);
+    fg.translate(0, 7.5, 0);
+    frondParts.push(fg);
+  }
+  const crownG = mergeGeoms(frondParts);
+  const palmTrunkM = new THREE.MeshStandardMaterial({ color: 0x7a6444, roughness: 1 });
+  const crownM = new THREE.MeshStandardMaterial({ color: 0x3f6b2c, roughness: 1, flatShading: true });
+
+  // the avenue itself is lined with palms, like the real campus
+  const avenue = [];
+  for (let z = 44; z > -412; z -= 16) {
+    for (const sx of [-1, 1]) {
+      if (Math.random() < 0.18) continue;
+      avenue.push([sx * (12.8 + Math.random() * 2.4), z + (Math.random() - 0.5) * 3]);
+    }
+  }
+
+  const round = [], palms = avenue.slice();
+  spots.forEach((sp, i) => (i % 3 === 1 ? palms : round).push(sp));
+
+  const trunks = new THREE.InstancedMesh(trunkG, trunkM, round.length);
+  const leaves = new THREE.InstancedMesh(leafG, leafM, round.length);
   leaves.castShadow = true;
   const m4 = new THREE.Matrix4(), col = new THREE.Color();
-  spots.forEach(([x, z], i) => {
+  round.forEach(([x, z], i) => {
     const s = 0.75 + Math.random() * 0.55;
     m4.makeTranslation(x, 1.6 * s, z); m4.scale(new THREE.Vector3(s, s, s));
     trunks.setMatrixAt(i, m4);
@@ -308,5 +347,23 @@ export function buildWorld(scene, data, TEX) {
     leaves.setColorAt(i, col);
   });
   scene.add(trunks); scene.add(leaves);
+
+  if (palms.length) {
+    const pTrunks = new THREE.InstancedMesh(palmTrunkG, palmTrunkM, palms.length);
+    const pCrowns = new THREE.InstancedMesh(crownG, crownM, palms.length);
+    pCrowns.castShadow = true;
+    palms.forEach(([x, z], i) => {
+      const s = 0.8 + Math.random() * 0.45;
+      const rot = Math.random() * Math.PI * 2;
+      const mm = new THREE.Matrix4();
+      mm.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot),
+        new THREE.Vector3(s, s, s));
+      pTrunks.setMatrixAt(i, mm);
+      pCrowns.setMatrixAt(i, mm);
+      col.setHSL(0.24 + Math.random() * 0.06, 0.42 + Math.random() * 0.15, 0.22 + Math.random() * 0.1);
+      pCrowns.setColorAt(i, col);
+    });
+    scene.add(pTrunks); scene.add(pCrowns);
+  }
   return { shapes, treeSpots: spots };
 }

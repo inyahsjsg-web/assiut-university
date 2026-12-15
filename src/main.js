@@ -271,7 +271,7 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05) * TSCALE;
   window.__simT = (window.__simT || 0) + dt;
   const st = carRef.update(dt, input);
-  window.__st = st;
+  window.__st = st; window.__scene = scene;
   if (freeCam) {
     camera.position.set(freeCam[0], freeCam[1], freeCam[2]);
     camera.lookAt(freeCam[3], freeCam[4], freeCam[5]);
@@ -293,7 +293,7 @@ function animate() {
   let info = null;
   if (chase) {
     info = chase.update(dt, st);
-    window.__chaseInfo = info; window.__st = st;
+    window.__chaseInfo = info; window.__st = st; window.__scene = scene;
     if (people) people.update(dt, [{ x: st.x, z: st.z }, ...info.cars.map(c => ({ x: c[0], z: c[1] }))]);
     if (info.marker) {
       const d = Math.hypot(info.marker[0] - st.x, info.marker[1] - st.z);
