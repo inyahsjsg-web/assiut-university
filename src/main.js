@@ -78,6 +78,8 @@ const caughtEl = document.getElementById('caught');
 async function start() {
   await loadTextures();
   const data = await fetch('data/campus.json').then(r => r.json());
+  const paths = await fetch('data/paths.json').then(r => r.json());
+  data.roads.push(...paths);
   data.roads.push({ t: 'main', w: 16, p: [[0, 46], [0, -420]] });
   data.roads.push({ t: 'street', w: 15, p: [[-280, 40], [280, 40]] });
   window.__roads = data.roads;
