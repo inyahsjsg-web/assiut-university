@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 export function buildCar(scene, opts = {}) {
   const ramps = opts.ramps || [];
+  const blocked = opts.blocked || null;
   const car = new THREE.Group();
   const white = new THREE.MeshStandardMaterial({ color: 0xece9e0, roughness: 0.32, metalness: 0.3 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: 0.7 });
@@ -59,7 +60,7 @@ export function buildCar(scene, opts = {}) {
   car.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   scene.add(car);
 
-  const state = { x: 0, z: 30, heading: 0, speed: 0, steer: 0, wheelSpin: 0, nitro: 1, boosting: false, y: 0, vy: 0, air: false, land: 0 };
+  const state = { x: 0, z: 30, heading: 0, speed: 0, steer: 0, wheelSpin: 0, nitro: 1, boosting: false, y: 0, vy: 0, air: false, land: 0, crash: 0 };
 
   function update(dt, input) {
     const boosting = !!input.nitro && state.nitro > 0.02 && state.speed > 2;
@@ -76,8 +77,18 @@ export function buildCar(scene, opts = {}) {
     state.steer += (steerInput - state.steer) * Math.min(1, dt * 8);
     state.heading += state.steer * grip * dt * 1.5 * Math.sign(state.speed || 1);
     const fx = Math.sin(state.heading), fz = -Math.cos(state.heading);
-    state.x += fx * state.speed * dt;
-    state.z += fz * state.speed * dt;
+    const nx = state.x + fx * state.speed * dt;
+    const nz = state.z + fz * state.speed * dt;
+    if (blocked && blocked(nx, nz)) {
+      // walls stop the car; a hard hit costs most of the speed
+      const hitSpeed = Math.abs(state.speed);
+      state.speed = -state.speed * 0.22;
+      state.crash = Math.min(1, hitSpeed / 22);
+    } else {
+      state.x = nx;
+      state.z = nz;
+    }
+    state.crash = Math.max(0, (state.crash || 0) - dt * 1.5);
     state.wheelSpin += state.speed * dt / 0.32;
 
     // ramps launch the car, gravity brings it back down

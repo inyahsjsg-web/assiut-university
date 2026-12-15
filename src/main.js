@@ -76,6 +76,16 @@ const distEl = document.getElementById('mdist');
 const caughtEl = document.getElementById('caught');
 
 
+
+function pointInPolyLocal(x, z, poly) {
+  let ins = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], zi = poly[i][1], xj = poly[j][0], zj = poly[j][1];
+    if (((zi > z) !== (zj > z)) && (x < (xj - xi) * (z - zi) / (zj - zi) + xi)) ins = !ins;
+  }
+  return ins;
+}
+
 function makeRamp(r) {
   const h = 1.5;
   const shape = new THREE.Shape();
@@ -167,7 +177,12 @@ async function start() {
     { x: -420, z: -58, w: 11, d: 8, rot: 0.55 },
   ];
   for (const r of ramps) scene.add(makeRamp(r));
-  carRef = buildCar(scene, { ramps });
+  const bpolys = data.buildings.map(b => b.p).filter(p => p && p.length > 2);
+  const blocked = (x, z) => {
+    for (let i = 0; i < bpolys.length; i++) if (pointInPolyLocal(x, z, bpolys[i])) return true;
+    return false;
+  };
+  carRef = buildCar(scene, { ramps, blocked });
   chase = createChase(scene, data.roads, { start: [0, 30], campus: data.campus });
   people = createPeople(scene, { campus: data.campus, buildings: data.buildings, count: 40, focus: [0, 30] });
   window.__people = people;
@@ -275,6 +290,8 @@ function animate() {
     caughtEl.classList.toggle('show', caught);
     missionEl.textContent = caught ? 'تم القبض عليك' : (info.state === 'escaped' ? 'هربت! مطاردة أصعب' : 'اهرب من الأمن');
   }
+  const cf = document.getElementById('crashFlash');
+  if (cf) cf.classList.toggle('on', (st.crash || 0) > 0.25);
   if ((frame++ & 1) === 0) drawMap(st.x, st.z, st.heading, info);
   renderer.render(scene, camera);
 }

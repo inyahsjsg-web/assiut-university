@@ -33,6 +33,9 @@
   #load{position:fixed;inset:0;background:#0d1117;color:#cfd8e3;display:flex;align-items:center;justify-content:center;
     font-size:15px;letter-spacing:.5px;transition:opacity .4s}
   #load.hide{opacity:0;pointer-events:none}
+  #crashFlash{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .12s;
+    box-shadow:inset 0 0 90px 20px rgba(210,30,30,.65);z-index:5}
+  #crashFlash.on{opacity:1}
 </style>
 </head>
 <body>
@@ -43,6 +46,7 @@
 <button class="btn" id="bl">◀</button><button class="btn" id="br">▶</button>
 <button class="btn" id="bn">⚡</button><button class="btn" id="bb">▼</button><button class="btn" id="bg">▲</button>
 <div id="mission"><div id="mtitle">اهرب من الأمن</div><div id="mdist">—</div></div>
+<div id="crashFlash"></div>
 <div id="caught">تم القبض عليك</div>
 <div id="load">جاري تحميل الجامعة…</div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
