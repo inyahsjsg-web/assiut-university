@@ -32,7 +32,7 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff0d6, 2.5);
 sun.position.set(-140, 170, 110);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(1536, 1536);
 const sc = sun.shadow.camera;
 sc.left = -110; sc.right = 110; sc.top = 110; sc.bottom = -110; sc.near = 1; sc.far = 600;
 sun.shadow.bias = -0.0006;
@@ -82,10 +82,19 @@ const clock = new THREE.Clock();
 const camPos = new THREE.Vector3(0, 5.2, 44);
 const lookAt = new THREE.Vector3(0, 1.5, 20);
 
+const qs = new URLSearchParams(location.search);
+const freeCam = qs.get('cam') ? qs.get('cam').split(',').map(Number) : null;
+
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
   const st = carRef.update(dt, input);
+  if (freeCam) {
+    camera.position.set(freeCam[0], freeCam[1], freeCam[2]);
+    camera.lookAt(freeCam[3], freeCam[4], freeCam[5]);
+    renderer.render(scene, camera);
+    return;
+  }
   const fx = Math.sin(st.heading), fz = -Math.cos(st.heading);
   const tx = st.x - fx * 11, tz = st.z - fz * 11;
   camPos.lerp(new THREE.Vector3(tx, 5.2, tz), Math.min(1, dt * 4));

@@ -58,7 +58,7 @@ function texFor(name) {
   if (n.includes('law') || n.includes('commerce') || n.includes('حقوق') || n.includes('managerial')) return 'admin';
   if (n.includes('engineer') || n.includes('هندسة')) return 'balcony';
   if (n.includes('hospital') || n.includes('مستشف')) return 'brick';
-  return 'cream';
+  return null;
 }
 
 function polyMesh(poly, y, material) {
@@ -150,13 +150,18 @@ export function buildWorld(scene, data, TEX) {
 
   const groups = {};
   const roofAcc = new Acc();
+  const roofAcc2 = new Acc();
   const parapetAcc = new Acc();
+  const plinthAcc = new Acc();
   const shapes = [];
+  const variants = ['cream', 'admin', 'medicine', 'balcony', 'cream'];
+  let bi = 0;
   for (const b of data.buildings) {
     let poly = b.p.slice();
     if (signedArea(poly) < 0) poly.reverse();
     shapes.push(poly);
-    const key = texFor(b.n);
+    const key = texFor(b.n) || variants[(bi * 7 + Math.round(poly[0][0])) % variants.length];
+    bi++;
     const tile = TILE[key] || TILE.cream;
     const acc = groups[key] || (groups[key] = new Acc());
     const h = b.h;
@@ -168,6 +173,9 @@ export function buildWorld(scene, data, TEX) {
       const nx = dz / len, nz = -dx / len;
       acc.quad([p1[0], 0, p1[1]], [p2[0], 0, p2[1]], [p2[0], h, p2[1]], [p1[0], h, p1[1]],
         [nx, 0, nz], [[0, 0], [len / tile.w, 0], [len / tile.w, h / tile.h], [0, h / tile.h]]);
+      plinthAcc.quad([p1[0] + nx * 0.12, 0, p1[1] + nz * 0.12], [p2[0] + nx * 0.12, 0, p2[1] + nz * 0.12],
+        [p2[0] + nx * 0.12, 3.3, p2[1] + nz * 0.12], [p1[0] + nx * 0.12, 3.3, p1[1] + nz * 0.12],
+        [nx, 0, nz], [[0, 0], [len / 6, 0], [len / 6, 1], [0, 1]]);
       const o = 0.2, hp = h + 0.9;
       parapetAcc.quad(
         [p1[0] + nx * o, h, p1[1] + nz * o], [p2[0] + nx * o, h, p2[1] + nz * o],
@@ -177,9 +185,10 @@ export function buildWorld(scene, data, TEX) {
     const contour = poly.map(p => new THREE.Vector2(p[0], p[1]));
     let tris = [];
     try { tris = THREE.ShapeUtils.triangulateShape(contour, []); } catch (e) { tris = []; }
+    const roofTarget = (b.h * 7 + poly[0][0] | 0) % 10 < 4 ? roofAcc2 : roofAcc;
     for (const t of tris) {
       const a = poly[t[0]], bb = poly[t[1]], c = poly[t[2]];
-      roofAcc.tri([a[0], h + 0.9, a[1]], [bb[0], h + 0.9, bb[1]], [c[0], h + 0.9, c[1]], [0, 1, 0],
+      roofTarget.tri([a[0], h + 0.9, a[1]], [bb[0], h + 0.9, bb[1]], [c[0], h + 0.9, c[1]], [0, 1, 0],
         [[0, 0], [1, 0], [1, 1]]);
     }
   }
@@ -193,6 +202,14 @@ export function buildWorld(scene, data, TEX) {
   if (!roofAcc.empty) {
     const roof = new THREE.Mesh(roofAcc.geo(), new THREE.MeshStandardMaterial({ color: 0x9a958a, roughness: 1 }));
     roof.receiveShadow = true; scene.add(roof);
+  }
+  if (!roofAcc2.empty) {
+    const roof2 = new THREE.Mesh(roofAcc2.geo(), new THREE.MeshStandardMaterial({ color: 0x8d5a44, roughness: 1 }));
+    roof2.receiveShadow = true; scene.add(roof2);
+  }
+  if (!plinthAcc.empty) {
+    const pl = new THREE.Mesh(plinthAcc.geo(), new THREE.MeshStandardMaterial({ color: 0xb9b0a2, roughness: 0.95 }));
+    pl.receiveShadow = true; pl.castShadow = true; scene.add(pl);
   }
   if (!parapetAcc.empty) {
     const par = new THREE.Mesh(parapetAcc.geo(), new THREE.MeshStandardMaterial({ color: 0xdad3c5, roughness: 0.95 }));
