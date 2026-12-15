@@ -86,7 +86,8 @@ function polyMesh(poly, y, material) {
 const WALL_TONES = [[0.80, 0.75, 0.66], [0.74, 0.66, 0.56], [0.68, 0.55, 0.47], [0.82, 0.79, 0.72],
   [0.63, 0.60, 0.56], [0.66, 0.38, 0.31], [0.72, 0.56, 0.36], [0.60, 0.33, 0.27], [0.78, 0.70, 0.55]];
 const PIER_TONES = [[0.90, 0.87, 0.80], [0.86, 0.82, 0.74], [0.93, 0.91, 0.86]];
-const GLASS_TONES = [[0.28, 0.38, 0.46], [0.22, 0.31, 0.38], [0.34, 0.42, 0.48]];
+const GLASS_TONES = [[0.28, 0.38, 0.46], [0.19, 0.25, 0.29], [0.37, 0.41, 0.35],
+  [0.30, 0.29, 0.25], [0.44, 0.48, 0.52]];
 
 const MODELLED = new Set(['كلية الهندسة', 'Faculty of Law and Commerce', 'كلية طب أسنان', 'Faculty of Medicine']);
 
@@ -200,7 +201,7 @@ export function buildWorld(scene, data, TEX) {
     const pick = (arr) => arr[seed % arr.length];
     const wallTone = pick(WALL_TONES);
     const pierTone = pick(PIER_TONES);
-    const glassTone = pick(GLASS_TONES);
+    const glassTone = GLASS_TONES[(bi * 2 + (seed % 3)) % GLASS_TONES.length];
     bi++;
     for (let i = 0; i < poly.length; i++) {
       const p1 = poly[i], p2 = poly[(i + 1) % poly.length];
