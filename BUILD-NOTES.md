@@ -52,11 +52,12 @@ Managerial building: -226,-253
 - Chase rubber band strengthened in src/chase.js; pursuer holds ~65-110 m behind at 6x time.
 - Street furniture: lamp posts every 34 m down both kerbs, benches on the lawns, all instanced.
 - Generic buildings cycle five glass tones and nine wall tones so neighbouring blocks differ.
+- Parked cars on the avenue verge (static, instanced, seven colours).
 
 ## Next, in order
 1. Gate end: guard booth, barrier arm, campus sign board on the arch piers.
-3. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
-4. Speed-bump ramps on the avenue (the faculty forecourt ramps already work).
+2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
+3. Speed-bump ramps on the avenue (the faculty forecourt ramps already work).
 
 ## Local test loop
 cd /tmp/uni/proj && python3 -m http.server 8099 &
