@@ -48,3 +48,18 @@ cd /tmp/uni/proj && python3 -m http.server 8099 &
 node shot.mjs / drive2.mjs patterns; phone viewport 844x390 @2x.
 Debug hooks: window.__st (player state, teleport by setting x/z/heading/speed),
 window.__chaseInfo, window.__people, ?cam=x,y,z,lx,ly,lz free camera, ?back=1 rear camera.
+
+## Status Dec 15
+- Dec 18 checkpoint (three faculties with modelled facades) is already met: Engineering,
+  Law and Commerce, Dentistry are live. Medicine is next, then the rest.
+- Chase balance measured at 6x time scale: driving flat out without nitro is NOT caught
+  inside 23 sim seconds; the chaser holds 60-90 m behind and closes only when the player
+  slows or turns badly. That is the intended pressure level.
+- The avenue now has kerbed sidewalks and lawn borders.
+
+## Open research
+- Roads out to Medicine and the far faculties: OSM has 238 service ways and 148 footways in
+  the extract, but their lat/lon do not map onto data/campus.json coordinates with the
+  origin+scale I assumed. Fit the transform by matching two known footprints before using
+  them; do not invent roads and call them real.
+- Pale wedge artifact on the left edge of the avenue near z=-60: find which polygon draws it.
