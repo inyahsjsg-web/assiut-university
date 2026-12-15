@@ -127,6 +127,20 @@ async function start() {
   dentFront.position.set(-497, 0, -9);
   dentFront.rotation.y = -1.303;
   scene.add(dentFront);
+
+  // Faculty of Medicine: three stepped wings along its real axis (sawtooth plan in OSM)
+  const medMats = { stone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
+  const medWings = [
+    [-757, -122, 5, 'كلية الطب'],
+    [-778, -117, 5, null],
+    [-799, -112, 4, null],
+  ];
+  for (const [mx, mz, fl, nm] of medWings) {
+    const wing = bandBlock({ w: 98, d: 22, floors: fl, name: nm || undefined, ...medMats });
+    wing.position.set(mx, 0, mz);
+    wing.rotation.y = -1.34;
+    scene.add(wing);
+  }
   carRef = buildCar(scene);
   chase = createChase(scene, data.roads, { start: [0, 30], campus: data.campus });
   people = createPeople(scene, { campus: data.campus, buildings: data.buildings, count: 40, focus: [0, 30] });
