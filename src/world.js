@@ -101,8 +101,25 @@ export function buildWorld(scene, data, TEX) {
   scene.add(ground);
 
   if (data.campus && data.campus.length > 5) {
-    const campusMat = new THREE.MeshStandardMaterial({ color: 0x6d8a48, roughness: 1, side: THREE.DoubleSide });
-    scene.add(polyMesh(data.campus, 0.12, campusMat));
+    const campusMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, side: THREE.DoubleSide });
+    const cm = polyMesh(data.campus, 0.12, campusMat);
+    const g = cm.geometry;
+    const pos = g.attributes.position;
+    const col = new Float32Array(pos.count * 3);
+    const base = new THREE.Color(0x6d8a48);
+    for (let i = 0; i < pos.count; i += 3) {
+      const cx = (pos.getX(i) + pos.getX(i + 1) + pos.getX(i + 2)) / 3;
+      const cz = (pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2)) / 3;
+      const n = Math.sin(cx * 0.031) * Math.cos(cz * 0.027) * 0.5 + Math.sin(cx * 0.11 + cz * 0.07) * 0.28;
+      const k = 1 + n * 0.14;
+      for (let j = 0; j < 3; j++) {
+        col[(i + j) * 3] = base.r * k;
+        col[(i + j) * 3 + 1] = base.g * (1 + n * 0.1);
+        col[(i + j) * 3 + 2] = base.b * k;
+      }
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    scene.add(cm);
   }
 
   const roadAcc = new Acc();
