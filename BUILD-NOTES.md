@@ -25,3 +25,26 @@ Free camera for inspection: ?cam=x,y,z,lookx,looky,lookz
 Engineering faculty: photo GPS 27.187161,31.171169 -> about -356,-117 (nearest OSM block -381,-83)
 Medicine: 27.18722,31.16694 -> about -772,-124
 Managerial building: -226,-253
+
+## Progress log (build)
+- Gate + whole-campus ground, OSM roads/buildings, HUD, minimap, money: live.
+- Action layer: security cars follow the real road graph (A*), catch radius 5.2 m,
+  nitro (drain 3.2 s, refill 9 s, 40 m/s boost vs 26 cruise), escape marker inside the
+  campus polygon, level scaling (chaser max 26.5 + 1.7*level, rubber band past 55 m).
+- Modelled people (src/people.js): 40 walkers, a third of them along the main avenue,
+  they scatter and raise their arms when a car comes within 17 m.
+- Modelled facades (no photo-on-a-box): Engineering (facultyBlock) and
+  Law and Commerce (bandBlock: window strips, brick spandrels, pilasters, name band).
+
+## Next, in order
+1. Playtest the chase for time-to-catch; make sure a player can actually escape with nitro.
+2. Dentistry (كلية طب أسنان, poly in data/campus.json) then Medicine (Faculty of Medicine).
+3. Jumps: kerbs and speed ramps, plus collision damage.
+4. Ground: lawns and paving along the avenue, tree rows; the bare ground reads flat.
+5. Road network out to the far faculties (Medicine sits ~700 m from the nearest road).
+
+## Local test loop
+cd /tmp/uni/proj && python3 -m http.server 8099 &
+node shot.mjs / drive2.mjs patterns; phone viewport 844x390 @2x.
+Debug hooks: window.__st (player state, teleport by setting x/z/heading/speed),
+window.__chaseInfo, window.__people, ?cam=x,y,z,lx,ly,lz free camera, ?back=1 rear camera.
