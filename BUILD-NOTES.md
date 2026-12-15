@@ -36,6 +36,24 @@ Managerial building: -226,-253
 - Modelled facades (no photo-on-a-box): Engineering (facultyBlock) and
   Law and Commerce (bandBlock: window strips, brick spandrels, pilasters, name band).
 
+## Dec 15, later
+- Campus ground was z-fighting under the base plane at y=0.02 and read as desert sand. Raised the campus
+  polygon to y=0.12 with a flat green material (no ground map) and per-triangle tone variation. The whole
+  campus is green now, paths read as dark asphalt ribbons.
+- Campus footways were 6-7 m wide, so 303 OSM ways blanketed the campus in asphalt. footway 2.6 m,
+  service 5.5 m, steps 3 m.
+- Avenue: continuous pale kerb strips at +-9.3 and 9.4 m lawn borders at +-14.9, palms down both sides.
+- Jump ramps rebuilt as asphalt wedges with white edge stripes and a lip (they used to read as pale wedges
+  lying on the road).
+
+## Next, in order (revised)
+1. Three OSM buildings cross the invented avenue axis (x 5..68 z -303..-269, x -3..86 z -221..-149,
+   x -8..15 z -409..-357). Either shift the avenue axis west to about x=-16 or reroute it along the real
+   gate corridor (the two OSM ways that leave the gate at [0,0] heading south-west). Check before moving.
+2. The chase car can spawn off the avenue (e.g. x=36 z=84) and has to path back; test with ?ts=6 that it
+   recovers within a few seconds, and if not, spawn it on the nearest road point.
+3. Street furniture along the avenue: lamp posts, benches, parked cars.
+
 ## Next, in order
 1. Playtest the chase for time-to-catch; make sure a player can actually escape with nitro.
 2. Dentistry (كلية طب أسنان, poly in data/campus.json) then Medicine (Faculty of Medicine).
