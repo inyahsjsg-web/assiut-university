@@ -3,7 +3,7 @@ import { loadTextures, TEX } from './tex.js';
 import { buildWorld } from './world.js';
 import { buildGate } from './gate.js';
 import { buildCar } from './car.js';
-import { facultyBlock } from './facade.js';
+import { facultyBlock, bandBlock } from './facade.js';
 import { createChase } from './chase.js';
 import { createPeople } from './people.js';
 
@@ -88,10 +88,24 @@ async function start() {
   const glassM = new THREE.MeshStandardMaterial({ color: 0x7f97a8, roughness: 0.15, metalness: 0.15, emissive: 0x1b2a34, emissiveIntensity: 0.6 });
   const trimM = new THREE.MeshStandardMaterial({ color: 0xe8dfcc, roughness: 0.9 });
   const baseM = new THREE.MeshStandardMaterial({ color: 0xa89d8b, roughness: 0.95 });
+  const brickM = new THREE.MeshStandardMaterial({ color: 0x8d4a3a, roughness: 0.95 });
   const eng = facultyBlock({ w: 64, d: 22, floors: 4, stone, glass: glassM, trim: trimM, base: baseM, roof: trimM });
   eng.position.set(-381, 0, -83);
   eng.rotation.y = 0.05;
   scene.add(eng);
+
+  // Faculty of Law and Commerce: main wing along the avenue plus a north wing
+  const lawMats = { stone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
+  const lawMain = bandBlock({ w: 88, d: 22, floors: 4, name: 'كلية الحقوق والتجارة', ...lawMats });
+  lawMain.position.set(-80, 0, -140);
+  lawMain.rotation.y = Math.PI / 2;
+  scene.add(lawMain);
+  const lawNorth = bandBlock({ w: 52, d: 20, floors: 3, ...lawMats });
+  lawNorth.position.set(-120, 0, -104);
+  scene.add(lawNorth);
+  const lawHall = bandBlock({ w: 34, d: 26, floors: 2, groundH: 5.0, ...lawMats });
+  lawHall.position.set(-146, 0, -160);
+  scene.add(lawHall);
   carRef = buildCar(scene);
   chase = createChase(scene, data.roads, { start: [0, 30], campus: data.campus });
   people = createPeople(scene, { campus: data.campus, buildings: data.buildings, count: 40, focus: [0, 30] });
@@ -170,6 +184,7 @@ function animate() {
   if (freeCam) {
     camera.position.set(freeCam[0], freeCam[1], freeCam[2]);
     camera.lookAt(freeCam[3], freeCam[4], freeCam[5]);
+    if ((frame++ & 1) === 0) drawMap(st.x, st.z, st.heading, null);
     renderer.render(scene, camera);
     return;
   }

@@ -115,3 +115,101 @@ export function facultyBlock(opts) {
   mk(roofG, roof || trim);
   return grp;
 }
+
+// Banded facade in the style of the real Assiut faculties: continuous window
+// strips, brick spandrels between floors, cream pilasters, flat cornice, and a
+// name band over the entrance. Still modelled geometry, no photos.
+export function bandBlock(opts) {
+  const {
+    w = 60, d = 20, floors = 5, floorH = 3.4, groundH = 4.2,
+    pierEvery = 7.0, stone, glass, trim, base, roof, spandrel, name,
+  } = opts;
+  const H = groundH + (floors - 1) * floorH;
+  const stoneG = [], glassG = [], trimG = [], baseG = [], roofG = [], spurG = [];
+
+  stoneG.push(boxAt(0, H / 2, 0, w - 0.4, H, d - 0.4));
+
+  const sides = [
+    { len: w, ry: 0, ox: 0, oz: d / 2, nx: 0, nz: 1, axis: 'x' },
+    { len: w, ry: Math.PI, ox: 0, oz: -d / 2, nx: 0, nz: -1, axis: 'x' },
+    { len: d, ry: Math.PI / 2, ox: w / 2, oz: 0, nx: 1, nz: 0, axis: 'z' },
+    { len: d, ry: -Math.PI / 2, ox: -w / 2, oz: 0, nx: -1, nz: 0, axis: 'z' },
+  ];
+  const place = (s, u, off) => (s.axis === 'x'
+    ? [s.ox + s.nx * off + u * (s.ry === 0 ? 1 : -1), s.oz + s.nz * off]
+    : [s.ox + s.nx * off, s.oz + s.nz * off - u * (s.ry === Math.PI / 2 ? 1 : -1)]);
+
+  for (const s of sides) {
+    const inner = s.len - 2.4;
+    for (let f = 0; f < floors; f++) {
+      const y0 = f === 0 ? 0 : groundH + (f - 1) * floorH;
+      const fh = f === 0 ? groundH : floorH;
+      const winH = Math.min(2.0, fh - 1.5);
+      const [gx, gz] = place(s, 0, 0.06);
+      glassG.push(boxAt(gx, y0 + 0.75 + winH / 2, gz, inner, winH, 0.12, s.ry));
+      // sill + head trims run the whole facade
+      for (const [yy, hh] of [[y0 + 0.62, 0.3], [y0 + 0.75 + winH + 0.15, 0.36]]) {
+        const [tx, tz] = place(s, 0, 0.26);
+        trimG.push(boxAt(tx, yy, tz, s.len, hh, 0.34, s.ry));
+      }
+      // brick spandrel band between floors
+      if (f < floors - 1) {
+        const [bx, bz] = place(s, 0, 0.12);
+        spurG.push(boxAt(bx, y0 + fh - 0.5, bz, s.len - 0.5, 0.95, 0.3, s.ry));
+      }
+      // cream pilasters at a wide rhythm
+      const piers = Math.max(2, Math.round(s.len / pierEvery));
+      const step = s.len / piers;
+      for (let p = 0; p <= piers; p++) {
+        const u = -s.len / 2 + step * p;
+        const [px, pz] = place(s, u, 0.3);
+        stoneG.push(boxAt(px, y0 + fh / 2, pz, 0.62, fh, 0.6, s.ry));
+      }
+    }
+    const [cx2, cz2] = place(s, 0, 0.34);
+    trimG.push(boxAt(cx2, H + 0.2, cz2, s.len + 0.8, 0.42, 0.75, s.ry));
+  }
+
+  baseG.push(boxAt(0, 0.3, 0, w + 0.7, 0.6, d + 0.7));
+  roofG.push(boxAt(0, H + 0.85, d / 2 - 0.25, w, 1.1, 0.5));
+  roofG.push(boxAt(0, H + 0.85, -d / 2 + 0.25, w, 1.1, 0.5));
+  roofG.push(boxAt(w / 2 - 0.25, H + 0.85, 0, 0.5, 1.1, d));
+  roofG.push(boxAt(-w / 2 + 0.25, H + 0.85, 0, 0.5, 1.1, d));
+
+  // entrance: wide steps, glass doors, flat canopy with the faculty name
+  const ez = d / 2 + 0.05;
+  baseG.push(boxAt(0, 0.1, ez + 2.2, 16, 0.2, 4.4));
+  baseG.push(boxAt(0, 0.3, ez + 1.1, 14, 0.4, 2.2));
+  glassG.push(boxAt(0, 1.9, ez + 0.02, 7.0, 3.2, 0.16));
+  trimG.push(boxAt(0, 3.75, ez + 0.15, 17, 0.5, 0.6));
+  trimG.push(boxAt(0, 4.35, ez + 2.6, 17, 0.34, 5.4));
+  for (const sx of [-7.2, 7.2]) stoneG.push(boxAt(sx, 2.1, ez + 2.6, 0.45, 4.2, 0.45));
+
+  const grp = new THREE.Group();
+  const mk = (geos, mat) => {
+    if (!geos.length || !mat) return;
+    const m = new THREE.Mesh(mergeGeoms(geos), mat);
+    m.castShadow = true; m.receiveShadow = true;
+    grp.add(m);
+  };
+  mk(stoneG, stone); mk(glassG, glass); mk(trimG, trim); mk(baseG, base || stone);
+  mk(roofG, roof || trim); mk(spurG, spandrel || stone);
+
+  if (name) {
+    const cv = document.createElement('canvas');
+    cv.width = 1024; cv.height = 128;
+    const c = cv.getContext('2d');
+    c.fillStyle = '#efe8d8'; c.fillRect(0, 0, 1024, 128);
+    c.fillStyle = '#8a6a1f';
+    c.font = 'bold 74px "Noto Naskh Arabic", "Amiri", serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(name, 512, 68);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.anisotropy = 4;
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.2),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+    plate.position.set(0, 3.55, ez + 0.62);
+    grp.add(plate);
+  }
+  return grp;
+}
