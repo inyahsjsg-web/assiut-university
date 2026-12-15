@@ -77,7 +77,7 @@ function polyMesh(poly, y, material) {
   return m;
 }
 
-const MODELLED = new Set(['كلية الهندسة', 'Faculty of Law and Commerce']);
+const MODELLED = new Set(['كلية الهندسة', 'Faculty of Law and Commerce', 'كلية طب أسنان']);
 
 export function buildWorld(scene, data, TEX) {
   const ground = new THREE.Mesh(

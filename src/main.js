@@ -83,6 +83,15 @@ async function start() {
   window.__roads = data.roads;
   window.__buildings = data.buildings;
   buildWorld(scene, data, TEX);
+  // avenue: kerbed sidewalks and lawn borders so the campus reads as a campus
+  const walkMat = new THREE.MeshStandardMaterial({ color: 0xd6d1c4, roughness: 0.95 });
+  const lawnMat = new THREE.MeshStandardMaterial({ color: 0x5d7a37, roughness: 1 });
+  for (const s of [-1, 1]) {
+    const walk = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 466), walkMat);
+    walk.position.set(s * 9.6, 0.07, -187); walk.receiveShadow = true; scene.add(walk);
+    const lawn = new THREE.Mesh(new THREE.BoxGeometry(10, 0.1, 466), lawnMat);
+    lawn.position.set(s * 16, 0.05, -187); lawn.receiveShadow = true; scene.add(lawn);
+  }
   buildGate(scene, TEX);
   const stone = new THREE.MeshStandardMaterial({ color: 0xcfc4ae, roughness: 0.92 });
   const glassM = new THREE.MeshStandardMaterial({ color: 0x7f97a8, roughness: 0.15, metalness: 0.15, emissive: 0x1b2a34, emissiveIntensity: 0.6 });
@@ -106,6 +115,16 @@ async function start() {
   const lawHall = bandBlock({ w: 34, d: 26, floors: 2, groundH: 5.0, ...lawMats });
   lawHall.position.set(-146, 0, -160);
   scene.add(lawHall);
+
+  // Faculty of Dentistry: long wing along its own axis plus a low entrance wing
+  const dentMain = bandBlock({ w: 104, d: 34, floors: 4, name: 'كلية طب الأسنان', ...lawMats });
+  dentMain.position.set(-514, 0, -24);
+  dentMain.rotation.y = -1.303;
+  scene.add(dentMain);
+  const dentFront = bandBlock({ w: 40, d: 16, floors: 2, groundH: 5.2, ...lawMats });
+  dentFront.position.set(-497, 0, -9);
+  dentFront.rotation.y = -1.303;
+  scene.add(dentFront);
   carRef = buildCar(scene);
   chase = createChase(scene, data.roads, { start: [0, 30], campus: data.campus });
   people = createPeople(scene, { campus: data.campus, buildings: data.buildings, count: 40, focus: [0, 30] });
