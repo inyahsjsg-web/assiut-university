@@ -75,6 +75,25 @@ const missionEl = document.getElementById('mtitle');
 const distEl = document.getElementById('mdist');
 const caughtEl = document.getElementById('caught');
 
+
+function makeRamp(r) {
+  const h = 1.5;
+  const shape = new THREE.Shape();
+  shape.moveTo(-r.d / 2, 0);
+  shape.lineTo(r.d / 2, 0);
+  shape.lineTo(r.d / 2, h);
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: r.w, bevelEnabled: false });
+  geo.translate(0, 0, -r.w / 2);
+  geo.rotateY(-Math.PI / 2);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xb9b2a4, roughness: 0.95 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(r.x, 0.16, r.z);
+  mesh.rotation.y = r.rot;
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  return mesh;
+}
+
 async function start() {
   await loadTextures();
   const data = await fetch('data/campus.json').then(r => r.json());
@@ -141,7 +160,14 @@ async function start() {
     wing.rotation.y = -1.34;
     scene.add(wing);
   }
-  carRef = buildCar(scene);
+  const ramps = [
+    { x: 0, z: -150, w: 16, d: 9, rot: 0 },
+    { x: 0, z: -310, w: 16, d: 9, rot: 0 },
+    { x: -70, z: 40, w: 15, d: 9, rot: Math.PI / 2 },
+    { x: -420, z: -58, w: 11, d: 8, rot: 0.55 },
+  ];
+  for (const r of ramps) scene.add(makeRamp(r));
+  carRef = buildCar(scene, { ramps });
   chase = createChase(scene, data.roads, { start: [0, 30], campus: data.campus });
   people = createPeople(scene, { campus: data.campus, buildings: data.buildings, count: 40, focus: [0, 30] });
   window.__people = people;
@@ -228,9 +254,10 @@ function animate() {
   const fx = Math.sin(st.heading), fz = -Math.cos(st.heading);
   const camBack = backCam ? -1 : 1;
   const tx = st.x - fx * 11 * camBack, tz = st.z - fz * 11 * camBack;
-  camPos.lerp(new THREE.Vector3(tx, 5.2, tz), Math.min(1, dt * 4));
+  const camY = (st.y || 0) * 0.5;
+  camPos.lerp(new THREE.Vector3(tx, 5.2 + camY, tz), Math.min(1, dt * 4));
   camera.position.copy(camPos);
-  lookAt.lerp(new THREE.Vector3(st.x + fx * 7 * camBack, 1.7, st.z + fz * 7 * camBack), Math.min(1, dt * 6));
+  lookAt.lerp(new THREE.Vector3(st.x + fx * 7 * camBack, 1.7 + (st.y || 0) * 0.25, st.z + fz * 7 * camBack), Math.min(1, dt * 6));
   camera.lookAt(lookAt);
   sun.target.position.set(st.x, 0, st.z);
   sun.position.set(st.x - 140, 170, st.z + 110);

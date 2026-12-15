@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
-export function buildCar(scene) {
+export function buildCar(scene, opts = {}) {
+  const ramps = opts.ramps || [];
   const car = new THREE.Group();
   const white = new THREE.MeshStandardMaterial({ color: 0xece9e0, roughness: 0.32, metalness: 0.3 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: 0.7 });
@@ -58,7 +59,7 @@ export function buildCar(scene) {
   car.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   scene.add(car);
 
-  const state = { x: 0, z: 30, heading: 0, speed: 0, steer: 0, wheelSpin: 0, nitro: 1, boosting: false };
+  const state = { x: 0, z: 30, heading: 0, speed: 0, steer: 0, wheelSpin: 0, nitro: 1, boosting: false, y: 0, vy: 0, air: false, land: 0 };
 
   function update(dt, input) {
     const boosting = !!input.nitro && state.nitro > 0.02 && state.speed > 2;
@@ -78,9 +79,35 @@ export function buildCar(scene) {
     state.x += fx * state.speed * dt;
     state.z += fz * state.speed * dt;
     state.wheelSpin += state.speed * dt / 0.32;
-    car.position.set(state.x, 0, state.z);
+
+    // ramps launch the car, gravity brings it back down
+    if (!state.air && Math.abs(state.speed) > 9) {
+      for (const r of ramps) {
+        const dx = state.x - r.x, dz = state.z - r.z;
+        const ca = Math.cos(-r.rot), sa = Math.sin(-r.rot);
+        const lx = dx * ca - dz * sa, lz = dx * sa + dz * ca;
+        if (Math.abs(lx) < r.w / 2 && Math.abs(lz) < r.d / 2) {
+          state.vy = 3.4 + Math.abs(state.speed) * 0.32;
+          state.air = true;
+          break;
+        }
+      }
+    }
+    if (state.air || state.y > 0) {
+      state.vy -= 27 * dt;
+      state.y += state.vy * dt;
+      if (state.y <= 0) {
+        state.land = Math.min(1, Math.abs(state.vy) / 18);
+        state.y = 0; state.vy = 0; state.air = false;
+      }
+    } else {
+      state.land = Math.max(0, state.land - dt * 3);
+    }
+
+    car.position.set(state.x, state.y, state.z);
     car.rotation.y = state.heading;
     car.rotation.z = -state.steer * 0.05 * grip;
+    car.rotation.x = state.air ? Math.max(-0.22, Math.min(0.22, -state.vy * 0.012)) : state.land * 0.06;
     wheels.forEach(w => { w.rotation.x = state.wheelSpin; });
     return state;
   }
