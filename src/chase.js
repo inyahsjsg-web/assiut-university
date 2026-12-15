@@ -146,7 +146,7 @@ export function createChase(scene, roads, opts = {}) {
     for (let i = 0; i < g.nodes.length; i += 2) {
       const [x, z] = g.nodes[i];
       const d = Math.hypot(x - px, z - pz);
-      if (d < 45 || d > 110 || !onCampus(x, z)) continue;
+      if (d < 55 || d > 120) continue;
       const dot = ((x - px) * fx + (z - pz) * fz) / d;
       cands.push([x, z, dot + Math.random() * 0.4]);
     }
@@ -192,7 +192,7 @@ export function createChase(scene, roads, opts = {}) {
         c.heading += Math.max(-2.2 * dt, Math.min(2.2 * dt, diff));
         const pd = Math.hypot(player.x - c.x, player.z - c.z);
         let maxS = 26.5 + level * 1.7;
-        if (pd > 55) maxS += Math.min(11, (pd - 55) * 0.22);
+        if (pd > 70) maxS += Math.min(6, (pd - 70) * 0.15);
         c.speed = Math.min(maxS, c.speed + 12 * dt);
         c.x += Math.sin(c.heading) * c.speed * dt;
         c.z += -Math.cos(c.heading) * c.speed * dt;
@@ -216,7 +216,7 @@ export function createChase(scene, roads, opts = {}) {
       timer += dt;
       if (timer > 2.2) startChase(player.x, player.z, player.heading);
     }
-    return { state, level, marker, cars: cars.map(c => [c.x, c.z]) };
+    return { state, level, marker, cars: cars.map(c => [c.x, c.z]), dbg: cars.map(c => [Math.round(c.x), Math.round(c.z), +c.speed.toFixed(1), +c.heading.toFixed(2), c.path ? c.path.length : -1, c.pi]) };
   }
 
   startChase(startPos[0], startPos[1], 0);

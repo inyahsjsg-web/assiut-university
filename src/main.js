@@ -175,10 +175,12 @@ const lookAt = new THREE.Vector3(0, 1.5, 20);
 const qs = new URLSearchParams(location.search);
 const freeCam = qs.get('cam') ? qs.get('cam').split(',').map(Number) : null;
 const backCam = qs.get('back') === '1';
+const TSCALE = +(qs.get('ts') || 1);
 
 function animate() {
   requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const dt = Math.min(clock.getDelta(), 0.05) * TSCALE;
+  window.__simT = (window.__simT || 0) + dt;
   const st = carRef.update(dt, input);
   window.__st = st;
   if (freeCam) {
