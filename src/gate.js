@@ -86,6 +86,56 @@ export function buildGate(scene, TEX) {
     flag.position.set(i * 6 + 1.15, 8.6, 14);
     g.add(flag);
   }
+  // name board on the central arch
+  const signCv = document.createElement('canvas');
+  signCv.width = 1024; signCv.height = 256;
+  const sc = signCv.getContext('2d');
+  sc.fillStyle = '#123a5e'; sc.fillRect(0, 0, 1024, 256);
+  sc.strokeStyle = '#c9a24a'; sc.lineWidth = 10; sc.strokeRect(14, 14, 996, 228);
+  sc.fillStyle = '#f6f3ea';
+  sc.textAlign = 'center'; sc.textBaseline = 'middle';
+  sc.font = 'bold 118px "Noto Naskh Arabic", "Geeza Pro", serif';
+  sc.fillText('جامعة أسيوط', 512, 104);
+  sc.font = '600 44px system-ui, sans-serif';
+  sc.fillStyle = '#d8c48a';
+  sc.fillText('ASSIUT UNIVERSITY', 512, 196);
+  const signTex = new THREE.CanvasTexture(signCv);
+  signTex.colorSpace = THREE.SRGBColorSpace;
+  signTex.anisotropy = 4;
+  const signMesh = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6),
+    new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.7 }));
+  signMesh.position.set(0, 6.2, 0.9);
+  g.add(signMesh);
+  const signBack = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.8, 0.16), white);
+  signBack.position.set(0, 6.2, 0.82);
+  signBack.castShadow = true;
+  g.add(signBack);
+  const signMesh2 = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6),
+    new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.7 }));
+  signMesh2.position.set(0, 6.2, -0.9);
+  signMesh2.rotation.y = Math.PI;
+  g.add(signMesh2);
+  const signBack2 = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.8, 0.16), white);
+  signBack2.position.set(0, 6.2, -0.82);
+  g.add(signBack2);
+
+  // guard booth beside the carriageway
+  const booth = new THREE.Group();
+  const boothWall = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.6, 3.0),
+    new THREE.MeshStandardMaterial({ color: 0xe8e3d4, roughness: 0.9 }));
+  boothWall.position.y = 1.3; booth.add(boothWall);
+  const boothWin = new THREE.Mesh(new THREE.BoxGeometry(3.44, 0.95, 2.1),
+    new THREE.MeshStandardMaterial({ color: 0x2b3a44, roughness: 0.18, metalness: 0.5 }));
+  boothWin.position.set(0, 1.75, 0.3); booth.add(boothWin);
+  const boothRoof = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.24, 3.5),
+    new THREE.MeshStandardMaterial({ color: 0x8a4a34, roughness: 0.85 }));
+  boothRoof.position.y = 2.72; booth.add(boothRoof);
+  const boothStep = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.22, 0.9), baseM);
+  boothStep.position.set(0, 0.11, 1.9); booth.add(boothStep);
+  booth.position.set(11.4, 0, 4.2);
+  booth.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  g.add(booth);
+
   scene.add(g);
   return g;
 }
