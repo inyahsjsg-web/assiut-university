@@ -46,20 +46,18 @@ Managerial building: -226,-253
 - Jump ramps rebuilt as asphalt wedges with white edge stripes and a lip (they used to read as pale wedges
   lying on the road).
 
-## Next, in order (revised)
-1. Three OSM buildings cross the invented avenue axis (x 5..68 z -303..-269, x -3..86 z -221..-149,
-   x -8..15 z -409..-357). Either shift the avenue axis west to about x=-16 or reroute it along the real
-   gate corridor (the two OSM ways that leave the gate at [0,0] heading south-west). Check before moving.
-2. The chase car can spawn off the avenue (e.g. x=36 z=84) and has to path back; test with ?ts=6 that it
-   recovers within a few seconds, and if not, spawn it on the nearest road point.
-3. Street furniture along the avenue: lamp posts, benches, parked cars.
+## Done (Dec 15)
+- Avenue axis moved from x=0 to x=-16 (`AVENUE_X` in src/world.js) so it no longer runs through three
+  OSM buildings; gate arches, kerbs, lawns, ramps, car spawn and chase start all follow AVENUE_X.
+- Chase rubber band strengthened in src/chase.js; pursuer holds ~65-110 m behind at 6x time.
+- Street furniture: lamp posts every 34 m down both kerbs, benches on the lawns, all instanced.
+- Generic buildings cycle five glass tones and nine wall tones so neighbouring blocks differ.
 
 ## Next, in order
-1. Playtest the chase for time-to-catch; make sure a player can actually escape with nitro.
-2. Dentistry (كلية طب أسنان, poly in data/campus.json) then Medicine (Faculty of Medicine).
-3. Jumps: kerbs and speed ramps, plus collision damage.
-4. Ground: lawns and paving along the avenue, tree rows; the bare ground reads flat.
-5. Road network out to the far faculties (Medicine sits ~700 m from the nearest road).
+1. Parked cars along the avenue kerb (static, instanced) and a few on faculty forecourts.
+2. Gate end: guard booth, barrier arm, campus sign board on the arch piers.
+3. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
+4. Speed-bump ramps on the avenue (the faculty forecourt ramps already work).
 
 ## Local test loop
 cd /tmp/uni/proj && python3 -m http.server 8099 &
