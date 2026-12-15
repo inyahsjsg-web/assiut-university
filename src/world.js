@@ -1,24 +1,28 @@
 import * as THREE from 'three';
 
 class Acc {
-  constructor() { this.pos = []; this.nor = []; this.uv = []; this.idx = []; }
-  _add(p, n, uv) { this.pos.push(p[0], p[1], p[2]); this.nor.push(n[0], n[1], n[2]); this.uv.push(uv[0], uv[1]); }
-  quad(a, b, c, d, n, uvs) {
+  constructor() { this.pos = []; this.nor = []; this.uv = []; this.idx = []; this.col = []; }
+  _add(p, n, uv, c) {
+    this.pos.push(p[0], p[1], p[2]); this.nor.push(n[0], n[1], n[2]); this.uv.push(uv[0], uv[1]);
+    const col = c || [1, 1, 1];
+    this.col.push(col[0], col[1], col[2]);
+  }
+  quad(a, b, c, d, n, uvs, col) {
     const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
     const e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
     if (cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] < 0) { const t = b; b = d; d = t; const u = uvs[1]; uvs[1] = uvs[3]; uvs[3] = u; }
     const base = this.pos.length / 3;
-    this._add(a, n, uvs[0]); this._add(b, n, uvs[1]); this._add(c, n, uvs[2]); this._add(d, n, uvs[3]);
+    this._add(a, n, uvs[0], col); this._add(b, n, uvs[1], col); this._add(c, n, uvs[2], col); this._add(d, n, uvs[3], col);
     this.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
-  tri(a, b, c, n, uvs) {
+  tri(a, b, c, n, uvs, col) {
     const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
     const e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
     if (cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] < 0) { const t = b; b = c; c = t; const u = uvs[1]; uvs[1] = uvs[2]; uvs[2] = u; }
     const base = this.pos.length / 3;
-    this._add(a, n, uvs[0]); this._add(b, n, uvs[1]); this._add(c, n, uvs[2]);
+    this._add(a, n, uvs[0], col); this._add(b, n, uvs[1], col); this._add(c, n, uvs[2], col);
     this.idx.push(base, base + 1, base + 2);
   }
   geo() {
@@ -26,6 +30,7 @@ class Acc {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     g.setIndex(this.idx);
     return g;
   }
@@ -76,6 +81,10 @@ function polyMesh(poly, y, material) {
   m.receiveShadow = true;
   return m;
 }
+
+const WALL_TONES = [[0.80, 0.75, 0.66], [0.74, 0.66, 0.56], [0.68, 0.55, 0.47], [0.82, 0.79, 0.72], [0.63, 0.60, 0.56]];
+const PIER_TONES = [[0.90, 0.87, 0.80], [0.86, 0.82, 0.74], [0.93, 0.91, 0.86]];
+const GLASS_TONES = [[0.28, 0.38, 0.46], [0.22, 0.31, 0.38], [0.34, 0.42, 0.48]];
 
 const MODELLED = new Set(['كلية الهندسة', 'Faculty of Law and Commerce', 'كلية طب أسنان', 'Faculty of Medicine']);
 
@@ -150,7 +159,9 @@ export function buildWorld(scene, data, TEX) {
     scene.add(plaza);
   }
 
-  const groups = {};
+  const wallAcc = new Acc();
+  const glassAcc = new Acc();
+  const trimAcc = new Acc();
   const roofAcc = new Acc();
   const roofAcc2 = new Acc();
   const parapetAcc = new Acc();
@@ -163,27 +174,53 @@ export function buildWorld(scene, data, TEX) {
     if (signedArea(poly) < 0) poly.reverse();
     if (MODELLED.has(b.n)) { shapes.push(poly); bi++; continue; }
     shapes.push(poly);
-    const key = texFor(b.n) || variants[(bi * 7 + Math.round(poly[0][0])) % variants.length];
-    bi++;
-    const tile = TILE[key] || TILE.cream;
-    const acc = groups[key] || (groups[key] = new Acc());
     const h = b.h;
+    const seed = (bi * 7 + Math.round(poly[0][0] * 3 + poly[0][1] * 5)) >>> 0;
+    const pick = (arr) => arr[seed % arr.length];
+    const wallTone = pick(WALL_TONES);
+    const pierTone = pick(PIER_TONES);
+    const glassTone = pick(GLASS_TONES);
+    bi++;
     for (let i = 0; i < poly.length; i++) {
       const p1 = poly[i], p2 = poly[(i + 1) % poly.length];
       const dx = p2[0] - p1[0], dz = p2[1] - p1[1];
       const len = Math.hypot(dx, dz);
       if (len < 0.5) continue;
-      const nx = dz / len, nz = -dx / len;
-      acc.quad([p1[0], 0, p1[1]], [p2[0], 0, p2[1]], [p2[0], h, p2[1]], [p1[0], h, p1[1]],
-        [nx, 0, nz], [[0, 0], [len / tile.w, 0], [len / tile.w, h / tile.h], [0, h / tile.h]]);
-      plinthAcc.quad([p1[0] + nx * 0.12, 0, p1[1] + nz * 0.12], [p2[0] + nx * 0.12, 0, p2[1] + nz * 0.12],
-        [p2[0] + nx * 0.12, 3.3, p2[1] + nz * 0.12], [p1[0] + nx * 0.12, 3.3, p1[1] + nz * 0.12],
-        [nx, 0, nz], [[0, 0], [len / 6, 0], [len / 6, 1], [0, 1]]);
-      const o = 0.2, hp = h + 0.9;
-      parapetAcc.quad(
-        [p1[0] + nx * o, h, p1[1] + nz * o], [p2[0] + nx * o, h, p2[1] + nz * o],
-        [p2[0] + nx * o, hp, p2[1] + nz * o], [p1[0] + nx * o, hp, p1[1] + nz * o],
-        [nx, 0, nz], [[0, 0], [len / 4, 0], [len / 4, 1], [0, 1]]);
+      const ux = dx / len, uz = dz / len;
+      const nx = uz, nz = -ux;
+      const at = (t, off, y) => [p1[0] + ux * t + nx * off, y, p1[1] + uz * t + nz * off];
+      const up = [nx, 0, nz];
+      const uvq = [[0, 0], [1, 0], [1, 1], [0, 1]];
+
+      // solid wall
+      wallAcc.quad(at(0, 0, 0), at(len, 0, 0), at(len, 0, h), at(0, 0, h), up, uvq, wallTone);
+
+      const floors = Math.max(2, Math.round(h / 3.5));
+      const fh = h / floors;
+      const winH = Math.max(1.1, fh - 1.9);
+      for (let f = 0; f < floors; f++) {
+        const y0 = f * fh;
+        const wy0 = y0 + (f === 0 ? 1.5 : 0.85);
+        const wy1 = Math.min(h - 0.5, wy0 + winH);
+        if (wy1 - wy0 > 0.8) {
+          glassAcc.quad(at(0.4, 0.07, wy0), at(len - 0.4, 0.07, wy0), at(len - 0.4, 0.07, wy1), at(0.4, 0.07, wy1), up, uvq, glassTone);
+        }
+      }
+
+      // piers with real depth: front face plus two returns
+      const bays = Math.max(2, Math.round(len / 7));
+      const step = len / bays;
+      const pw = 0.55, pd = 0.3;
+      for (let bq = 0; bq <= bays; bq++) {
+        const t = Math.min(len - pw / 2, Math.max(pw / 2, bq * step));
+        trimAcc.quad(at(t - pw / 2, pd, 0), at(t + pw / 2, pd, 0), at(t + pw / 2, pd, h), at(t - pw / 2, pd, h), up, uvq, pierTone);
+        trimAcc.quad(at(t - pw / 2, 0, 0), at(t - pw / 2, pd, 0), at(t - pw / 2, pd, h), at(t - pw / 2, 0, h), [-ux, 0, -uz], uvq, pierTone);
+        trimAcc.quad(at(t + pw / 2, pd, 0), at(t + pw / 2, 0, 0), at(t + pw / 2, 0, h), at(t + pw / 2, pd, h), [ux, 0, uz], uvq, pierTone);
+      }
+
+      // cornice: outward face plus a top return
+      trimAcc.quad(at(0, 0.34, h), at(len, 0.34, h), at(len, 0.34, h + 0.5), at(0, 0.34, h + 0.5), up, uvq, pierTone);
+      trimAcc.quad(at(0, 0, h + 0.5), at(len, 0, h + 0.5), at(len, 0.34, h + 0.5), at(0, 0.34, h + 0.5), [0, 1, 0], uvq, pierTone);
     }
     const contour = poly.map(p => new THREE.Vector2(p[0], p[1]));
     let tris = [];
@@ -195,13 +232,15 @@ export function buildWorld(scene, data, TEX) {
         [[0, 0], [1, 0], [1, 1]]);
     }
   }
-  for (const [k, acc] of Object.entries(groups)) {
-    if (acc.empty) continue;
-    const map = TEX[k] || TEX.cream;
-    const mesh = new THREE.Mesh(acc.geo(), new THREE.MeshStandardMaterial({ map, roughness: 0.92, metalness: 0 }));
+  const addMerged = (acc, mat) => {
+    if (acc.empty) return;
+    const mesh = new THREE.Mesh(acc.geo(), mat);
     mesh.castShadow = true; mesh.receiveShadow = true;
     scene.add(mesh);
-  }
+  };
+  addMerged(wallAcc, new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.95, metalness: 0 }));
+  addMerged(glassAcc, new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.18, metalness: 0.35, emissive: 0x101820, emissiveIntensity: 0.5 }));
+  addMerged(trimAcc, new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.92, metalness: 0 }));
   if (!roofAcc.empty) {
     const roof = new THREE.Mesh(roofAcc.geo(), new THREE.MeshStandardMaterial({ color: 0x9a958a, roughness: 1 }));
     roof.receiveShadow = true; scene.add(roof);
