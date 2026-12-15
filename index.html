@@ -13,6 +13,10 @@
     align-items:flex-start;color:#fff;font-size:13px;pointer-events:none;text-shadow:0 1px 3px #000a}
   #badge{background:#0009;border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
   #speed{background:#0009;border-radius:8px;padding:3px 10px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+  #right{position:fixed;top:10px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  #money{background:#0b2b16cc;border:1px solid #3ea05e88;color:#8ef0a8;border-radius:8px;padding:3px 10px;
+    font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+  #map{width:100px;height:100px;border-radius:10px;border:1px solid #ffffff44;background:#0009}
   #pad{position:fixed;left:0;right:0;bottom:0;height:0;}
   .btn{position:fixed;bottom:18px;width:74px;height:74px;border-radius:50%;background:#ffffff22;
     border:2px solid #ffffff55;color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;
@@ -26,7 +30,9 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div id="badge">جامعة أسيوط · U1</div><div id="speed">0</div></div>
+<div id="hud"><div id="badge">جامعة أسيوط · U1</div>
+  <div id="right"><div id="money">$0</div><canvas id="map" width="200" height="200"></canvas></div>
+  <div id="speed">0</div></div>
 <button class="btn" id="bl">◀</button><button class="btn" id="br">▶</button>
 <button class="btn" id="bb">▼</button><button class="btn" id="bg">▲</button>
 <div id="load">جاري تحميل الجامعة…</div>

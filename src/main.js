@@ -71,6 +71,8 @@ async function start() {
   const data = await fetch('data/campus.json').then(r => r.json());
   data.roads.push({ t: 'main', w: 16, p: [[0, 46], [0, -420]] });
   data.roads.push({ t: 'street', w: 15, p: [[-280, 40], [280, 40]] });
+  window.__roads = data.roads;
+  window.__buildings = data.buildings;
   buildWorld(scene, data, TEX);
   buildGate(scene, TEX);
   const stone = new THREE.MeshStandardMaterial({ color: 0xcfc4ae, roughness: 0.92 });
@@ -87,7 +89,49 @@ async function start() {
   window.__ready = true;
 }
 
+// ---- minimap + money ----
+const mapCanvas = document.getElementById('map');
+const mctx = mapCanvas.getContext('2d');
+const moneyEl = document.getElementById('money');
+let money = 0;
+window.__game = { get money() { return money; }, add(n) { money += n; moneyEl.textContent = '$' + money; } };
+const MAP_RANGE = 240;
+function drawMap(px, pz, heading) {
+  const W = mapCanvas.width, R = W / 2, s = R / MAP_RANGE;
+  mctx.setTransform(1, 0, 0, 1, 0, 0);
+  mctx.clearRect(0, 0, W, W);
+  mctx.save();
+  mctx.beginPath(); mctx.arc(R, R, R - 2, 0, 7); mctx.clip();
+  mctx.fillStyle = '#20261f'; mctx.fillRect(0, 0, W, W);
+  mctx.translate(R, R); mctx.rotate(heading);
+  mctx.strokeStyle = '#5a6068'; mctx.lineCap = 'round';
+  for (const r of window.__roads || []) {
+    mctx.lineWidth = Math.max(1.5, r.w * s);
+    mctx.beginPath();
+    for (let i = 0; i < r.p.length; i++) {
+      const x = (r.p[i][0] - px) * s, z = (r.p[i][1] - pz) * s;
+      i ? mctx.lineTo(x, z) : mctx.moveTo(x, z);
+    }
+    mctx.stroke();
+  }
+  mctx.fillStyle = '#8d8471';
+  for (const b of window.__buildings || []) {
+    mctx.beginPath();
+    for (let i = 0; i < b.p.length; i++) {
+      const x = (b.p[i][0] - px) * s, z = (b.p[i][1] - pz) * s;
+      i ? mctx.lineTo(x, z) : mctx.moveTo(x, z);
+    }
+    mctx.closePath(); mctx.fill();
+  }
+  mctx.restore();
+  mctx.save(); mctx.translate(R, R);
+  mctx.fillStyle = '#f2c53d';
+  mctx.beginPath(); mctx.moveTo(0, -9); mctx.lineTo(7, 7); mctx.lineTo(0, 3); mctx.lineTo(-7, 7); mctx.closePath(); mctx.fill();
+  mctx.restore();
+}
+
 const clock = new THREE.Clock();
+let frame = 0;
 const camPos = new THREE.Vector3(0, 5.2, 44);
 const lookAt = new THREE.Vector3(0, 1.5, 20);
 
@@ -113,6 +157,7 @@ function animate() {
   sun.target.position.set(st.x, 0, st.z);
   sun.position.set(st.x - 140, 170, st.z + 110);
   document.getElementById('speed').textContent = Math.round(Math.abs(st.speed) * 3.6);
+  if ((frame++ & 1) === 0) drawMap(st.x, st.z, st.heading);
   renderer.render(scene, camera);
 }
 
