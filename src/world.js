@@ -389,5 +389,48 @@ export function buildWorld(scene, data, TEX) {
     });
     scene.add(pTrunks); scene.add(pCrowns);
   }
+  // street furniture: lamp posts down the avenue, benches on the lawns
+  const lampParts = [];
+  const poleG = new THREE.CylinderGeometry(0.11, 0.17, 7.2, 6); poleG.translate(0, 3.6, 0); lampParts.push(poleG);
+  const armG = new THREE.BoxGeometry(1.7, 0.1, 0.1); armG.translate(0.85, 7.05, 0); lampParts.push(armG);
+  const headG = new THREE.BoxGeometry(0.62, 0.2, 0.3); headG.translate(1.62, 6.94, 0); lampParts.push(headG);
+  const lampG = mergeGeoms(lampParts);
+  const lampM = new THREE.MeshStandardMaterial({ color: 0x4b5054, roughness: 0.6, metalness: 0.45 });
+  const lampSpots = [];
+  for (let z = 38; z > -408; z -= 34) {
+    lampSpots.push([AVENUE_X - 13.5, z, 0]);
+    lampSpots.push([AVENUE_X + 13.5, z - 17, Math.PI]);
+  }
+  const lamps = new THREE.InstancedMesh(lampG, lampM, lampSpots.length);
+  lamps.castShadow = true;
+  lampSpots.forEach(([x, z, ry], i) => {
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z),
+      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(1, 1, 1));
+    lamps.setMatrixAt(i, m);
+  });
+  scene.add(lamps);
+
+  const benchParts = [];
+  const seatG = new THREE.BoxGeometry(1.9, 0.09, 0.52); seatG.translate(0, 0.46, 0); benchParts.push(seatG);
+  const backG = new THREE.BoxGeometry(1.9, 0.5, 0.08); backG.translate(0, 0.72, -0.24); benchParts.push(backG);
+  for (const lx of [-0.78, 0.78]) {
+    const legG = new THREE.BoxGeometry(0.1, 0.46, 0.46); legG.translate(lx, 0.23, 0); benchParts.push(legG);
+  }
+  const benchG = mergeGeoms(benchParts);
+  const benchM = new THREE.MeshStandardMaterial({ color: 0x6f5a41, roughness: 0.92 });
+  const benchSpots = [];
+  for (let z = 18; z > -372; z -= 47) {
+    benchSpots.push([AVENUE_X - 14.8, z, Math.PI * 0.5]);
+    benchSpots.push([AVENUE_X + 14.8, z - 23, -Math.PI * 0.5]);
+  }
+  const benches = new THREE.InstancedMesh(benchG, benchM, benchSpots.length);
+  benches.castShadow = true;
+  benchSpots.forEach(([x, z, ry], i) => {
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z),
+      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(1, 1, 1));
+    benches.setMatrixAt(i, m);
+  });
+  scene.add(benches);
+
   return { shapes, treeSpots: spots };
 }
