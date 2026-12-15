@@ -63,3 +63,20 @@ window.__chaseInfo, window.__people, ?cam=x,y,z,lx,ly,lz free camera, ?back=1 re
   origin+scale I assumed. Fit the transform by matching two known footprints before using
   them; do not invent roads and call them real.
 - Pale wedge artifact on the left edge of the avenue near z=-60: find which polygon draws it.
+
+
+## Dec 15, later
+- Real campus path network is live: 303 OSM ways inside the campus polygon (service, footway,
+  steps), 34 km, data/paths.json. Whole campus is driveable now and the chase graph uses it.
+  OSM lat/lon -> local transform, fitted exactly against the Dentistry footprint:
+    x = 99025.79*lon - 3087107.0942
+    z = -110541.84*lat + 3005201.4060
+  (gen script logic in /tmp/uni/gen_paths.py, fit check in /tmp/uni/fit.py)
+- Faculty of Medicine modelled as three stepped wings in the banded style; the photo-textured
+  generic box is skipped for it.
+- Modelled so far: Engineering, Law and Commerce, Dentistry, Medicine.
+
+## Highest priority next
+- The remaining ~75 generic buildings still use photo crops as facades. That is the thing he
+  rejected. Replace the generic loop with modelled facade strips merged per material (one mesh
+  per material for the whole campus keeps draw calls low), then the photo crops can go.
