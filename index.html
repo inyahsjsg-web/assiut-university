@@ -22,7 +22,14 @@
     border:2px solid #ffffff55;color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;
     backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
   .btn:active{background:#ffffff55}
-  #bl{left:16px} #br{left:104px} #bb{right:104px} #bg{right:16px}
+  #bl{left:16px} #br{left:104px} #bb{right:104px} #bg{right:16px} #bn{right:192px;bottom:30px;width:62px;height:62px;font-size:22px}
+  #mission{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#000000aa;border-radius:10px;
+    padding:4px 14px;text-align:center;color:#fff;pointer-events:none;min-width:150px}
+  #mtitle{font-size:14px;font-weight:700;letter-spacing:.2px}
+  #mdist{font-size:12px;color:#9fe3b6;font-variant-numeric:tabular-nums}
+  #caught{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    background:#7a0d1acc;color:#fff;font-size:26px;font-weight:800;letter-spacing:1px}
+  #caught.show{display:flex}
   #load{position:fixed;inset:0;background:#0d1117;color:#cfd8e3;display:flex;align-items:center;justify-content:center;
     font-size:15px;letter-spacing:.5px;transition:opacity .4s}
   #load.hide{opacity:0;pointer-events:none}
@@ -34,7 +41,9 @@
   <div id="right"><div id="money">$0</div><canvas id="map" width="200" height="200"></canvas></div>
   <div id="speed">0</div></div>
 <button class="btn" id="bl">◀</button><button class="btn" id="br">▶</button>
-<button class="btn" id="bb">▼</button><button class="btn" id="bg">▲</button>
+<button class="btn" id="bn">⚡</button><button class="btn" id="bb">▼</button><button class="btn" id="bg">▲</button>
+<div id="mission"><div id="mtitle">اهرب من الأمن</div><div id="mdist">—</div></div>
+<div id="caught">تم القبض عليك</div>
 <div id="load">جاري تحميل الجامعة…</div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 <script type="module" src="./src/main.js"></script>

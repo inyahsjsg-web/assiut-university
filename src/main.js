@@ -4,6 +4,7 @@ import { buildWorld } from './world.js';
 import { buildGate } from './gate.js';
 import { buildCar } from './car.js';
 import { facultyBlock } from './facade.js';
+import { createChase } from './chase.js';
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -40,7 +41,7 @@ sun.shadow.bias = -0.0006;
 scene.add(sun);
 scene.add(sun.target);
 
-const input = { gas: false, brake: false, left: false, right: false };
+const input = { gas: false, brake: false, left: false, right: false, nitro: false };
 function bind(id, key) {
   const el = document.getElementById(id);
   const on = e => { e.preventDefault(); input[key] = true; };
@@ -50,21 +51,27 @@ function bind(id, key) {
   el.addEventListener('pointercancel', off);
   el.addEventListener('pointerleave', off);
 }
-bind('bg', 'gas'); bind('bb', 'brake'); bind('bl', 'left'); bind('br', 'right');
+bind('bg', 'gas'); bind('bb', 'brake'); bind('bl', 'left'); bind('br', 'right'); bind('bn', 'nitro');
 window.addEventListener('keydown', e => {
   if (e.key === 'ArrowUp' || e.key === 'w') input.gas = true;
   if (e.key === 'ArrowDown' || e.key === 's') input.brake = true;
   if (e.key === 'ArrowLeft' || e.key === 'a') input.left = true;
   if (e.key === 'ArrowRight' || e.key === 'd') input.right = true;
+  if (e.key === 'Shift') input.nitro = true;
 });
 window.addEventListener('keyup', e => {
   if (e.key === 'ArrowUp' || e.key === 'w') input.gas = false;
   if (e.key === 'ArrowDown' || e.key === 's') input.brake = false;
   if (e.key === 'ArrowLeft' || e.key === 'a') input.left = false;
   if (e.key === 'ArrowRight' || e.key === 'd') input.right = false;
+  if (e.key === 'Shift') input.nitro = false;
 });
 
 let carRef = null;
+let chase = null;
+const missionEl = document.getElementById('mtitle');
+const distEl = document.getElementById('mdist');
+const caughtEl = document.getElementById('caught');
 
 async function start() {
   await loadTextures();
@@ -84,6 +91,7 @@ async function start() {
   eng.rotation.y = 0.05;
   scene.add(eng);
   carRef = buildCar(scene);
+  chase = createChase(scene, data.roads, { start: [0, 30], campus: data.campus });
   document.getElementById('load').classList.add('hide');
   animate();
   window.__ready = true;
@@ -96,7 +104,7 @@ const moneyEl = document.getElementById('money');
 let money = 0;
 window.__game = { get money() { return money; }, add(n) { money += n; moneyEl.textContent = '$' + money; } };
 const MAP_RANGE = 240;
-function drawMap(px, pz, heading) {
+function drawMap(px, pz, heading, info) {
   const W = mapCanvas.width, R = W / 2, s = R / MAP_RANGE;
   mctx.setTransform(1, 0, 0, 1, 0, 0);
   mctx.clearRect(0, 0, W, W);
@@ -123,6 +131,17 @@ function drawMap(px, pz, heading) {
     }
     mctx.closePath(); mctx.fill();
   }
+  if (info && info.marker) {
+    const mx = (info.marker[0] - px) * s, mz = (info.marker[1] - pz) * s;
+    mctx.fillStyle = '#35e07a';
+    mctx.beginPath(); mctx.arc(mx, mz, 7, 0, 7); mctx.fill();
+  }
+  if (info && info.cars) {
+    mctx.fillStyle = '#ff3b52';
+    for (const [cx, cz] of info.cars) {
+      mctx.beginPath(); mctx.arc((cx - px) * s, (cz - pz) * s, 5, 0, 7); mctx.fill();
+    }
+  }
   mctx.restore();
   mctx.save(); mctx.translate(R, R);
   mctx.fillStyle = '#f2c53d';
@@ -137,6 +156,7 @@ const lookAt = new THREE.Vector3(0, 1.5, 20);
 
 const qs = new URLSearchParams(location.search);
 const freeCam = qs.get('cam') ? qs.get('cam').split(',').map(Number) : null;
+const backCam = qs.get('back') === '1';
 
 function animate() {
   requestAnimationFrame(animate);
@@ -149,15 +169,28 @@ function animate() {
     return;
   }
   const fx = Math.sin(st.heading), fz = -Math.cos(st.heading);
-  const tx = st.x - fx * 11, tz = st.z - fz * 11;
+  const camBack = backCam ? -1 : 1;
+  const tx = st.x - fx * 11 * camBack, tz = st.z - fz * 11 * camBack;
   camPos.lerp(new THREE.Vector3(tx, 5.2, tz), Math.min(1, dt * 4));
   camera.position.copy(camPos);
-  lookAt.lerp(new THREE.Vector3(st.x + fx * 7, 1.7, st.z + fz * 7), Math.min(1, dt * 6));
+  lookAt.lerp(new THREE.Vector3(st.x + fx * 7 * camBack, 1.7, st.z + fz * 7 * camBack), Math.min(1, dt * 6));
   camera.lookAt(lookAt);
   sun.target.position.set(st.x, 0, st.z);
   sun.position.set(st.x - 140, 170, st.z + 110);
   document.getElementById('speed').textContent = Math.round(Math.abs(st.speed) * 3.6);
-  if ((frame++ & 1) === 0) drawMap(st.x, st.z, st.heading);
+  let info = null;
+  if (chase) {
+    info = chase.update(dt, st);
+    window.__chaseInfo = info; window.__st = st;
+    if (info.marker) {
+      const d = Math.hypot(info.marker[0] - st.x, info.marker[1] - st.z);
+      distEl.textContent = Math.round(d) + ' م للهروب';
+    }
+    const caught = info.state === 'caught';
+    caughtEl.classList.toggle('show', caught);
+    missionEl.textContent = caught ? 'تم القبض عليك' : (info.state === 'escaped' ? 'هربت! مطاردة أصعب' : 'اهرب من الأمن');
+  }
+  if ((frame++ & 1) === 0) drawMap(st.x, st.z, st.heading, info);
   renderer.render(scene, camera);
 }
 

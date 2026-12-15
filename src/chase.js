@@ -1,0 +1,224 @@
+import * as THREE from 'three';
+
+function buildGraph(roads) {
+  const nodes = [], map = new Map(), adj = [];
+  const key = (x, z) => Math.round(x / 2) + ',' + Math.round(z / 2);
+  const node = (x, z) => {
+    const k = key(x, z);
+    if (map.has(k)) return map.get(k);
+    const i = nodes.length; nodes.push([x, z]); map.set(k, i); adj.push([]); return i;
+  };
+  for (const r of roads) {
+    let prev = -1;
+    for (const p of r.p) {
+      const i = node(p[0], p[1]);
+      if (prev >= 0 && prev !== i) {
+        const d = Math.hypot(nodes[prev][0] - nodes[i][0], nodes[prev][1] - nodes[i][1]);
+        if (d > 0.5) { adj[prev].push([i, d]); adj[i].push([prev, d]); }
+      }
+      prev = i;
+    }
+  }
+  return { nodes, adj };
+}
+
+class Heap {
+  constructor() { this.a = []; }
+  push(node, f) { this.a.push([f, node]); let i = this.a.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (this.a[p][0] <= this.a[i][0]) break; [this.a[p], this.a[i]] = [this.a[i], this.a[p]]; i = p; } }
+  pop() { const top = this.a[0]; const last = this.a.pop(); if (this.a.length) { this.a[0] = last; let i = 0; for (;;) { const l = i * 2 + 1, r = l + 1; let m = i; if (l < this.a.length && this.a[l][0] < this.a[m][0]) m = l; if (r < this.a.length && this.a[r][0] < this.a[m][0]) m = r; if (m === i) break; [this.a[m], this.a[i]] = [this.a[i], this.a[m]]; i = m; } } return top; }
+  get size() { return this.a.length; }
+}
+
+function astar(g, start, goal) {
+  const n = g.nodes.length;
+  if (start < 0 || goal < 0) return null;
+  const gs = new Float64Array(n).fill(Infinity);
+  const prev = new Int32Array(n).fill(-1);
+  const closed = new Uint8Array(n);
+  const h = (i) => Math.hypot(g.nodes[i][0] - g.nodes[goal][0], g.nodes[i][1] - g.nodes[goal][1]);
+  const open = new Heap();
+  gs[start] = 0; open.push(start, h(start));
+  while (open.size) {
+    const [, cur] = open.pop();
+    if (cur === goal) break;
+    if (closed[cur]) continue;
+    closed[cur] = 1;
+    for (const [nb, w] of g.adj[cur]) {
+      const t = gs[cur] + w;
+      if (t < gs[nb]) { gs[nb] = t; prev[nb] = cur; open.push(nb, t + h(nb)); }
+    }
+  }
+  if (prev[goal] < 0 && start !== goal) return null;
+  const path = [];
+  let c = goal;
+  while (c >= 0) { path.push(c); if (c === start) break; c = prev[c]; }
+  return path.reverse();
+}
+
+function nearestNode(g, x, z) {
+  let best = -1, bd = Infinity;
+  for (let i = 0; i < g.nodes.length; i++) {
+    const d = (g.nodes[i][0] - x) ** 2 + (g.nodes[i][1] - z) ** 2;
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+
+function makeSecurityCar(scene) {
+  const g = new THREE.Group();
+  const body = new THREE.MeshStandardMaterial({ color: 0x1c2b4a, roughness: 0.4, metalness: 0.3 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xe8e8e8, roughness: 0.5 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x16202a, roughness: 0.15, metalness: 0.5 });
+  const b = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.6, 4.3), body); b.position.y = 0.8; g.add(b);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.6, 2.1), body); cab.position.set(0, 1.4, -0.1); g.add(cab);
+  const win = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.34, 2.0), glass); win.position.set(0, 1.45, -0.1); g.add(win);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.22, 4.32), white); stripe.position.y = 0.98; g.add(stripe);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.16, 0.3),
+    new THREE.MeshStandardMaterial({ color: 0xff2244, emissive: 0xff1133, emissiveIntensity: 1.6 }));
+  bar.position.set(0, 1.78, 0.1); g.add(bar);
+  const wheelG = new THREE.CylinderGeometry(0.34, 0.34, 0.22, 14);
+  const dark = new THREE.MeshStandardMaterial({ color: 0x141416 });
+  for (const [x, z] of [[-0.85, 1.4], [0.85, 1.4], [-0.85, -1.4], [0.85, -1.4]]) {
+    const w = new THREE.Mesh(wheelG, dark); w.rotation.z = Math.PI / 2; w.position.set(x, 0.34, z); g.add(w);
+  }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  scene.add(g);
+  return { group: g, bar };
+}
+
+function inPoly(x, z, poly) {
+  let ins = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], zi = poly[i][1], xj = poly[j][0], zj = poly[j][1];
+    if (((zi > z) !== (zj > z)) && (x < (xj - xi) * (z - zi) / (zj - zi) + xi)) ins = !ins;
+  }
+  return ins;
+}
+
+export function createChase(scene, roads, opts = {}) {
+  const g = buildGraph(roads);
+  const campus = opts.campus && opts.campus.length > 5 ? opts.campus : null;
+  const onCampus = (x, z) => !campus || inPoly(x, z, campus);
+  const startPos = opts.start || [0, 30];
+  const cars = [];
+  let marker = null;
+  let markerMesh = null;
+  let level = 0;
+  let state = 'chase';       // chase | caught | escaped
+  let timer = 0;
+  let escapedFor = 0;
+
+  const markerMat = new THREE.MeshBasicMaterial({ color: 0x35e07a, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0x35e07a, transparent: true, opacity: 0.22, side: THREE.DoubleSide });
+
+  function pickMarker(fromX, fromZ, minD) {
+    const want = minD + 40;
+    let best = null, bestErr = Infinity;
+    for (let i = 0; i < g.nodes.length; i += 3) {
+      const [x, z] = g.nodes[i];
+      const d = Math.hypot(x - fromX, z - fromZ);
+      if (d < minD || !onCampus(x, z)) continue;
+      const err = Math.abs(d - want);
+      if (err < bestErr) { bestErr = err; best = [x, z]; }
+    }
+    return best || [fromX + 120, fromZ - 120];
+  }
+
+  function setMarker(pos) {
+    marker = pos;
+    if (!markerMesh) {
+      markerMesh = new THREE.Group();
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 0.3, 24, 1, true), markerMat);
+      ring.position.y = 0.15; markerMesh.add(ring);
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 40, 12, 1, true), beamMat);
+      beam.position.y = 20; markerMesh.add(beam);
+      scene.add(markerMesh);
+    }
+    markerMesh.position.set(pos[0], 0, pos[1]);
+    markerMesh.visible = true;
+  }
+
+  function spawnCars(n, px, pz, heading = 0) {
+    for (const c of cars) scene.remove(c.group);
+    cars.length = 0;
+    const fx = Math.sin(heading), fz = -Math.cos(heading);
+    const cands = [];
+    for (let i = 0; i < g.nodes.length; i += 2) {
+      const [x, z] = g.nodes[i];
+      const d = Math.hypot(x - px, z - pz);
+      if (d < 45 || d > 110 || !onCampus(x, z)) continue;
+      const dot = ((x - px) * fx + (z - pz) * fz) / d;
+      cands.push([x, z, dot + Math.random() * 0.4]);
+    }
+    cands.sort((a, b) => a[2] - b[2]);
+    for (let i = 0; i < n; i++) {
+      const car = makeSecurityCar(scene);
+      const pick = cands[Math.min(cands.length - 1, i * 3)] || [px - 40, pz - 40];
+      car.x = pick[0]; car.z = pick[1];
+      car.heading = heading; car.speed = 6; car.path = null; car.pi = 0; car.repath = 0;
+      car.group.position.set(car.x, 0, car.z);
+      cars.push(car);
+    }
+  }
+
+  function startChase(px, pz, heading) {
+    level++;
+    state = 'chase'; escapedFor = 0;
+    setMarker(pickMarker(px, pz, 150 + level * 15));
+    spawnCars(Math.min(3, level), px, pz, heading || 0);
+  }
+
+  function update(dt, player) {
+    if (state === 'chase') {
+      // chaser AI
+      for (const c of cars) {
+        c.repath -= dt;
+        if (c.repath <= 0 || !c.path) {
+          c.repath = 0.6;
+          const a = nearestNode(g, c.x, c.z), b = nearestNode(g, player.x, player.z);
+          const p = astar(g, a, b);
+          if (p && p.length > 1) { c.path = p.map(i => g.nodes[i]); c.pi = 1; }
+          else { c.path = [[player.x, player.z]]; c.pi = 0; }
+        }
+        let tx, tz;
+        const wp = c.path[Math.min(c.pi, c.path.length - 1)];
+        tx = wp[0]; tz = wp[1];
+        const dist = Math.hypot(tx - c.x, tz - c.z);
+        if (dist < 7 && c.pi < c.path.length - 1) { c.pi++; }
+        const want = Math.atan2(tx - c.x, -(tz - c.z));
+        let diff = want - c.heading;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        c.heading += Math.max(-2.2 * dt, Math.min(2.2 * dt, diff));
+        const pd = Math.hypot(player.x - c.x, player.z - c.z);
+        let maxS = 26.5 + level * 1.7;
+        if (pd > 55) maxS += Math.min(11, (pd - 55) * 0.22);
+        c.speed = Math.min(maxS, c.speed + 12 * dt);
+        c.x += Math.sin(c.heading) * c.speed * dt;
+        c.z += -Math.cos(c.heading) * c.speed * dt;
+        c.group.position.set(c.x, 0, c.z);
+        c.group.rotation.y = c.heading;
+        if (c.bar) c.bar.material.emissiveIntensity = 1.2 + Math.sin(performance.now() / 90) * 0.9;
+      }
+      // caught
+      for (const c of cars) {
+        if (Math.hypot(c.x - player.x, c.z - player.z) < 5.2) { state = 'caught'; timer = 0; break; }
+      }
+      // escape
+      if (marker) {
+        const dm = Math.hypot(marker[0] - player.x, marker[1] - player.z);
+        let near = false;
+        for (const c of cars) if (Math.hypot(c.x - player.x, c.z - player.z) < 45) near = true;
+        if (dm < 11 && !near) escapedFor += dt; else escapedFor = Math.max(0, escapedFor - dt * 2);
+        if (escapedFor > 2.5) { state = 'escaped'; timer = 0; if (markerMesh) markerMesh.visible = false; }
+      }
+    } else {
+      timer += dt;
+      if (timer > 2.2) startChase(player.x, player.z, player.heading);
+    }
+    return { state, level, marker, cars: cars.map(c => [c.x, c.z]) };
+  }
+
+  startChase(startPos[0], startPos[1], 0);
+  return { update, get level() { return level; }, get state() { return state; } };
+}

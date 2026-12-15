@@ -58,12 +58,15 @@ export function buildCar(scene) {
   car.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   scene.add(car);
 
-  const state = { x: 0, z: 30, heading: 0, speed: 0, steer: 0, wheelSpin: 0 };
+  const state = { x: 0, z: 30, heading: 0, speed: 0, steer: 0, wheelSpin: 0, nitro: 1, boosting: false };
 
   function update(dt, input) {
-    const maxSpeed = 26, reverseMax = -8;
-    const accel = 9.5, brake = 20, drag = 1.1;
-    if (input.gas) state.speed += accel * dt;
+    const boosting = !!input.nitro && state.nitro > 0.02 && state.speed > 2;
+    state.boosting = boosting;
+    state.nitro = Math.max(0, Math.min(1, state.nitro + (boosting ? -dt / 3.2 : dt / 9)));
+    const maxSpeed = boosting ? 40 : 26, reverseMax = -8;
+    const accel = boosting ? 26 : 9.5, brake = 20, drag = 1.1;
+    if (input.gas || boosting) state.speed += accel * dt;
     else if (input.brake) state.speed -= (state.speed > 0 ? brake : accel * 0.7) * dt;
     else state.speed -= Math.sign(state.speed) * Math.min(Math.abs(state.speed), drag * 8 * dt);
     state.speed = Math.max(reverseMax, Math.min(maxSpeed, state.speed));
