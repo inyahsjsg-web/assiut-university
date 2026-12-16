@@ -203,6 +203,13 @@ export function buildWorld(scene, data, TEX) {
     const pierTone = pick(PIER_TONES);
     const glassTone = GLASS_TONES[(bi * 2 + (seed % 3)) % GLASS_TONES.length];
     bi++;
+    let longestI = -1, longestLen = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const p1 = poly[i], p2 = poly[(i + 1) % poly.length];
+      const l = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+      if (l > longestLen) { longestLen = l; longestI = i; }
+    }
+    const wantEntrance = longestLen > 20;
     for (let i = 0; i < poly.length; i++) {
       const p1 = poly[i], p2 = poly[(i + 1) % poly.length];
       const dx = p2[0] - p1[0], dz = p2[1] - p1[1];
@@ -243,6 +250,38 @@ export function buildWorld(scene, data, TEX) {
       // cornice: outward face plus a top return
       trimAcc.quad(at(0, 0.34, h), at(len, 0.34, h), at(len, 0.34, h + 0.5), at(0, 0.34, h + 0.5), up, uvq, pierTone);
       trimAcc.quad(at(0, 0, h + 0.5), at(len, 0, h + 0.5), at(len, 0.34, h + 0.5), at(0, 0.34, h + 0.5), [0, 1, 0], uvq, pierTone);
+
+      // entrance on the longest face: steps, doors, two columns and a canopy slab
+      if (wantEntrance && i === longestI) {
+        const c = len / 2;
+        const dw = Math.min(7.0, len * 0.22);
+        const ch = 4.3, co = 2.7;
+        // door bay: dark glass with a head band
+        glassAcc.quad(at(c - dw / 2, 0.16, 0.35), at(c + dw / 2, 0.16, 0.35),
+          at(c + dw / 2, 0.16, ch - 0.6), at(c - dw / 2, 0.16, ch - 0.6), up, uvq, glassTone);
+        trimAcc.quad(at(c - dw / 2 - 0.35, 0.2, ch - 0.55), at(c + dw / 2 + 0.35, 0.2, ch - 0.55),
+          at(c + dw / 2 + 0.35, 0.2, ch), at(c - dw / 2 - 0.35, 0.2, ch), up, uvq, pierTone);
+        // two columns out at the canopy edge
+        for (const sx of [-1, 1]) {
+          const px = c + sx * (dw / 2 + 0.85);
+          trimAcc.quad(at(px - 0.26, co - 0.3, 0.16), at(px + 0.26, co - 0.3, 0.16),
+            at(px + 0.26, co - 0.3, ch - 0.25), at(px - 0.26, co - 0.3, ch - 0.25), up, uvq, pierTone);
+          trimAcc.quad(at(px - 0.26, 0.16, 0.16), at(px - 0.26, co - 0.3, 0.16),
+            at(px - 0.26, co - 0.3, ch - 0.25), at(px - 0.26, 0.16, ch - 0.25), [-ux, 0, -uz], uvq, pierTone);
+        }
+        // canopy slab: top, underside and front edge
+        trimAcc.quad(at(c - dw / 2 - 1.6, 0, ch), at(c + dw / 2 + 1.6, 0, ch),
+          at(c + dw / 2 + 1.6, co, ch), at(c - dw / 2 - 1.6, co, ch), [0, 1, 0], uvq, pierTone);
+        trimAcc.quad(at(c - dw / 2 - 1.6, co, ch), at(c + dw / 2 + 1.6, co, ch),
+          at(c + dw / 2 + 1.6, 0, ch), at(c - dw / 2 - 1.6, 0, ch), [0, -1, 0], uvq, pierTone);
+        trimAcc.quad(at(c - dw / 2 - 1.6, co, ch), at(c + dw / 2 + 1.6, co, ch),
+          at(c + dw / 2 + 1.6, co, ch - 0.45), at(c - dw / 2 - 1.6, co, ch - 0.45), up, uvq, pierTone);
+        // plinth: one step up, with a riser so it does not read as paper on the grass
+        trimAcc.quad(at(c - dw / 2 - 1.5, 0, 0.17), at(c + dw / 2 + 1.5, 0, 0.17),
+          at(c + dw / 2 + 1.5, co - 0.2, 0.17), at(c - dw / 2 - 1.5, co - 0.2, 0.17), [0, 1, 0], uvq, pierTone);
+        trimAcc.quad(at(c - dw / 2 - 1.5, co - 0.2, 0), at(c + dw / 2 + 1.5, co - 0.2, 0),
+          at(c + dw / 2 + 1.5, co - 0.2, 0.17), at(c - dw / 2 - 1.5, co - 0.2, 0.17), up, uvq, pierTone);
+      }
     }
     const contour = poly.map(p => new THREE.Vector2(p[0], p[1]));
     let tris = [];

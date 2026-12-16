@@ -47,6 +47,9 @@ Managerial building: -226,-253
   lying on the road).
 
 ## Done (Dec 16)
+- Every generic building whose longest face is over 20 m now gets a modelled entrance on that face: door bay
+  with dark glass and head band, two columns out at the canopy edge, a canopy slab with front edge, and a
+  plinth step with a riser.
 - Escape point: pickMarker only accepts nodes on drivable roads (w >= 5, not footways) and at least 15 m
   clear of any building footprint, so the exit no longer lands on a footpath or behind a wall.
 - Escape point now marked by a green portal (4 pillars + top bars, emissive) around the ground ring and beam.
