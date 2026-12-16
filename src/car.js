@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 export function buildCar(scene, opts = {}) {
   const ramps = opts.ramps || [];
+  const bumps = opts.bumps || [];
   const blocked = opts.blocked || null;
   const car = new THREE.Group();
   const white = new THREE.MeshStandardMaterial({ color: 0xece9e0, roughness: 0.32, metalness: 0.3 });
@@ -92,6 +93,21 @@ export function buildCar(scene, opts = {}) {
     state.crash = Math.max(0, (state.crash || 0) - dt * 1.5);
     state.wheelSpin += state.speed * dt / 0.32;
 
+    // speed bumps give a short hop and shake the car, without launching it
+    if (!state.air && Math.abs(state.speed) > 6) {
+      for (const b of bumps) {
+        const dx = state.x - b.x, dz = state.z - b.z;
+        const ca = Math.cos(-b.rot), sa = Math.sin(-b.rot);
+        const lx = dx * ca - dz * sa, lz = dx * sa + dz * ca;
+        if (Math.abs(lx) < b.w / 2 && Math.abs(lz) < b.d / 2 + Math.abs(state.speed) * dt + 1.2) {
+          state.vy = 1.15 + Math.abs(state.speed) * 0.06;
+          state.air = true;
+          state.crash = Math.max(state.crash, 0.18);
+          if (typeof window !== 'undefined') window.__bumpHit = (window.__bumpHit || 0) + 1;
+          break;
+        }
+      }
+    }
     // ramps launch the car, gravity brings it back down
     if (!state.air && Math.abs(state.speed) > 9) {
       for (const r of ramps) {

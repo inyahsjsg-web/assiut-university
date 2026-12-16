@@ -87,6 +87,24 @@ function pointInPolyLocal(x, z, poly) {
   return ins;
 }
 
+function makeBump(b) {
+  const h = 0.17;
+  const g = new THREE.Group();
+  const paint = new THREE.MeshStandardMaterial({ color: 0xd9a63a, roughness: 0.85 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x35342f, roughness: 0.95 });
+  const strips = 7;
+  const seg = b.w / strips;
+  for (let i = 0; i < strips; i++) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(seg * 0.98, h, b.d), i % 2 ? dark : paint);
+    m.position.set(-b.w / 2 + seg * (i + 0.5), h / 2, 0);
+    m.castShadow = true; m.receiveShadow = true;
+    g.add(m);
+  }
+  g.position.set(b.x, 0, b.z);
+  g.rotation.y = b.rot || 0;
+  return g;
+}
+
 function makeRamp(r) {
   const h = 1.5;
   const g = new THREE.Group();
@@ -192,6 +210,14 @@ async function start() {
     { x: -420, z: -58, w: 11, d: 8, rot: 0.55 },
   ];
   for (const r of ramps) scene.add(makeRamp(r));
+  // painted speed bumps along the avenue
+  const bumps = [
+    { x: AVENUE_X, z: -70, w: 12, d: 1.7, rot: 0 },
+    { x: AVENUE_X, z: -205, w: 12, d: 1.7, rot: 0 },
+    { x: AVENUE_X, z: -430, w: 12, d: 1.7, rot: 0 },
+  ];
+  for (const b of bumps) scene.add(makeBump(b));
+  window.__bumps = bumps;
   const bpolys = data.buildings.map(b => b.p).filter(p => p && p.length > 2);
   const wallSegs = (scene.userData && scene.userData.wallSegs) || [];
   const blocked = (x, z) => {
@@ -207,7 +233,7 @@ async function start() {
     }
     return false;
   };
-  carRef = buildCar(scene, { ramps, blocked, start: [AVENUE_X, 30] });
+  carRef = buildCar(scene, { ramps, bumps, blocked, start: [AVENUE_X, 30] });
   chase = createChase(scene, data.roads, { start: [AVENUE_X, 30], campus: data.campus, buildings: data.buildings });
   people = createPeople(scene, { campus: data.campus, buildings: data.buildings, count: 64, focus: [AVENUE_X, 30] });
   window.__people = people;

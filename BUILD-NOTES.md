@@ -81,7 +81,8 @@ connected; chasers follow the avenue instead of detouring onto service roads. Ca
 with a rubber band above 45 m so they never fall off the map; inside 16 m they aim straight at the car.
 The avenue now runs north to the boundary (added to data/campus.json) so holding the gas no longer wins by
 parking against a building; stopping the car gets you caught in about 13 s.
-3. Speed-bump ramps on the avenue (the faculty forecourt ramps already work).
+3. Speed-bump ramps on the avenue (the faculty forecourt ramps already work). DONE 17 Dec: three painted
+   bumps at z=-70, -205, -430; a short hop plus a small shake above 6 m/s, no launch.
 
 ## Local test loop
 cd /tmp/uni/proj && python3 -m http.server 8099 &
