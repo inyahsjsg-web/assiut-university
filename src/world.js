@@ -299,6 +299,10 @@ export function buildWorld(scene, data, TEX) {
   for (const r of data.roads) for (const p of r.p) roadPts.push(p);
   const shapes = [];
   const variants = ['cream', 'admin', 'medicine', 'balcony', 'cream'];
+  // the biggest buildings get punched windows with reveals; the rest keep bands
+  const areas = data.buildings.map(b => Math.abs(signedArea(b.p)));
+  const order = areas.map((a, i) => [a, i]).sort((x, y) => y[0] - x[0]).slice(0, 20).map(x => x[1]);
+  const detailed = new Set(order);
   let bi = 0;
   for (const b of data.buildings) {
     let poly = b.p.slice();
@@ -346,18 +350,44 @@ export function buildWorld(scene, data, TEX) {
       const floors = Math.max(2, Math.round(h / 3.5));
       const fh = h / floors;
       const winH = Math.max(1.1, fh - 1.9);
-      for (let f = 0; f < floors; f++) {
-        const y0 = f * fh;
-        const wy0 = y0 + (f === 0 ? 1.5 : 0.85);
-        const wy1 = Math.min(h - 0.5, wy0 + winH);
-        if (wy1 - wy0 > 0.8) {
-          glassAcc.quad(at(0.4, 0.07, wy0), at(len - 0.4, 0.07, wy0), at(len - 0.4, 0.07, wy1), at(0.4, 0.07, wy1), up, uvq, glassTone);
-        }
-      }
-
-      // piers with real depth: front face plus two returns
       const bays = Math.max(2, Math.round(len / 7));
       const step = len / bays;
+      if (!detailed.has(bi - 1)) {
+        for (let f = 0; f < floors; f++) {
+          const y0 = f * fh;
+          const wy0 = y0 + (f === 0 ? 1.5 : 0.85);
+          const wy1 = Math.min(h - 0.5, wy0 + winH);
+          if (wy1 - wy0 > 0.8) {
+            glassAcc.quad(at(0.4, 0.07, wy0), at(len - 0.4, 0.07, wy0), at(len - 0.4, 0.07, wy1), at(0.4, 0.07, wy1), up, uvq, glassTone);
+          }
+        }
+      } else {
+        // individual windows: recessed glass, reveal jambs, a projecting sill and head
+        const winW = Math.max(1.0, Math.min(step - 1.6, 2.7));
+        const deep = Math.min(0.34, step * 0.09);
+        for (let f = 0; f < floors; f++) {
+          const y0 = f * fh;
+          const wy0 = y0 + (f === 0 ? 1.7 : 1.0);
+          const wy1 = Math.min(h - 0.8, wy0 + winH);
+          if (wy1 - wy0 < 0.9) continue;
+          for (let bq = 0; bq < bays; bq++) {
+            const cx = (bq + 0.5) * step;
+            const a0 = cx - winW / 2, a1 = cx + winW / 2;
+            glassAcc.quad(at(a0, 0.0, wy0), at(a1, 0.0, wy0), at(a1, 0.0, wy1), at(a0, 0.0, wy1), up, uvq, glassTone);
+            // reveal: two jambs and a head, standing proud of the wall
+            trimAcc.quad(at(a0 - deep, deep, wy0), at(a0, deep, wy0), at(a0, deep, wy1 + deep), at(a0 - deep, deep, wy1 + deep), up, uvq, pierTone);
+            trimAcc.quad(at(a1, deep, wy0), at(a1 + deep, deep, wy0), at(a1 + deep, deep, wy1 + deep), at(a1, deep, wy1 + deep), up, uvq, pierTone);
+            trimAcc.quad(at(a0 - deep, deep, wy1), at(a1 + deep, deep, wy1), at(a1 + deep, deep, wy1 + deep), at(a0 - deep, deep, wy1 + deep), up, uvq, pierTone);
+            // sill: a projecting ledge with an underside, so it casts a line
+            trimAcc.quad(at(a0 - deep * 1.4, deep * 1.5, wy0 - 0.16), at(a1 + deep * 1.4, deep * 1.5, wy0 - 0.16),
+              at(a1 + deep * 1.4, deep * 1.5, wy0), at(a0 - deep * 1.4, deep * 1.5, wy0), up, uvq, pierTone);
+            trimAcc.quad(at(a0 - deep * 1.4, 0.0, wy0 - 0.16), at(a1 + deep * 1.4, 0.0, wy0 - 0.16),
+              at(a1 + deep * 1.4, deep * 1.5, wy0 - 0.16), at(a0 - deep * 1.4, deep * 1.5, wy0 - 0.16), [0, -1, 0], uvq, pierTone);
+            // mullion splitting the opening
+            trimAcc.quad(at(cx - 0.06, 0.06, wy0), at(cx + 0.06, 0.06, wy0), at(cx + 0.06, 0.06, wy1), at(cx - 0.06, 0.06, wy1), up, uvq, pierTone);
+          }
+        }
+      }
       const pw = 0.55, pd = 0.3;
       for (let bq = 0; bq <= bays; bq++) {
         const t = Math.min(len - pw / 2, Math.max(pw / 2, bq * step));
