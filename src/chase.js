@@ -20,6 +20,34 @@ function buildGraph(roads) {
       prev = i;
     }
   }
+  // OSM ways that meet at a junction often share no exact point, and rounding
+  // splits nodes; join anything within a few metres so the graph is connected
+  const cell = 8, grid = new Map();
+  const ck = (x, z) => Math.floor(x / cell) + ',' + Math.floor(z / cell);
+  for (let i = 0; i < nodes.length; i++) {
+    const k = ck(nodes[i][0], nodes[i][1]);
+    let a = grid.get(k);
+    if (!a) { a = []; grid.set(k, a); }
+    a.push(i);
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    const cx = Math.floor(nodes[i][0] / cell), cz = Math.floor(nodes[i][1] / cell);
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        const arr = grid.get((cx + dx) + ',' + (cz + dz));
+        if (!arr) continue;
+        for (const j of arr) {
+          if (j <= i) continue;
+          const d = Math.hypot(nodes[i][0] - nodes[j][0], nodes[i][1] - nodes[j][1]);
+          if (d < 6.5) {
+            adj[i].push([j, d]); adj[j].push([i, d]);
+            if (wide[j]) wide[i] = 1;
+            if (wide[i]) wide[j] = 1;
+          }
+        }
+      }
+    }
+  }
   return { nodes, adj, wide };
 }
 
@@ -202,25 +230,28 @@ export function createChase(scene, roads, opts = {}) {
       for (const c of cars) {
         c.repath -= dt;
         if (c.repath <= 0 || !c.path) {
-          c.repath = 0.6;
+          c.repath = 0.5;
           const a = nearestNode(g, c.x, c.z), b = nearestNode(g, player.x, player.z);
           const p = astar(g, a, b);
           if (p && p.length > 1) { c.path = p.map(i => g.nodes[i]); c.pi = 1; }
           else { c.path = [[player.x, player.z]]; c.pi = 0; }
         }
         let tx, tz;
+        const pd0 = Math.hypot(player.x - c.x, player.z - c.z);
         const wp = c.path[Math.min(c.pi, c.path.length - 1)];
         tx = wp[0]; tz = wp[1];
+        if (pd0 < 16) { tx = player.x; tz = player.z; }
         const dist = Math.hypot(tx - c.x, tz - c.z);
-        if (dist < 7 && c.pi < c.path.length - 1) { c.pi++; }
+        const grab = Math.max(9, c.speed * 0.45);
+        if (dist < grab && c.pi < c.path.length - 1) { c.pi++; }
         const want = Math.atan2(tx - c.x, -(tz - c.z));
         let diff = want - c.heading;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        c.heading += Math.max(-2.2 * dt, Math.min(2.2 * dt, diff));
-        const pd = Math.hypot(player.x - c.x, player.z - c.z);
-        let maxS = 26.5 + level * 1.7;
-        if (pd > 60) maxS += Math.min(12, (pd - 60) * 0.22);
+        c.heading += Math.max(-2.6 * dt, Math.min(2.6 * dt, diff));
+        const pd = pd0;
+        let maxS = 25.2 + level * 1.0;
+        if (pd > 45) maxS += Math.min(14, (pd - 45) * 0.3);
         c.speed = Math.min(maxS, c.speed + 12 * dt);
         c.x += Math.sin(c.heading) * c.speed * dt;
         c.z += -Math.cos(c.heading) * c.speed * dt;
@@ -244,7 +275,7 @@ export function createChase(scene, roads, opts = {}) {
       timer += dt;
       if (timer > 2.2) startChase(player.x, player.z, player.heading);
     }
-    return { state, level, marker, cars: cars.map(c => [c.x, c.z]), dbg: cars.map(c => [Math.round(c.x), Math.round(c.z), +c.speed.toFixed(1), +c.heading.toFixed(2), c.path ? c.path.length : -1, c.pi]) };
+    return { state, level, marker, cars: cars.map(c => [c.x, c.z]), dbg: cars.map(c => [Math.round(c.x), Math.round(c.z), +c.speed.toFixed(1), +c.heading.toFixed(2), c.path ? c.path.length : -1, c.pi, c.path && c.path[c.pi] ? [Math.round(c.path[c.pi][0]), Math.round(c.path[c.pi][1])] : null]) };
   }
 
   startChase(startPos[0], startPos[1], 0);

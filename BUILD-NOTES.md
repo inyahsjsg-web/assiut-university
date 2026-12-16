@@ -75,6 +75,12 @@ recessed glass, piers with returns, cornice - already modelled geometry, not a p
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
+
+Chase tuning (17 Dec): the road graph now snaps nodes within 6.5 m so OSM ways that meet at a junction are
+connected; chasers follow the avenue instead of detouring onto service roads. Car top speed is 25.2 + level,
+with a rubber band above 45 m so they never fall off the map; inside 16 m they aim straight at the car.
+The avenue now runs north to the boundary (added to data/campus.json) so holding the gas no longer wins by
+parking against a building; stopping the car gets you caught in about 13 s.
 3. Speed-bump ramps on the avenue (the faculty forecourt ramps already work).
 
 ## Local test loop
