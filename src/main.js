@@ -193,8 +193,18 @@ async function start() {
   ];
   for (const r of ramps) scene.add(makeRamp(r));
   const bpolys = data.buildings.map(b => b.p).filter(p => p && p.length > 2);
+  const wallSegs = (scene.userData && scene.userData.wallSegs) || [];
   const blocked = (x, z) => {
     for (let i = 0; i < bpolys.length; i++) if (pointInPolyLocal(x, z, bpolys[i])) return true;
+    for (let i = 0; i < wallSegs.length; i++) {
+      const w = wallSegs[i];
+      const dx = w[2] - w[0], dz = w[3] - w[1];
+      const l2 = dx * dx + dz * dz || 1;
+      let t = ((x - w[0]) * dx + (z - w[1]) * dz) / l2;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const px = w[0] + dx * t - x, pz = w[1] + dz * t - z;
+      if (px * px + pz * pz < w[4] * w[4]) return true;
+    }
     return false;
   };
   carRef = buildCar(scene, { ramps, blocked, start: [AVENUE_X, 30] });

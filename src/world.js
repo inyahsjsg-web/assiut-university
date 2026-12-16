@@ -94,9 +94,26 @@ const MODELLED = new Set(['كلية الهندسة', 'Faculty of Law and Commerc
 export const AVENUE_X = -16;
 
 export function buildWorld(scene, data, TEX) {
+  // the ground outside the campus is desert: dust, gravel and dry scrub patches,
+  // so it reads as ground rather than a flat sheet
+  const gGeo = new THREE.PlaneGeometry(4000, 4000, 96, 96);
+  {
+    const gp = gGeo.attributes.position;
+    const gc = new Float32Array(gp.count * 3);
+    for (let i = 0; i < gp.count; i++) {
+      const x = gp.getX(i), y = gp.getY(i);
+      const n = Math.sin(x * 0.0037 + y * 0.0021) * 0.5 + Math.sin(x * 0.011 - y * 0.0083) * 0.3 +
+        Math.sin(x * 0.043 + y * 0.037) * 0.2;
+      const k = 1 + n * 0.13;
+      gc[i * 3] = k * (1 + n * 0.05);
+      gc[i * 3 + 1] = k * (1 + n * 0.015);
+      gc[i * 3 + 2] = k * (1 - n * 0.06);
+    }
+    gGeo.setAttribute('color', new THREE.BufferAttribute(gc, 3));
+  }
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(4000, 4000),
-    new THREE.MeshStandardMaterial({ map: TEX.ground, color: 0xc4b48c, roughness: 1 })
+    gGeo,
+    new THREE.MeshStandardMaterial({ map: TEX.ground, color: 0xc9b892, roughness: 1, vertexColors: true })
   );
   TEX.ground.repeat.set(220, 220);
   ground.rotation.x = -Math.PI / 2;
@@ -124,6 +141,96 @@ export function buildWorld(scene, data, TEX) {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     scene.add(cm);
   }
+
+  // boundary wall: plastered runs with piers and a coping, broken where a road
+  // leaves the campus, so the campus reads as enclosed from inside and outside
+  const wallSegs = [];
+  {
+    const acc = new Acc();
+    const poly = data.campus;
+    const rl = [];
+    for (const r of data.roads) {
+      for (let i = 0; i < r.p.length - 1; i++) {
+        rl.push([r.p[i][0], r.p[i][1], r.p[i + 1][0], r.p[i + 1][1], (r.w || 5) / 2 + 1.6]);
+      }
+    }
+    const nearRoad = (x, z) => {
+      for (let i = 0; i < rl.length; i++) {
+        const l = rl[i];
+        const dx = l[2] - l[0], dz = l[3] - l[1];
+        const l2 = dx * dx + dz * dz || 1;
+        let t = ((x - l[0]) * dx + (z - l[1]) * dz) / l2;
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const px = l[0] + dx * t - x, pz = l[1] + dz * t - z;
+        if (px * px + pz * pz < l[4] * l[4]) return true;
+      }
+      return false;
+    };
+    const H = 2.55, T = 0.55, CAP = 0.2;
+    const seg = 5.0;
+    let run = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const ex = b[0] - a[0], ez = b[1] - a[1];
+      const L = Math.hypot(ex, ez);
+      if (L < 0.4) continue;
+      const ux = ex / L, uz = ez / L;
+      const nx = -uz, nz = ux;
+      const steps = Math.max(1, Math.round(L / seg));
+      for (let k = 0; k < steps; k++) {
+        const t0 = (k / steps) * L, t1 = ((k + 1) / steps) * L;
+        const mx = a[0] + ux * (t0 + t1) / 2, mz = a[1] + uz * (t0 + t1) / 2;
+        if (nearRoad(mx, mz)) { run = 0; continue; }
+        const ax = a[0] + ux * t0, az = a[1] + uz * t0;
+        const bx = a[0] + ux * t1, bz = a[1] + uz * t1;
+        const tone = 0.86 + 0.1 * Math.sin(mx * 0.09 + mz * 0.13) + 0.05 * Math.sin(mx * 0.31);
+        const col = [tone * 0.94, tone * 0.9, tone * 0.8];
+        const h = H;
+        // two faces and a coping band
+        for (const sgn of [1, -1]) {
+          const ox = nx * (T / 2) * sgn, oz = nz * (T / 2) * sgn;
+          acc.quad([ax + ox, 0, az + oz], [bx + ox, 0, bz + oz], [bx + ox, h, bz + oz], [ax + ox, h, az + oz],
+            [nx * sgn, 0, nz * sgn], [[0, 0], [1, 0], [1, 1], [0, 1]], col);
+        }
+        acc.quad([ax - nx * (T / 2 + 0.07), h, az - nz * (T / 2 + 0.07)], [bx - nx * (T / 2 + 0.07), h, bz - nz * (T / 2 + 0.07)],
+          [bx + nx * (T / 2 + 0.07), h, bz + nz * (T / 2 + 0.07)], [ax + nx * (T / 2 + 0.07), h, az + nz * (T / 2 + 0.07)],
+          [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], [col[0] * 1.06, col[1] * 1.06, col[2] * 1.06]);
+        acc.quad([ax - nx * (T / 2 + 0.07), h + CAP, az - nz * (T / 2 + 0.07)], [bx - nx * (T / 2 + 0.07), h + CAP, bz - nz * (T / 2 + 0.07)],
+          [bx + nx * (T / 2 + 0.07), h + CAP, bz + nz * (T / 2 + 0.07)], [ax + nx * (T / 2 + 0.07), h + CAP, az + nz * (T / 2 + 0.07)],
+          [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], col);
+        wallSegs.push([ax, az, bx, bz, T / 2 + 0.5]);
+        // piers every ~12 m
+        run += t1 - t0;
+        if (run >= 11.5) {
+          run = 0;
+          const px = mx, pz = mz, ph = h + 0.55, pw = 0.62;
+          const c2 = [col[0] * 1.03, col[1] * 1.02, col[2] * 0.98];
+          for (const [dx, dz, sx, sz] of [[0, 0, 1, 1]]) {
+            const q0 = [px - ux * pw - nx * pw, pz - uz * pw - nz * pw];
+            const q1 = [px + ux * pw - nx * pw, pz + uz * pw - nz * pw];
+            const q2 = [px + ux * pw + nx * pw, pz + uz * pw + nz * pw];
+            const q3 = [px - ux * pw + nx * pw, pz - uz * pw + nz * pw];
+            const faces = [
+              [q0, q1, [-nx, 0, -nz]], [q1, q2, [ux, 0, uz]], [q2, q3, [nx, 0, nz]], [q3, q0, [-ux, 0, -uz]],
+            ];
+            for (const [f0, f1, nn] of faces) {
+              acc.quad([f0[0], 0, f0[1]], [f1[0], 0, f1[1]], [f1[0], ph, f1[1]], [f0[0], ph, f0[1]], nn,
+                [[0, 0], [1, 0], [1, 1], [0, 1]], c2);
+            }
+            acc.quad([q0[0], ph, q0[1]], [q1[0], ph, q1[1]], [q2[0], ph, q2[1]], [q3[0], ph, q3[1]], [0, 1, 0],
+              [[0, 0], [1, 0], [1, 1], [0, 1]], c2);
+          }
+          wallSegs.push([px - ux * pw, pz - uz * pw, px + ux * pw, pz + uz * pw, pw * 1.4]);
+        }
+      }
+    }
+    if (!acc.empty) {
+      const wm = new THREE.Mesh(acc.geo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94 }));
+      wm.castShadow = true; wm.receiveShadow = true;
+      scene.add(wm);
+    }
+  }
+  scene.userData.wallSegs = wallSegs;
 
   const roadAcc = new Acc();
   const dashXf = [];
