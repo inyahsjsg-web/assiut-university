@@ -301,8 +301,14 @@ export function buildWorld(scene, data, TEX) {
   const variants = ['cream', 'admin', 'medicine', 'balcony', 'cream'];
   // the biggest buildings get punched windows with reveals; the rest keep bands
   const areas = data.buildings.map(b => Math.abs(signedArea(b.p)));
-  const order = areas.map((a, i) => [a, i]).sort((x, y) => y[0] - x[0]).slice(0, 20).map(x => x[1]);
+  const order = areas.map((a, i) => [a, i]).sort((x, y) => y[0] - x[0]).slice(0, 30).map(x => x[1]);
   const detailed = new Set(order);
+  // anything lining the avenue gets the same treatment, it is what the player sees most
+  data.buildings.forEach((b, i) => {
+    const cx = b.p.reduce((s2, q) => s2 + q[0], 0) / b.p.length;
+    const cz = b.p.reduce((s2, q) => s2 + q[1], 0) / b.p.length;
+    if (Math.abs(cx - AVENUE_X) < 85 && cz > -440 && cz < 60) detailed.add(i);
+  });
   let bi = 0;
   for (const b of data.buildings) {
     let poly = b.p.slice();

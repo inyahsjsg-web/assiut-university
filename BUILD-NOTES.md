@@ -75,8 +75,10 @@ recessed glass, piers with returns, cornice - already modelled geometry, not a p
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
-   Started 17 Dec: the 20 largest generic buildings now have punched windows (recessed glass, reveal jambs,
-   projecting sill with underside, mullion) instead of continuous bands. Remaining 60 still banded.
+   Started 17 Dec: the 30 largest generic buildings plus everything lining the avenue now have punched
+   windows (recessed glass, reveal jambs, projecting sill with underside, mullion) instead of bands, and
+   the bespoke faculties (bandBlock in facade.js) got per-bay windows between the pilasters too.
+   Remaining generic buildings still banded. Triangles 175k -> 215k.
 
 Chase tuning (17 Dec): the road graph now snaps nodes within 6.5 m so OSM ways that meet at a junction are
 connected; chasers follow the avenue instead of detouring onto service roads. Car top speed is 25.2 + level,

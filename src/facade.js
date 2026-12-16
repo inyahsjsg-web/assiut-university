@@ -145,12 +145,19 @@ export function bandBlock(opts) {
       const y0 = f === 0 ? 0 : groundH + (f - 1) * floorH;
       const fh = f === 0 ? groundH : floorH;
       const winH = Math.min(2.0, fh - 1.5);
-      const [gx, gz] = place(s, 0, 0.06);
-      glassG.push(boxAt(gx, y0 + 0.75 + winH / 2, gz, inner, winH, 0.12, s.ry));
-      // sill + head trims run the whole facade
-      for (const [yy, hh] of [[y0 + 0.62, 0.3], [y0 + 0.75 + winH + 0.15, 0.36]]) {
-        const [tx, tz] = place(s, 0, 0.26);
-        trimG.push(boxAt(tx, yy, tz, s.len, hh, 0.34, s.ry));
+      const piers = Math.max(2, Math.round(s.len / pierEvery));
+      const step = s.len / piers;
+      // punched windows between the pilasters, not one glass band
+      const winW = Math.max(1.2, Math.min(step - 1.9, 3.4));
+      for (let bq = 0; bq < piers; bq++) {
+        const u = -s.len / 2 + step * (bq + 0.5);
+        const [gx, gz] = place(s, u, 0.06);
+        glassG.push(boxAt(gx, y0 + 0.75 + winH / 2, gz, winW, winH, 0.12, s.ry));
+        // a sill below and a head above each opening, standing proud
+        for (const [yy, hh] of [[y0 + 0.6, 0.3], [y0 + 0.75 + winH + 0.12, 0.34]]) {
+          const [tx, tz] = place(s, u, 0.26);
+          trimG.push(boxAt(tx, yy, tz, winW + 0.55, hh, 0.36, s.ry));
+        }
       }
       // brick spandrel band between floors
       if (f < floors - 1) {
@@ -158,8 +165,6 @@ export function bandBlock(opts) {
         spurG.push(boxAt(bx, y0 + fh - 0.5, bz, s.len - 0.5, 0.95, 0.3, s.ry));
       }
       // cream pilasters at a wide rhythm
-      const piers = Math.max(2, Math.round(s.len / pierEvery));
-      const step = s.len / piers;
       for (let p = 0; p <= piers; p++) {
         const u = -s.len / 2 + step * p;
         const [px, pz] = place(s, u, 0.3);
