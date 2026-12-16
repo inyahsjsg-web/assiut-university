@@ -282,6 +282,10 @@ export function buildWorld(scene, data, TEX) {
           at(c + dw / 2 + 1.5, co - 0.2, 0.17), at(c - dw / 2 - 1.5, co - 0.2, 0.17), [0, 1, 0], uvq, pierTone);
         trimAcc.quad(at(c - dw / 2 - 1.5, co - 0.2, 0), at(c + dw / 2 + 1.5, co - 0.2, 0),
           at(c + dw / 2 + 1.5, co - 0.2, 0.17), at(c - dw / 2 - 1.5, co - 0.2, 0.17), up, uvq, pierTone);
+        // paved apron in front of the doors
+        const aw = dw / 2 + 3.2;
+        trimAcc.quad(at(c - aw, 0, 0.17), at(c + aw, 0, 0.17),
+          at(c + aw, 8.0, 0.17), at(c - aw, 8.0, 0.17), [0, 1, 0], uvq, [0.66, 0.65, 0.61]);
       }
     }
     const contour = poly.map(p => new THREE.Vector2(p[0], p[1]));
