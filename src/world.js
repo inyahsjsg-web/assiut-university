@@ -188,6 +188,8 @@ export function buildWorld(scene, data, TEX) {
   const roofAcc2 = new Acc();
   const parapetAcc = new Acc();
   const plinthAcc = new Acc();
+  const roadPts = [];
+  for (const r of data.roads) for (const p of r.p) roadPts.push(p);
   const shapes = [];
   const variants = ['cream', 'admin', 'medicine', 'balcony', 'cream'];
   let bi = 0;
@@ -204,13 +206,22 @@ export function buildWorld(scene, data, TEX) {
     const glassTone = GLASS_TONES[(bi * 2 + (seed % 3)) % GLASS_TONES.length];
     bi++;
     let longestI = -1, longestLen = 0, shortestLen = 1e9;
+    let entI = -1, entDist = Infinity;
     for (let i = 0; i < poly.length; i++) {
       const p1 = poly[i], p2 = poly[(i + 1) % poly.length];
       const l = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
       if (l > 0.5 && l < shortestLen) shortestLen = l;
       if (l > longestLen) { longestLen = l; longestI = i; }
+      if (l < 16) continue;
+      const mx = (p1[0] + p2[0]) / 2, mz = (p1[1] + p2[1]) / 2;
+      let dmin = Infinity;
+      for (const q of roadPts) {
+        const d = (q[0] - mx) * (q[0] - mx) + (q[1] - mz) * (q[1] - mz);
+        if (d < dmin) dmin = d;
+      }
+      if (dmin < entDist) { entDist = dmin; entI = i; }
     }
-    const wantEntrance = longestLen > 20;
+    const wantEntrance = entI >= 0 && entDist < 45 * 45;
     for (let i = 0; i < poly.length; i++) {
       const p1 = poly[i], p2 = poly[(i + 1) % poly.length];
       const dx = p2[0] - p1[0], dz = p2[1] - p1[1];
@@ -253,7 +264,7 @@ export function buildWorld(scene, data, TEX) {
       trimAcc.quad(at(0, 0, h + 0.5), at(len, 0, h + 0.5), at(len, 0.34, h + 0.5), at(0, 0.34, h + 0.5), [0, 1, 0], uvq, pierTone);
 
       // entrance on the longest face: steps, doors, two columns and a canopy slab
-      if (wantEntrance && i === longestI) {
+      if (wantEntrance && i === entI) {
         const c = len / 2;
         const dw = Math.min(6.0, len * 0.2, shortestLen * 0.45);
         const ch = 4.3, co = Math.min(2.7, len * 0.1 + 1.2);

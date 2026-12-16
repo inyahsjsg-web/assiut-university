@@ -47,7 +47,8 @@ Managerial building: -226,-253
   lying on the road).
 
 ## Done (Dec 16)
-- Every generic building whose longest face is over 20 m now gets a modelled entrance on that face: door bay
+- Every generic building with a face of 16 m or more within 45 m of a road gets a modelled entrance on the
+  face nearest that road: door bay
   with dark glass and head band, two columns out at the canopy edge, a canopy slab with front edge, and a
   plinth step with a riser, and a paved apron in front.
 - Escape point: pickMarker only accepts nodes on drivable roads (w >= 5, not footways) and at least 15 m
