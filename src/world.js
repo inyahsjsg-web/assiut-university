@@ -203,10 +203,11 @@ export function buildWorld(scene, data, TEX) {
     const pierTone = pick(PIER_TONES);
     const glassTone = GLASS_TONES[(bi * 2 + (seed % 3)) % GLASS_TONES.length];
     bi++;
-    let longestI = -1, longestLen = 0;
+    let longestI = -1, longestLen = 0, shortestLen = 1e9;
     for (let i = 0; i < poly.length; i++) {
       const p1 = poly[i], p2 = poly[(i + 1) % poly.length];
       const l = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+      if (l > 0.5 && l < shortestLen) shortestLen = l;
       if (l > longestLen) { longestLen = l; longestI = i; }
     }
     const wantEntrance = longestLen > 20;
@@ -254,8 +255,8 @@ export function buildWorld(scene, data, TEX) {
       // entrance on the longest face: steps, doors, two columns and a canopy slab
       if (wantEntrance && i === longestI) {
         const c = len / 2;
-        const dw = Math.min(7.0, len * 0.22);
-        const ch = 4.3, co = 2.7;
+        const dw = Math.min(6.0, len * 0.2, shortestLen * 0.45);
+        const ch = 4.3, co = Math.min(2.7, len * 0.1 + 1.2);
         // door bay: dark glass with a head band
         glassAcc.quad(at(c - dw / 2, 0.16, 0.35), at(c + dw / 2, 0.16, 0.35),
           at(c + dw / 2, 0.16, ch - 0.6), at(c - dw / 2, 0.16, ch - 0.6), up, uvq, glassTone);
