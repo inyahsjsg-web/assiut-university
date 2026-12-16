@@ -1,17 +1,18 @@
 import * as THREE from 'three';
 
 function buildGraph(roads) {
-  const nodes = [], map = new Map(), adj = [];
+  const nodes = [], map = new Map(), adj = [], wide = [];
   const key = (x, z) => Math.round(x / 2) + ',' + Math.round(z / 2);
   const node = (x, z) => {
     const k = key(x, z);
     if (map.has(k)) return map.get(k);
-    const i = nodes.length; nodes.push([x, z]); map.set(k, i); adj.push([]); return i;
+    const i = nodes.length; nodes.push([x, z]); map.set(k, i); adj.push([]); wide.push(0); return i;
   };
   for (const r of roads) {
     let prev = -1;
     for (const p of r.p) {
       const i = node(p[0], p[1]);
+      if ((r.w || 3) >= 5) wide[i] = 1;
       if (prev >= 0 && prev !== i) {
         const d = Math.hypot(nodes[prev][0] - nodes[i][0], nodes[prev][1] - nodes[i][1]);
         if (d > 0.5) { adj[prev].push([i, d]); adj[i].push([prev, d]); }
@@ -19,7 +20,7 @@ function buildGraph(roads) {
       prev = i;
     }
   }
-  return { nodes, adj };
+  return { nodes, adj, wide };
 }
 
 class Heap {
@@ -99,6 +100,17 @@ export function createChase(scene, roads, opts = {}) {
   const g = buildGraph(roads);
   const campus = opts.campus && opts.campus.length > 5 ? opts.campus : null;
   const onCampus = (x, z) => !campus || inPoly(x, z, campus);
+  const bverts = [];
+  for (const b of (opts.buildings || [])) for (const p of (b.p || [])) bverts.push(p);
+  function clearance(x, z) {
+    let best = Infinity;
+    for (let i = 0; i < bverts.length; i++) {
+      const dx = bverts[i][0] - x, dz = bverts[i][1] - z;
+      const d = dx * dx + dz * dz;
+      if (d < best) best = d;
+    }
+    return Math.sqrt(best);
+  }
   const startPos = opts.start || [0, 30];
   const cars = [];
   let marker = null;
@@ -117,7 +129,9 @@ export function createChase(scene, roads, opts = {}) {
     for (let i = 0; i < g.nodes.length; i += 3) {
       const [x, z] = g.nodes[i];
       const d = Math.hypot(x - fromX, z - fromZ);
+      if (!g.wide[i]) continue;
       if (d < minD || !onCampus(x, z)) continue;
+      if (bverts.length && clearance(x, z) < 15) continue;
       const err = Math.abs(d - want);
       if (err < bestErr) { bestErr = err; best = [x, z]; }
     }
@@ -132,6 +146,20 @@ export function createChase(scene, roads, opts = {}) {
       ring.position.y = 0.15; markerMesh.add(ring);
       const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 40, 12, 1, true), beamMat);
       beam.position.y = 20; markerMesh.add(beam);
+      // a square portal so the exit is obvious from the road
+      const portalMat = new THREE.MeshStandardMaterial({ color: 0x1d7a4a, emissive: 0x2fbf74, emissiveIntensity: 0.8, roughness: 0.5 });
+      for (const [px, pz] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]) {
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(1.0, 9.5, 1.0), portalMat);
+        pil.position.set(px, 4.75, pz); pil.castShadow = true; markerMesh.add(pil);
+      }
+      for (const pz of [-8, 8]) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(17, 1.0, 1.0), portalMat);
+        bar.position.set(0, 9.9, pz); markerMesh.add(bar);
+      }
+      for (const px of [-8, 8]) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 17), portalMat);
+        bar.position.set(px, 9.9, 0); markerMesh.add(bar);
+      }
       scene.add(markerMesh);
     }
     markerMesh.position.set(pos[0], 0, pos[1]);

@@ -46,6 +46,11 @@ Managerial building: -226,-253
 - Jump ramps rebuilt as asphalt wedges with white edge stripes and a lip (they used to read as pale wedges
   lying on the road).
 
+## Done (Dec 16)
+- Escape point: pickMarker only accepts nodes on drivable roads (w >= 5, not footways) and at least 15 m
+  clear of any building footprint, so the exit no longer lands on a footpath or behind a wall.
+- Escape point now marked by a green portal (4 pillars + top bars, emissive) around the ground ring and beam.
+
 ## Done (Dec 15)
 - Avenue axis moved from x=0 to x=-16 (`AVENUE_X` in src/world.js) so it no longer runs through three
   OSM buildings; gate arches, kerbs, lawns, ramps, car spawn and chase start all follow AVENUE_X.
