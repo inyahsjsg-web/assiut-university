@@ -61,6 +61,13 @@ Managerial building: -226,-253
 - Gate: campus name board on both faces of the central arch (canvas texture, Arabic + English), guard booth
   with window and step beside the carriageway.
 
+## Plan to 24-26 Dec (told to main 16 Dec)
+Bespoke fronts on the 20 largest buildings (60% of footprint area). Only 5 of the top 20 have an OSM name,
+so for the unnamed ones: pick the faculty identity from Assiut University's real faculty list and the
+building's position relative to the named ones, and say in the report that the assignment is approximate.
+All 80 bespoke by 29 Dec is not achievable; the small service blocks keep the parametric front (wall,
+recessed glass, piers with returns, cornice - already modelled geometry, not a photo).
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
