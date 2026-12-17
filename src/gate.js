@@ -78,12 +78,14 @@ export function buildGate(scene, TEX) {
   const flagTex = new THREE.CanvasTexture(flagCanvas);
   flagTex.colorSpace = THREE.SRGBColorSpace;
   const flagM = new THREE.MeshStandardMaterial({ map: flagTex, side: THREE.DoubleSide, roughness: 0.9 });
-  for (let i = -2; i <= 2; i++) {
+  // flag poles stand on the verges, clear of the carriageway (the road is 16 m
+  // wide, so anything inside +/-8 of the centre is in the traffic lanes)
+  for (const px of [-16.5, -11.5, 11.5, 16.5]) {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 9.5, 8), poleM);
-    pole.position.set(i * 6, 4.75, 14);
+    pole.position.set(px, 4.75, 12);
     g.add(pole);
     const flag = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.45), flagM);
-    flag.position.set(i * 6 + 1.15, 8.6, 14);
+    flag.position.set(px + 1.15, 8.6, 12);
     g.add(flag);
   }
   // name board on the central arch
@@ -104,19 +106,19 @@ export function buildGate(scene, TEX) {
   signTex.anisotropy = 4;
   const signMesh = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6),
     new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.7 }));
-  signMesh.position.set(0, 6.2, 0.9);
+  signMesh.position.set(0, 6.85, 0.9);
   g.add(signMesh);
   const signBack = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.8, 0.16), white);
-  signBack.position.set(0, 6.2, 0.82);
+  signBack.position.set(0, 6.85, 0.82);
   signBack.castShadow = true;
   g.add(signBack);
   const signMesh2 = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6),
     new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.7 }));
-  signMesh2.position.set(0, 6.2, -0.9);
+  signMesh2.position.set(0, 6.85, -0.9);
   signMesh2.rotation.y = Math.PI;
   g.add(signMesh2);
   const signBack2 = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.8, 0.16), white);
-  signBack2.position.set(0, 6.2, -0.82);
+  signBack2.position.set(0, 6.85, -0.82);
   g.add(signBack2);
 
   // guard booth beside the carriageway

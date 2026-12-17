@@ -139,6 +139,16 @@ recessed glass, piers with returns, cornice - already modelled geometry, not a p
 - NOTE: `parked` had to move to module scope in main.js - animate() runs before the init function
   returns, so a const inside init is a ReferenceError on the first frame.
 
+## Gate flagpoles and camera height (17 Dec, phone QA)
+- QA on a real phone viewport caught a bad one: the gate's five flagpoles were at local x = i*6, i.e.
+  three of them standing in the carriageway. Driving through the gate put the chase camera inside a
+  pole and the screen went solid grey. Poles are now on the verges at local x = -16.5, -11.5, 11.5,
+  16.5, z = 12, clear of the 16 m road.
+- The gate name board hung at 6.2 m with its back panel bottom at 5.3 m, and the chase camera sat at
+  5.2 m, so it grazed the board every pass. Board raised to 6.85 m and the chase camera lowered to
+  4.6 m (also reads faster).
+- Live load on a phone viewport: ready in ~2 s.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).

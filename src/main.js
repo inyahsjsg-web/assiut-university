@@ -26,6 +26,7 @@ const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerH
 const mirrorCam = new THREE.PerspectiveCamera(56, 4, 0.4, 4000);
 const MIR = { x: 0.27, w: 0.46, top: 56, h: 92 };
 window.__mirrorCam = mirrorCam;
+window.__cam = camera;
 // the mirror scene is drawn into a small target now and then, and the strip just
 // blits that texture every frame (one draw call) so the main pass cannot erase it
 const mirrorRT = new THREE.WebGLRenderTarget(512, 256, { depthBuffer: true });
@@ -344,7 +345,7 @@ function drawMap(px, pz, heading, info) {
 
 const clock = new THREE.Clock();
 let frame = 0;
-const camPos = new THREE.Vector3(0, 5.2, 44);
+const camPos = new THREE.Vector3(0, 4.6, 44);
 const lookAt = new THREE.Vector3(0, 1.5, 20);
 
 // impact sparks and breakdown smoke, two small recycled point pools
@@ -437,7 +438,7 @@ function animate() {
   const camBack = backCam ? -1 : 1;
   const tx = st.x - fx * 11 * camBack, tz = st.z - fz * 11 * camBack;
   const camY = (st.y || 0) * 0.5;
-  camPos.lerp(new THREE.Vector3(tx, 5.2 + camY, tz), Math.min(1, dt * 4));
+  camPos.lerp(new THREE.Vector3(tx, 4.6 + camY, tz), Math.min(1, dt * 4));
   camera.position.copy(camPos);
   lookAt.lerp(new THREE.Vector3(st.x + fx * 7 * camBack, 1.7 + (st.y || 0) * 0.25, st.z + fz * 7 * camBack), Math.min(1, dt * 6));
   camera.lookAt(lookAt);
