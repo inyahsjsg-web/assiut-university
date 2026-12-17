@@ -479,6 +479,40 @@ export function buildWorld(scene, data, TEX) {
     const roof2 = new THREE.Mesh(roofAcc2.geo(), new THREE.MeshStandardMaterial({ color: 0x948d80, roughness: 1 }));
     roof2.receiveShadow = true; scene.add(roof2);
   }
+
+  // rooftop plant: water tanks and lift rooms on the big blocks, so the skyline
+  // reads as working buildings instead of cut planes
+  {
+    const tanks = [];
+    for (const b of data.buildings) {
+      if (!b.p || b.p.length < 3 || MODELLED.has(b.n)) continue;
+      const xs = b.p.map(q => q[0]), zs = b.p.map(q => q[1]);
+      const minx = Math.min(...xs), maxx = Math.max(...xs);
+      const minz = Math.min(...zs), maxz = Math.max(...zs);
+      const w = maxx - minx, d = maxz - minz;
+      if (w * d < 700) continue;
+      const cx = (minx + maxx) / 2, cz = (minz + maxz) / 2;
+      const n = 1 + ((Math.abs(Math.round(cx * 3 + cz * 7 + b.h * 11))) % 3);
+      for (let i = 0; i < n; i++) {
+        const fx = cx + (Math.random() - 0.5) * w * 0.55;
+        const fz = cz + (Math.random() - 0.5) * d * 0.55;
+        if (!pointInPoly(fx, fz, b.p)) continue;
+        tanks.push([fx, b.h + 0.9, fz, 0.85 + Math.random() * 0.5]);
+      }
+    }
+    if (tanks.length) {
+      const tankG = new THREE.BoxGeometry(2.5, 1.8, 2.5);
+      const tankM = new THREE.MeshStandardMaterial({ color: 0x9ba1a4, roughness: 0.92 });
+      const tm = new THREE.InstancedMesh(tankG, tankM, tanks.length);
+      tm.castShadow = true; tm.receiveShadow = true;
+      tanks.forEach(([x, y, z, sc], i) => {
+        const m = new THREE.Matrix4().makeTranslation(x, y + 0.9 * sc, z);
+        m.scale(new THREE.Vector3(sc, sc, sc));
+        tm.setMatrixAt(i, m);
+      });
+      scene.add(tm);
+    }
+  }
   if (!plinthAcc.empty) {
     const pl = new THREE.Mesh(plinthAcc.geo(), new THREE.MeshStandardMaterial({ color: 0xb9b0a2, roughness: 0.95 }));
     pl.receiveShadow = true; pl.castShadow = true; scene.add(pl);

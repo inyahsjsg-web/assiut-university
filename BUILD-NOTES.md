@@ -119,6 +119,11 @@ recessed glass, piers with returns, cornice - already modelled geometry, not a p
 - The escape marker's 40 m translucent beam read as a flat green slab from a distance. It is now a
   tapered 26 m shaft with additive blending at 0.13 opacity, so it reads as a light column.
 
+## Rooftop plant (17 Dec, done)
+- Big generic blocks (footprint over 700 m2) get 1-3 water tanks / lift rooms on the roof as one
+  InstancedMesh, so rooflines read as working buildings. Bespoke faculties are skipped (their
+  bandBlock height does not match data h).
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
