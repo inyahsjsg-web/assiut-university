@@ -35,7 +35,7 @@ const mirrorRT = new THREE.WebGLRenderTarget(512, 256, { depthBuffer: true });
 const mirrorQuadScene = new THREE.Scene();
 const mirrorQuadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 mirrorQuadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2),
-  new THREE.MeshBasicMaterial({ map: mirrorRT.texture, depthTest: false, depthWrite: false })));
+  new THREE.MeshBasicMaterial({ map: mirrorRT.texture, color: 0xaeb8c2, depthTest: false, depthWrite: false })));
 const mirrorEl = document.getElementById('mirror');
 function mirrorRect() {
   const W = window.innerWidth, H = window.innerHeight;
@@ -500,8 +500,9 @@ function animate() {
     const { mx, my, mw, mh } = mirrorRect();
     if ((frame & 3) === 0) {
       mirrorCam.aspect = mw / mh;
-      mirrorCam.position.set(st.x + fx * 0.5, 2.55 + (st.y || 0), st.z + fz * 0.5);
-      mirrorCam.lookAt(st.x - fx * 55, 2.15 + (st.y || 0), st.z - fz * 55);
+      // sit the mirror lens over the bonnet, so the taxi's own roof does not fill the strip
+      mirrorCam.position.set(st.x + fx * 2.6, 2.45 + (st.y || 0), st.z + fz * 2.6);
+      mirrorCam.lookAt(st.x - fx * 60, 2.0 + (st.y || 0), st.z - fz * 60);
       mirrorCam.updateProjectionMatrix();
       renderer.setRenderTarget(mirrorRT);
       renderer.render(scene, mirrorCam);
