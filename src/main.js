@@ -241,6 +241,22 @@ async function start() {
     wing.rotation.y = -1.34;
     scene.add(wing);
   }
+  // two more avenue blocks get a modelled front too: a 62 m bar on the east side at the
+  // north end and the square block past it. No name band - their real identity is not
+  // established, so they stay unnamed rather than carry a wrong faculty name.
+  const stoneAv = new THREE.MeshStandardMaterial({ color: 0xd8d2c1, roughness: 0.92 });
+  const stoneAv2 = new THREE.MeshStandardMaterial({ color: 0xcdbfa6, roughness: 0.92 });
+  const avA = bandBlock({ w: 61, d: 31, floors: 3, groundH: 4.6, floorH: 3.2,
+    stone: stoneAv, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+  avA.position.set(36.5, 0, -286);
+  avA.rotation.y = 0.033;
+  scene.add(avA);
+  const avB = bandBlock({ w: 47, d: 48, floors: 3, groundH: 4.6, floorH: 3.2,
+    stone: stoneAv2, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+  avB.position.set(-85, 0, -499);
+  avB.rotation.y = -2.887;
+  scene.add(avB);
+
   const ramps = [
     { x: AVENUE_X, z: -150, w: 16, d: 9, rot: 0 },
     { x: AVENUE_X, z: -310, w: 16, d: 9, rot: 0 },

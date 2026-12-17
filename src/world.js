@@ -90,6 +90,18 @@ const GLASS_TONES = [[0.28, 0.38, 0.46], [0.19, 0.25, 0.29], [0.37, 0.41, 0.35],
   [0.30, 0.29, 0.25], [0.44, 0.48, 0.52]];
 
 const MODELLED = new Set(['كلية الهندسة', 'Faculty of Law and Commerce', 'كلية طب أسنان', 'Faculty of Medicine']);
+// unnamed OSM blocks that also have a bespoke front now, matched by footprint centroid
+const MODELLED_C = [[36.5, -286], [-85.3, -499]];
+function isModelled(b) {
+  if (MODELLED.has(b.n)) return true;
+  const p = b.p;
+  if (!p || p.length < 3) return false;
+  let cx = 0, cz = 0;
+  for (const q of p) { cx += q[0]; cz += q[1]; }
+  cx /= p.length; cz /= p.length;
+  for (const c of MODELLED_C) if (Math.hypot(cx - c[0], cz - c[1]) < 4) return true;
+  return false;
+}
 
 export const AVENUE_X = -16;
 
@@ -357,7 +369,7 @@ export function buildWorld(scene, data, TEX) {
   for (const b of data.buildings) {
     let poly = b.p.slice();
     if (signedArea(poly) < 0) poly.reverse();
-    if (MODELLED.has(b.n)) { shapes.push(poly); bi++; continue; }
+    if (isModelled(b)) { shapes.push(poly); bi++; continue; }
     shapes.push(poly);
     const h = b.h;
     const seed = (bi * 7 + Math.round(poly[0][0] * 3 + poly[0][1] * 5)) >>> 0;
@@ -529,7 +541,7 @@ export function buildWorld(scene, data, TEX) {
   {
     const tanks = [];
     for (const b of data.buildings) {
-      if (!b.p || b.p.length < 3 || MODELLED.has(b.n)) continue;
+      if (!b.p || b.p.length < 3 || isModelled(b)) continue;
       const xs = b.p.map(q => q[0]), zs = b.p.map(q => q[1]);
       const minx = Math.min(...xs), maxx = Math.max(...xs);
       const minz = Math.min(...zs), maxz = Math.max(...zs);

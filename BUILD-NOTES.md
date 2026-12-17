@@ -207,6 +207,17 @@ Method per block, same as the four bespoke ones: bandBlock/facultyBlock from fac
 stair towers if the wing is over 46 m, ground-floor arcade, entrance bay with canopy and steps, punched windows
 with sills and reveals. Verify with a 3/4 view at phone aspect and with a drive-past frame.
 
+## Two more avenue blocks with modelled fronts (17 Dec 15:20)
+- (43,-283): 62 x 32 m bar on the east side of the avenue, 21 m off the centre line. bandBlock w61 d31,
+  floors 3 (ground 4.6 + 2 x 3.2 = 11 m, matches the OSM height), rot 0.033 rad, stone 0xd8d2c1.
+- (-80,-496): the 47 x 48 m block at the north end of the avenue, rot -2.887 rad, stone 0xcdbfa6.
+- Neither gets a name band. Their real faculty identity is not established from a source, and a wrong Arabic
+  faculty name on a building is the kind of error he would spot instantly, so they stay unnamed.
+- world.js: MODELLED only matched by OSM name, which these do not have. Added MODELLED_C (footprint centroids,
+  4 m radius) and isModelled(b), used by both the generic builder and the rooftop-tank pass.
+- Verified: 3/4 view of each block (punched windows, spandrel bands, end stair towers, ground arcade, entrance
+  canopy), a view from the avenue (clear of the road), and a drive-through with no pageerror. Tris 321k.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
