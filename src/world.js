@@ -476,7 +476,7 @@ export function buildWorld(scene, data, TEX) {
     roof.receiveShadow = true; scene.add(roof);
   }
   if (!roofAcc2.empty) {
-    const roof2 = new THREE.Mesh(roofAcc2.geo(), new THREE.MeshStandardMaterial({ color: 0x8d5a44, roughness: 1 }));
+    const roof2 = new THREE.Mesh(roofAcc2.geo(), new THREE.MeshStandardMaterial({ color: 0x948d80, roughness: 1 }));
     roof2.receiveShadow = true; scene.add(roof2);
   }
   if (!plinthAcc.empty) {
@@ -510,17 +510,19 @@ export function buildWorld(scene, data, TEX) {
     }
   }
   let tries = 0;
-  while (spots.length < 520 && tries < 4000) {
+  // scatter over the whole campus polygon, not just the east half, so the far
+  // faculties read as a planted campus instead of a lawn with a few trees
+  while (spots.length < 900 && tries < 9000) {
     tries++;
-    const x = -900 + Math.random() * 1400, z = -650 + Math.random() * 700;
-    if (Math.abs(x) > 480) continue;
+    const x = -1340 + Math.random() * 1800, z = -650 + Math.random() * 920;
     if (Math.abs(x) < 26 && z < 70 && z > -120) continue;
+    if (data.campus && data.campus.length > 5 && !pointInPoly(x, z, data.campus)) continue;
     let bad = false;
     for (const poly of shapes) { if (pointInPoly(x, z, poly)) { bad = true; break; } }
     if (!bad) spots.push([x, z]);
   }
   const trunkG = new THREE.CylinderGeometry(0.18, 0.26, 3.2, 6);
-  const leafG = new THREE.IcosahedronGeometry(1.9, 1);
+  const leafG = new THREE.IcosahedronGeometry(1.95, 0);
   const trunkM = new THREE.MeshStandardMaterial({ color: 0x6b5138, roughness: 1 });
   const leafM = new THREE.MeshStandardMaterial({ color: 0x4a7a34, roughness: 1, flatShading: true });
 
@@ -550,7 +552,7 @@ export function buildWorld(scene, data, TEX) {
 
   // the avenue itself is lined with palms, like the real campus
   const avenue = [];
-  for (let z = 44; z > -412; z -= 16) {
+  for (let z = 44; z > -640; z -= 16) {
     for (const sx of [-1, 1]) {
       if (Math.random() < 0.18) continue;
       avenue.push([AVENUE_X + sx * (12.8 + Math.random() * 2.4), z + (Math.random() - 0.5) * 3]);

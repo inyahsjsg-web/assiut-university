@@ -107,6 +107,18 @@ recessed glass, piers with returns, cornice - already modelled geometry, not a p
 - Chase regression check after the light-bar change: 14 s flat-out run from the spawn passes the gate
   without a collision (z 28 -> -117, 94 km/h, dmg 0), chasers hold 27-33 m.
 
+## Campus planting, roofs and the escape beacon (17 Dec, done)
+- Tree scatter covered only x +/-480, so the western half of the campus (Medicine, the far faculties)
+  was bare lawn. It now scatters over the campus polygon itself (900 spots, rejection against every
+  building footprint), and the avenue palms run to z=-640 instead of -412.
+- Round tree leaves are now IcosahedronGeometry detail 0 (20 faces, flat shaded) so 900 trees cost
+  ~18k triangles instead of ~72k. Base triangle count 430k.
+- Generic building roofs were 40% terracotta (0x8d5a44), which made the campus read as a village from
+  above. Both roof sets are concrete greys now (0x9a958a / 0x948d80); the red spandrel bands on the
+  bespoke faculties stay, they are the real reference.
+- The escape marker's 40 m translucent beam read as a flat green slab from a distance. It is now a
+  tapered 26 m shaft with additive blending at 0.13 opacity, so it reads as a light column.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).

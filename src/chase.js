@@ -146,7 +146,7 @@ export function createChase(scene, roads, opts = {}) {
   let escapedFor = 0;
 
   const markerMat = new THREE.MeshBasicMaterial({ color: 0x35e07a, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
-  const beamMat = new THREE.MeshBasicMaterial({ color: 0x35e07a, transparent: true, opacity: 0.22, side: THREE.DoubleSide });
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0x35e07a, transparent: true, opacity: 0.13, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
 
   function pickMarker(fromX, fromZ, minD) {
     const want = minD + 40;
@@ -169,8 +169,8 @@ export function createChase(scene, roads, opts = {}) {
       markerMesh = new THREE.Group();
       const ring = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 0.3, 24, 1, true), markerMat);
       ring.position.y = 0.15; markerMesh.add(ring);
-      const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 40, 12, 1, true), beamMat);
-      beam.position.y = 20; markerMesh.add(beam);
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.4, 26, 12, 1, true), beamMat);
+      beam.position.y = 13; markerMesh.add(beam);
       // a square portal so the exit is obvious from the road
       const portalMat = new THREE.MeshStandardMaterial({ color: 0x1d7a4a, emissive: 0x2fbf74, emissiveIntensity: 0.8, roughness: 0.5 });
       for (const [px, pz] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]) {
