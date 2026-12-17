@@ -263,7 +263,13 @@ export function createChase(scene, roads, opts = {}) {
         c.z += -Math.cos(c.heading) * c.speed * dt;
         c.group.position.set(c.x, 0, c.z);
         c.group.rotation.y = c.heading;
-        if (c.bar) c.bar.material.emissiveIntensity = 1.2 + Math.sin(performance.now() / 90) * 0.9;
+        if (c.bar) {
+          const ph = Math.sin(performance.now() / 150);
+          const kids = c.bar.children && c.bar.children.length ? c.bar.children : [c.bar];
+          kids.forEach((m, i) => {
+            if (m.material) m.material.emissiveIntensity = 0.6 + Math.max(0, i === 0 ? ph : -ph) * 2.0;
+          });
+        }
       }
       // caught
       for (const c of cars) {

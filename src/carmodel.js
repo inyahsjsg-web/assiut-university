@@ -45,6 +45,38 @@ function shellGeometry(o) {
   return geo;
 }
 
+
+// small canvas textures for livery: a checker band, and lettering
+function checkerTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 128; cv.height = 16;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#f4f2ea'; c.fillRect(0, 0, 128, 16);
+  c.fillStyle = '#151517';
+  for (let i = 0; i < 8; i++) {
+    c.fillRect(i * 16, 0, 8, 8);
+    c.fillRect(i * 16 + 8, 8, 8, 8);
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = THREE.RepeatWrapping; t.repeat.set(3, 1);
+  t.anisotropy = 4;
+  return t;
+}
+
+function textTexture(text, bg, fg, w = 512, h = 128, px = 78) {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const c = cv.getContext('2d');
+  c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  c.fillStyle = fg;
+  c.font = 'bold ' + px + 'px "Noto Naskh Arabic","Amiri",Tahoma,Arial,sans-serif';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(text, w / 2, h / 2 + 4);
+  const t = new THREE.CanvasTexture(cv);
+  t.anisotropy = 4;
+  return t;
+}
+
 export function buildSaloon(opts = {}) {
   const paint = new THREE.MeshStandardMaterial({
     color: opts.paint ?? 0xece9e0, roughness: opts.rough ?? 0.30, metalness: 0.35,
@@ -146,20 +178,40 @@ export function buildSaloon(opts = {}) {
   }
 
   let roofSign = null, lightBar = null;
+  if (opts.checker) {
+    const tex = checkerTexture();
+    const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, metalness: 0.1 });
+    for (const s of [-1, 1]) {
+      const band = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 0.13), mat);
+      band.position.set(s * (hw + 0.006), yb - 0.30, -0.48);
+      band.rotation.y = s * Math.PI / 2;
+      g.add(band);
+    }
+  }
   if (opts.roofSign) {
     const base = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.05, 0.24), accent);
     base.position.set(0, yr + 0.03, -0.22); g.add(base);
+    const signMat = new THREE.MeshStandardMaterial({ color: 0xf2c53d, emissive: 0x6a4a00, emissiveIntensity: 0.9, roughness: 0.5 });
+    const faceMat = new THREE.MeshStandardMaterial({ map: textTexture(opts.roofSign, '#f2c53d', '#20201c', 512, 160, 96),
+      emissive: 0x6a4a00, emissiveIntensity: 0.55, roughness: 0.5 });
     roofSign = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.19, 0.30),
-      new THREE.MeshStandardMaterial({ color: 0xf2c53d, emissive: 0x6a4a00, emissiveIntensity: 0.9, roughness: 0.5 }));
+      [signMat, signMat, signMat, signMat, faceMat, faceMat]);
     roofSign.position.set(0, yr + 0.15, -0.22);
     roofSign.castShadow = true; g.add(roofSign);
   }
   if (opts.lightBar) {
     const tray = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.06, 0.26), accent);
     tray.position.set(0, yr + 0.04, -0.10); g.add(tray);
-    lightBar = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.15, 0.22),
-      new THREE.MeshStandardMaterial({ color: 0xff2244, emissive: 0xff1133, emissiveIntensity: 1.8, roughness: 0.35 }));
-    lightBar.position.set(0, yr + 0.14, -0.10); lightBar.castShadow = true; g.add(lightBar);
+    // two-tone bar: red on one side, blue on the other, in a dark tray
+    lightBar = new THREE.Group();
+    for (const [sx, col] of [[-1, 0xff2b3d], [1, 0x2f6bff]]) {
+      const half = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.13, 0.20),
+        new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.6, roughness: 0.3 }));
+      half.position.set(sx * 0.26, yr + 0.12, -0.10);
+      half.castShadow = true;
+      lightBar.add(half);
+    }
+    g.add(lightBar);
     // push bar
     const pb = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.42, 0.09), accent);
     pb.position.set(0, 0.72, L / 2 + 0.10); g.add(pb);
@@ -176,6 +228,13 @@ export function buildSaloon(opts = {}) {
         new THREE.MeshStandardMaterial({ color: 0xececec, roughness: 0.55 })));
       g.add(quad([x, 0.86, 0.50], [x, 0.86, -1.48], [x, 0.98, -1.48], [x, 0.98, 0.50],
         new THREE.MeshStandardMaterial({ color: opts.doorPanel, roughness: 0.5 })));
+      if (opts.doorText) {
+        const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.28),
+          new THREE.MeshStandardMaterial({ map: textTexture(opts.doorText, '#ececec', '#1b2a4a', 512, 128, 76), roughness: 0.55 }));
+        plate.position.set(x + s * 0.004, 0.68, -0.50);
+        plate.rotation.y = s * Math.PI / 2;
+        g.add(plate);
+      }
     }
   }
   g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
@@ -185,12 +244,12 @@ export function buildSaloon(opts = {}) {
 }
 
 export function buildTaxi() {
-  return buildSaloon({ paint: 0xf0ede4, accent: 0x232326, roofSign: true, length: 4.1, width: 1.66 });
+  return buildSaloon({ paint: 0xf0ede4, accent: 0x232326, roofSign: 'تاكسي', checker: true, length: 4.1, width: 1.66 });
 }
 
 export function buildPoliceCar() {
   return buildSaloon({
     paint: 0x1b2a49, accent: 0x101014, lightBar: true, big: true,
-    length: 4.5, width: 1.82, doorPanel: 0xe8e8e8, rough: 0.36,
+    length: 4.5, width: 1.82, doorPanel: 0xe8e8e8, doorText: 'شرطة', rough: 0.36,
   });
 }
