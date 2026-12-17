@@ -5,6 +5,7 @@ import { buildGate } from './gate.js';
 import { buildStreet } from './street.js';
 import { buildCar } from './car.js';
 import { facultyBlock, bandBlock } from './facade.js';
+import { buildParkedCars } from './parkcars.js';
 import { createChase } from './chase.js';
 import { createPeople } from './people.js';
 
@@ -253,7 +254,8 @@ async function start() {
   window.__bumps = bumps;
   const bpolys = data.buildings.map(b => b.p).filter(p => p && p.length > 2);
   street = buildStreet(scene, data);
-  const streetBoxes = street.footprints || [];
+  const parked = buildParkedCars(scene, { x: AVENUE_X });
+  const streetBoxes = (street.footprints || []).concat(parked.boxes);
   const wallSegs = (scene.userData && scene.userData.wallSegs) || [];
   const blocked = (x, z) => {
     for (let i = 0; i < bpolys.length; i++) if (pointInPolyLocal(x, z, bpolys[i])) return true;

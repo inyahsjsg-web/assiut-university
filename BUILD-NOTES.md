@@ -124,6 +124,12 @@ recessed glass, piers with returns, cornice - already modelled geometry, not a p
   InstancedMesh, so rooflines read as working buildings. Bespoke faculties are skipped (their
   bandBlock height does not match data h).
 
+## Parked cars on the avenue (17 Dec, done)
+- New `src/parkcars.js`: twelve cars along both avenue kerbs as three InstancedMeshes (paint with
+  per-instance colour, glass, wheels), so the whole row is 3 draw calls. Each car contributes a
+  collision box to the same list the shop buildings use, so the taxi cannot drive through one.
+- Regression: 14 s flat-out run still passes the gate and the whole avenue at 94 km/h, dmg 0.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
