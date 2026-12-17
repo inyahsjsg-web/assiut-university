@@ -170,6 +170,17 @@ recessed glass, piers with returns, cornice - already modelled geometry, not a p
 the car covered 400 m per frame, chasers fell kilometres behind, damage climbed from ramp landings. Cost an hour
 of chasing a phantom bug. Use `?v=N` for cache busting, and `?ts=3` only when you want 3x time in a capture.
 
+## Ground beyond the wall (17 Dec, after the mirror fix)
+- Outside the campus the ground was one flat sand sheet with an 18 m texture tile showing. TEX.ground repeat
+  220 -> 150, and the ground plane's vertex colours now carry a second low-frequency term (n2, 0.0009 scale)
+  so there are kilometre-scale patches instead of one tone.
+- 900 instanced dry scrub bushes (one InstancedMesh, IcosahedronGeometry(0.85,0) squashed to 0.6) scattered
+  in a ring 80-1330 m out, skipping the campus polygon. 7 low rock ridges at 950-1600 m, sunk to y=-16 so only
+  a dome shows, read as distant dunes from the wall instead of pale pancakes (they were pale and shallow first
+  and looked like puddles from above).
+- Verified from three cameras (north end, over the wall, out in the sand) and a normal drive: no pageerror,
+  ready in 8.5 s locally, gate and avenue unchanged.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).

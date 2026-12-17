@@ -104,7 +104,8 @@ export function buildWorld(scene, data, TEX) {
       const x = gp.getX(i), y = gp.getY(i);
       const n = Math.sin(x * 0.0037 + y * 0.0021) * 0.5 + Math.sin(x * 0.011 - y * 0.0083) * 0.3 +
         Math.sin(x * 0.043 + y * 0.037) * 0.2;
-      const k = 1 + n * 0.13;
+      const n2 = Math.sin(x * 0.0009 + 1.7) * Math.cos(y * 0.0008 - 0.4);
+      const k = 1 + n * 0.16 + n2 * 0.09;
       gc[i * 3] = k * (1 + n * 0.05);
       gc[i * 3 + 1] = k * (1 + n * 0.015);
       gc[i * 3 + 2] = k * (1 - n * 0.06);
@@ -115,10 +116,53 @@ export function buildWorld(scene, data, TEX) {
     gGeo,
     new THREE.MeshStandardMaterial({ map: TEX.ground, color: 0xc9b892, roughness: 1, vertexColors: true })
   );
-  TEX.ground.repeat.set(220, 220);
+  TEX.ground.repeat.set(150, 150);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
+
+  // outside the wall the campus sits in the desert, and at ground level that used to be
+  // one flat sand sheet: dry scrub, stones and a few low ridges give it scale
+  {
+    const inCampus = (x, z) => !!(data.campus && data.campus.length > 5 && pointInPoly(x, z, data.campus));
+    const scrubSpots = [];
+    let st = 0;
+    while (scrubSpots.length < 900 && st < 14000) {
+      st++;
+      const a = Math.random() * Math.PI * 2;
+      const r = 80 + Math.pow(Math.random(), 0.55) * 1250;
+      const x = Math.cos(a) * r * 1.35 - 400, z = Math.sin(a) * r - 150;
+      if (inCampus(x, z)) continue;
+      scrubSpots.push([x, z]);
+    }
+    const scrubG = new THREE.IcosahedronGeometry(0.85, 0);
+    scrubG.scale(1, 0.6, 1);
+    const scrubM = new THREE.MeshStandardMaterial({ color: 0x6f6a3c, roughness: 1, flatShading: true });
+    const scrub = new THREE.InstancedMesh(scrubG, scrubM, scrubSpots.length);
+    const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
+    const up = new THREE.Vector3(0, 1, 0);
+    scrubSpots.forEach((sp, i) => {
+      const k = 0.55 + Math.random() * 1.15;
+      pv.set(sp[0], 0.1 + k * 0.22, sp[1]);
+      sv.set(k * (0.8 + Math.random() * 0.7), k, k * (0.8 + Math.random() * 0.7));
+      q4.setFromAxisAngle(up, Math.random() * 6.283);
+      m4.compose(pv, q4, sv);
+      scrub.setMatrixAt(i, m4);
+    });
+    scrub.receiveShadow = true;
+    scene.add(scrub);
+
+    const rockM = new THREE.MeshStandardMaterial({ color: 0x8a7a5f, roughness: 1, flatShading: true });
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + Math.random() * 0.5;
+      const r = 950 + Math.random() * 650;
+      const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), rockM);
+      rock.position.set(Math.cos(a) * r - 400, -16, Math.sin(a) * r - 150);
+      rock.scale.set(120 + Math.random() * 150, 34 + Math.random() * 22, 85 + Math.random() * 120);
+      rock.rotation.y = Math.random() * 6.283;
+      scene.add(rock);
+    }
+  }
 
   if (data.campus && data.campus.length > 5) {
     const campusMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, side: THREE.DoubleSide });
