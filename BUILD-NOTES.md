@@ -181,6 +181,28 @@ of chasing a phantom bug. Use `?v=N` for cache busting, and `?ts=3` only when yo
 - Verified from three cameras (north end, over the wall, out in the sand) and a normal drive: no pageerror,
   ready in 8.5 s locally, gate and avenue unchanged.
 
+## Plan for the next bespoke fronts (17 Dec, chosen, not asked)
+Sorted data/campus.json by footprint area. The four bespoke faculties are #2 Medicine, #4 Dentistry,
+#5 Law, #6 Engineering. The biggest unnamed blocks, and the ones a player actually sees from the avenue:
+
+| m2 | centre | what it is / why it is next |
+|----|--------|------------------------------|
+| 9886 | (-227,-253) | the managerial / administrative block (real anchor in the notes at -226,-253). Biggest block on campus, faces the avenue obliquely. **First.** |
+| 2440 | (46,-182) | east side, hard against the avenue - the wall the player drives past for 200 m |
+| 1942 | (43,-283) | same east row, continues the avenue frontage |
+| 2326 | (-80,-496) | west side of the avenue at its north end |
+| 7044 | (-1012,11) | far west, the Science/Agriculture scale block; only worth it once the avenue row is done |
+| 3963 | (-679,62) | next to Law and Commerce, so it is on the way to the west faculties |
+
+Order: (-227,-253), (46,-182), (43,-283), (-80,-496), then the west cluster.
+Identity: only five of the top 20 have an OSM name, so assign each from Assiut University's real faculty list
+by position relative to the named ones, and say in the report that the assignment is approximate (same rule
+as the Dec 16 plan). Do not invent a name and present it as surveyed.
+
+Method per block, same as the four bespoke ones: bandBlock/facultyBlock from facade.js, per-faculty stone tone,
+stair towers if the wing is over 46 m, ground-floor arcade, entrance bay with canopy and steps, punched windows
+with sills and reveals. Verify with a 3/4 view at phone aspect and with a drive-past frame.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
