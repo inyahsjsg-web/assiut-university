@@ -249,6 +249,17 @@ All three h=11 -> floors 3 (ground 4.6 + 2 x 3.2). Still no name band: identity 
   rect, which is why earlier -2.880 values match 0.262). Long side goes in as `w`.
 - Verified: quick.mjs clean, ground 3/4, live after push.
 
+## Administration compound (-227,-253) - decomposition worked out (17 Dec 15:34)
+OSM name "University Managerial Building", h 16, 9886 m2, 30-point concave ring (a zigzag of fingers, not a box).
+- Min-area rect is useless here (fill 0.57), so the bins-per-axis method also fails: bins give 78-155 m deep rects that swallow the courtyards.
+- Edge-fitting works: take every ring edge >= 24 m, build a bar of depth 22-26 m hugging it, offset inward by depth/2, keep only bars whose
+  4 corners are all inside the ring. Result: only two bars pass, and both run at rot ~1.10:
+  (-254.1,-240.2) w 50.6 d 26 rot 1.107 and (-291.0,-259.0) w 30.4 d 26 rot 1.095.
+- Plan: those two as the spine, plus a third bar on the south edge (-267,-308)->(-225,-286) at rot -0.483, centred ~(-238,-296) w 46 d 22,
+  accepting one corner slightly proud of the ring (invisible at ground level), and a 4-floor massing (groundH 5.0, floorH 3.4 = 15.2 m) so it
+  reads as the administration block, taller than the 3-floor teaching blocks around it.
+- Not built yet. Next run starts here.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
