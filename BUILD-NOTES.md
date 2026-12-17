@@ -136,3 +136,14 @@ window.__chaseInfo, window.__people, ?cam=x,y,z,lx,ly,lz free camera, ?back=1 re
 - The remaining ~75 generic buildings still use photo crops as facades. That is the thing he
   rejected. Replace the generic loop with modelled facade strips merged per material (one mesh
   per material for the whole campus keeps draw calls low), then the photo crops can go.
+
+## Modelled car bodies (17 Dec, night)
+- New `src/carmodel.js`: a saloon shell built as a side profile (bonnet, raked windscreen, roof,
+  rear screen, boot) extruded across the width with real wheel-arch cut-outs, plus raked screen
+  glass, side glass with a B pillar and door shut lines, sill rubbing strips, chrome bumpers,
+  grille, head/tail lamps, plates, mirrors on stalks, and wheels with tyre, rim and hub.
+- `buildTaxi()` = white body, dark trim, yellow roof sign (Alex-taxi look).
+- `buildPoliceCar()` = longer/wider navy body, white door panels with a stripe, roof light bar,
+  front push bar. Chase cars now use it.
+- The whole shell is rotated 180 degrees inside the model: the game drives along -Z at heading 0,
+  and the old box car had its bonnet on +Z, so the taxi was being drawn driving boot-first. Fixed.

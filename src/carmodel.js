@@ -1,0 +1,192 @@
+import * as THREE from 'three';
+
+// A modelled saloon shell: side profile with real wheel arches, extruded across
+// the width, plus raked screens, side glass, sills, bumpers and lights.
+// Not a box with parts stuck on it.
+
+function quad(p1, p2, p3, p4, mat) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([
+    p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], p3[0], p3[1], p3[2],
+    p1[0], p1[1], p1[2], p3[0], p3[1], p3[2], p4[0], p4[1], p4[2],
+  ], 3));
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+function shellGeometry(o) {
+  const { L2, W, sill, belt, roofY, wheelR, wbF, wbR, archR } = o;
+  const s = new THREE.Shape();
+  s.moveTo(L2, sill);
+  s.lineTo(L2, sill + 0.30);
+  s.lineTo(L2 - 0.15, belt - 0.07);
+  s.lineTo(0.62, belt);
+  s.lineTo(-0.10, roofY - 0.04);
+  s.lineTo(-1.00, roofY);
+  s.lineTo(-1.58, belt + 0.05);
+  s.lineTo(-L2 + 0.04, belt - 0.02);
+  s.lineTo(-L2, sill + 0.28);
+  s.lineTo(-L2, sill);
+  const a0 = Math.asin((sill - wheelR) / archR);
+  const dz = Math.sqrt(archR * archR - (sill - wheelR) * (sill - wheelR));
+  s.lineTo(wbR - dz, sill);
+  s.absarc(wbR, wheelR, archR, Math.PI - a0, a0, true);
+  s.lineTo(wbF - dz, sill);
+  s.absarc(wbF, wheelR, archR, Math.PI - a0, a0, true);
+  s.lineTo(L2, sill);
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: W, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.028,
+    bevelSegments: 1, curveSegments: 10,
+  });
+  geo.rotateY(-Math.PI / 2);
+  geo.translate(W / 2, 0, 0);
+  return geo;
+}
+
+export function buildSaloon(opts = {}) {
+  const paint = new THREE.MeshStandardMaterial({
+    color: opts.paint ?? 0xece9e0, roughness: opts.rough ?? 0.30, metalness: 0.35,
+  });
+  const accent = new THREE.MeshStandardMaterial({ color: opts.accent ?? 0x2a2a2c, roughness: 0.62, metalness: 0.2 });
+  const glass = new THREE.MeshStandardMaterial({
+    color: 0x1d2a33, roughness: 0.08, metalness: 0.65, side: THREE.DoubleSide,
+  });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xc4cace, roughness: 0.22, metalness: 0.92 });
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.92 });
+
+  const L = opts.length ?? 4.1, W = opts.width ?? 1.66;
+  const o = {
+    L2: L / 2, W,
+    sill: 0.40, belt: 0.95, roofY: 1.46,
+    wheelR: 0.33, wbF: L / 2 - 0.76, wbR: -(L / 2 - 0.74), archR: 0.45,
+  };
+  if (opts.big) { o.belt = 1.00; o.roofY = 1.52; o.wheelR = 0.35; o.sill = 0.42; o.archR = 0.47; }
+  const g = new THREE.Group();
+
+  const shell = new THREE.Mesh(shellGeometry(o), paint);
+  shell.castShadow = true; shell.receiveShadow = true;
+  g.add(shell);
+
+  const hw = W / 2 + 0.006;
+  const yb = o.belt, yr = o.roofY;
+
+  // windscreen and rear screen, sitting on the raked faces of the shell
+  g.add(quad([-0.68, yb + 0.02, 0.60], [0.68, yb + 0.02, 0.60],
+    [0.62, yr - 0.05, -0.08], [-0.62, yr - 0.05, -0.08], glass));
+  g.add(quad([-0.66, yr - 0.05, -1.02], [0.66, yr - 0.05, -1.02],
+    [0.68, yb + 0.04, -1.56], [-0.68, yb + 0.04, -1.56], glass));
+
+  // side glass: front door, rear door, with a painted B pillar between them
+  for (const s of [-1, 1]) {
+    const x = s * hw;
+    g.add(quad([x, yb + 0.04, 0.46], [x, yb + 0.04, -0.08], [x, yr - 0.09, -0.08], [x, yr - 0.12, 0.30], glass));
+    g.add(quad([x, yb + 0.04, -0.16], [x, yb + 0.04, -1.44], [x, yr - 0.10, -1.44], [x, yr - 0.09, -0.16], glass));
+    // window surround / drip rail
+    g.add(quad([x, yb + 0.02, 0.48], [x, yb + 0.02, -1.46], [x, yb + 0.07, -1.46], [x, yb + 0.07, 0.48], accent));
+    // door shut lines
+    for (const z of [0.52, -0.12, -1.50]) {
+      g.add(quad([x, 0.42, z + 0.012], [x, 0.42, z - 0.012], [x, yb, z - 0.012], [x, yb, z + 0.012], accent));
+    }
+    // sill rubbing strip
+    g.add(quad([x, 0.44, o.wbF - 0.55], [x, 0.44, o.wbR + 0.55],
+      [x, 0.52, o.wbR + 0.55], [x, 0.52, o.wbF - 0.55], accent));
+    // door handle
+    const h = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.05, 0.17), chrome);
+    h.position.set(s * (hw + 0.01), yb - 0.10, -0.34); g.add(h);
+    // mirror on a stalk
+    const st = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.04), accent);
+    st.position.set(s * (hw + 0.05), yb - 0.02, 0.42); g.add(st);
+    const mir = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.11, 0.16), paint);
+    mir.position.set(s * (hw + 0.13), yb + 0.01, 0.40); g.add(mir);
+  }
+
+  // bumpers, grille, lights
+  const bmpF = new THREE.Mesh(new THREE.BoxGeometry(W + 0.04, 0.17, 0.13), chrome);
+  bmpF.position.set(0, 0.60, L / 2 - 0.02); g.add(bmpF);
+  const bmpR = new THREE.Mesh(new THREE.BoxGeometry(W + 0.04, 0.17, 0.13), chrome);
+  bmpR.position.set(0, 0.60, -L / 2 + 0.02); g.add(bmpR);
+  const grille = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.16, 0.05), accent);
+  grille.position.set(0, 0.74, L / 2 - 0.03); g.add(grille);
+  const plateF = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.03),
+    new THREE.MeshStandardMaterial({ color: 0xf3f0e4, roughness: 0.6 }));
+  plateF.position.set(0, 0.60, L / 2 + 0.07); g.add(plateF);
+
+  const lampM = new THREE.MeshStandardMaterial({ color: 0xfff6d6, emissive: 0xfff2b8, emissiveIntensity: 0.7, roughness: 0.3 });
+  const tailM = new THREE.MeshStandardMaterial({ color: 0x9d1a1a, emissive: 0x6a0000, emissiveIntensity: 0.6, roughness: 0.4 });
+  for (const s of [-1, 1]) {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.17, 0.05), lampM);
+    hl.position.set(s * 0.55, 0.78, L / 2 + 0.005); g.add(hl);
+    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.16, 0.05), tailM);
+    tl.position.set(s * 0.58, 0.80, -L / 2 - 0.005); g.add(tl);
+  }
+  const plateR = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.03),
+    new THREE.MeshStandardMaterial({ color: 0xf3f0e4, roughness: 0.6 }));
+  plateR.position.set(0, 0.62, -L / 2 - 0.07); g.add(plateR);
+
+  // wheels: tyre, rim and a dark arch liner so the opening reads as depth
+  const wheels = [];
+  const tyreG = new THREE.CylinderGeometry(o.wheelR, o.wheelR, 0.21, 20);
+  const rimG = new THREE.CylinderGeometry(o.wheelR * 0.58, o.wheelR * 0.58, 0.215, 14);
+  const hubG = new THREE.CylinderGeometry(o.wheelR * 0.2, o.wheelR * 0.2, 0.23, 10);
+  for (const [x, z] of [[-hw + 0.02, o.wbF], [hw - 0.02, o.wbF], [-hw + 0.02, o.wbR], [hw - 0.02, o.wbR]]) {
+    const grp = new THREE.Group();
+    grp.add(new THREE.Mesh(tyreG, rubber));
+    grp.add(new THREE.Mesh(rimG, chrome));
+    grp.add(new THREE.Mesh(hubG, accent));
+    grp.rotation.z = Math.PI / 2;
+    grp.position.set(x, o.wheelR, z);
+    grp.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    g.add(grp); wheels.push(grp);
+  }
+
+  let roofSign = null, lightBar = null;
+  if (opts.roofSign) {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.05, 0.24), accent);
+    base.position.set(0, yr + 0.03, -0.22); g.add(base);
+    roofSign = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.19, 0.30),
+      new THREE.MeshStandardMaterial({ color: 0xf2c53d, emissive: 0x6a4a00, emissiveIntensity: 0.9, roughness: 0.5 }));
+    roofSign.position.set(0, yr + 0.15, -0.22);
+    roofSign.castShadow = true; g.add(roofSign);
+  }
+  if (opts.lightBar) {
+    const tray = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.06, 0.26), accent);
+    tray.position.set(0, yr + 0.04, -0.10); g.add(tray);
+    lightBar = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.15, 0.22),
+      new THREE.MeshStandardMaterial({ color: 0xff2244, emissive: 0xff1133, emissiveIntensity: 1.8, roughness: 0.35 }));
+    lightBar.position.set(0, yr + 0.14, -0.10); lightBar.castShadow = true; g.add(lightBar);
+    // push bar
+    const pb = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.42, 0.09), accent);
+    pb.position.set(0, 0.72, L / 2 + 0.10); g.add(pb);
+    for (const s of [-1, 1]) {
+      const br = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.24), accent);
+      br.position.set(s * 0.42, 0.55, L / 2 + 0.04); g.add(br);
+    }
+  }
+  if (opts.doorPanel) {
+    // white door panels with the force stripe, both sides
+    for (const s of [-1, 1]) {
+      const x = s * (hw + 0.004);
+      g.add(quad([x, 0.50, 0.50], [x, 0.50, -1.48], [x, yb - 0.02, -1.48], [x, yb - 0.02, 0.50],
+        new THREE.MeshStandardMaterial({ color: 0xececec, roughness: 0.55 })));
+      g.add(quad([x, 0.86, 0.50], [x, 0.86, -1.48], [x, 0.98, -1.48], [x, 0.98, 0.50],
+        new THREE.MeshStandardMaterial({ color: opts.doorPanel, roughness: 0.5 })));
+    }
+  }
+  g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  // the game drives along -Z at heading 0, so the nose has to point that way
+  g.rotation.y = Math.PI;
+  return { group: g, wheels, roofSign, lightBar };
+}
+
+export function buildTaxi() {
+  return buildSaloon({ paint: 0xf0ede4, accent: 0x232326, roofSign: true, length: 4.1, width: 1.66 });
+}
+
+export function buildPoliceCar() {
+  return buildSaloon({
+    paint: 0x1b2a49, accent: 0x101014, lightBar: true, big: true,
+    length: 4.5, width: 1.82, doorPanel: 0xe8e8e8, rough: 0.36,
+  });
+}

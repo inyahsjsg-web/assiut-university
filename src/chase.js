@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildPoliceCar } from './carmodel.js';
 
 function buildGraph(roads) {
   const nodes = [], map = new Map(), adj = [], wide = [];
@@ -94,25 +95,11 @@ function nearestNode(g, x, z) {
 }
 
 function makeSecurityCar(scene) {
-  const g = new THREE.Group();
-  const body = new THREE.MeshStandardMaterial({ color: 0x1c2b4a, roughness: 0.4, metalness: 0.3 });
-  const white = new THREE.MeshStandardMaterial({ color: 0xe8e8e8, roughness: 0.5 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x16202a, roughness: 0.15, metalness: 0.5 });
-  const b = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.6, 4.3), body); b.position.y = 0.8; g.add(b);
-  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.6, 2.1), body); cab.position.set(0, 1.4, -0.1); g.add(cab);
-  const win = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.34, 2.0), glass); win.position.set(0, 1.45, -0.1); g.add(win);
-  const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.22, 4.32), white); stripe.position.y = 0.98; g.add(stripe);
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.16, 0.3),
-    new THREE.MeshStandardMaterial({ color: 0xff2244, emissive: 0xff1133, emissiveIntensity: 1.6 }));
-  bar.position.set(0, 1.78, 0.1); g.add(bar);
-  const wheelG = new THREE.CylinderGeometry(0.34, 0.34, 0.22, 14);
-  const dark = new THREE.MeshStandardMaterial({ color: 0x141416 });
-  for (const [x, z] of [[-0.85, 1.4], [0.85, 1.4], [-0.85, -1.4], [0.85, -1.4]]) {
-    const w = new THREE.Mesh(wheelG, dark); w.rotation.z = Math.PI / 2; w.position.set(x, 0.34, z); g.add(w);
-  }
+  const shell = buildPoliceCar();
+  const g = shell.group;
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   scene.add(g);
-  return { group: g, bar };
+  return { group: g, bar: shell.lightBar, wheels: shell.wheels };
 }
 
 function inPoly(x, z, poly) {
