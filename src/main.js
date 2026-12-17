@@ -318,6 +318,23 @@ async function start() {
     blk.position.set(fb.x, 0, fb.z); blk.rotation.y = fb.rot; scene.add(blk);
   }
 
+  // two more compounds: OSM has them as single concave outlines (7044 m2 at -1012,11 and
+  // 3449 m2 at 396,-142), so each is built as bars laid inside its min-area rectangle.
+  const cmpStone = new THREE.MeshStandardMaterial({ color: 0xd6cdb8, roughness: 0.92 });
+  const cmpStone2 = new THREE.MeshStandardMaterial({ color: 0xcac0aa, roughness: 0.92 });
+  const compoundBars = [
+    { x: -1064.5, z: 8.1, w: 80, d: 26, rot: 0.222, stone: cmpStone },
+    { x: -963.1, z: -14.7, w: 80, d: 26, rot: 0.222, stone: cmpStone2 },
+    { x: -1006.3, z: 29.9, w: 100, d: 24, rot: 0.222, stone: cmpStone },
+    { x: 380.2, z: -156.3, w: 46, d: 26, rot: 0.215, stone: cmpStone2 },
+    { x: 433.4, z: -137.1, w: 46, d: 26, rot: 0.215, stone: cmpStone },
+  ];
+  for (const cb of compoundBars) {
+    const blk = bandBlock({ w: cb.w, d: cb.d, floors: 3, groundH: 4.6, floorH: 3.2,
+      stone: cb.stone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+    blk.position.set(cb.x, 0, cb.z); blk.rotation.y = cb.rot; scene.add(blk);
+  }
+
   // the administration compound: OSM has it as one 9886 m2 concave ring, so it is built as
   // four bars that hug the ring's edges - two parallel wings, a link between them, and the
   // south wing. 4 floors so it stands above the 3-floor teaching blocks around it.

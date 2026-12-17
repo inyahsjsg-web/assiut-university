@@ -310,6 +310,14 @@ chase graph marks all its nodes wide: chasers and escape markers both use them.
 Verified: from above the campus reads as a real road web between the buildings, no road crosses a footprint, chasers now close to 35 m
 before the player escapes level 1, and the drive from the gate to the marker is clean.
 
+## Two more compounds modelled (17 Dec 21:24)
+- (-1012,11): 7044 m2 concave outline. Min-area rect 186.7 x 64.6 at rot 0.222 (12.7 deg), split into three bars laid inside it:
+  two 80 x 26 wings at (-1064.5, 8.1) and (-963.1,-14.7) and a 100 x 24 block at (-1006.3, 29.9). Reads as a three-wing complex with
+  roads between the wings, which is what the new network gives it.
+- (396,-142): 3449 m2, two 46 x 26 wings at (380.2,-156.3) and (433.4,-137.1) at rot 0.215, so the pair steps diagonally like the outline.
+- Both centroids added to MODELLED_C so the generic banded mesh is skipped. 3 floors, groundH 4.6, floorH 3.2 (OSM h 11).
+- Verified: pageerror 0, ground from three angles (cmp_w2 from the north-east, cmp_w3 close on the west wing, cmp_e on the east pair).
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
