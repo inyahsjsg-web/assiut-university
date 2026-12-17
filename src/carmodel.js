@@ -69,14 +69,14 @@ export function buildSaloon(opts = {}) {
   shell.castShadow = true; shell.receiveShadow = true;
   g.add(shell);
 
-  const hw = W / 2 + 0.006;
+  const hw = W / 2 + 0.048;   // outside the extrude bevel, or the glass hides inside the shell
   const yb = o.belt, yr = o.roofY;
 
   // windscreen and rear screen, sitting on the raked faces of the shell
-  g.add(quad([-0.68, yb + 0.02, 0.60], [0.68, yb + 0.02, 0.60],
-    [0.62, yr - 0.05, -0.08], [-0.62, yr - 0.05, -0.08], glass));
-  g.add(quad([-0.66, yr - 0.05, -1.02], [0.66, yr - 0.05, -1.02],
-    [0.68, yb + 0.04, -1.56], [-0.68, yb + 0.04, -1.56], glass));
+  g.add(quad([-0.68, yb + 0.08, 0.63], [0.68, yb + 0.08, 0.63],
+    [0.62, yr + 0.00, -0.05], [-0.62, yr + 0.00, -0.05], glass));
+  g.add(quad([-0.66, yr + 0.00, -1.05], [0.66, yr + 0.00, -1.05],
+    [0.68, yb + 0.10, -1.59], [-0.68, yb + 0.10, -1.59], glass));
 
   // side glass: front door, rear door, with a painted B pillar between them
   for (const s of [-1, 1]) {
