@@ -340,6 +340,29 @@ async function start() {
     blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);
   }
 
+  // (179,-353) is not a building: 69 points, OBB fill 0.14, a 131 x 213 m oval with one
+  // long straight side. It is the university athletics track, and the generic builder was
+  // raising an 11 m banded wall along it. Laid flat instead: a track ring plus a grass infield.
+  {
+    const cx = 170, cz = -355;
+    const ringGeo = new THREE.RingGeometry(0.78, 1.0, 64, 1);
+    ringGeo.rotateX(-Math.PI / 2);
+    const track = new THREE.Mesh(ringGeo, new THREE.MeshStandardMaterial({ color: 0x9c4f3e, roughness: 0.95 }));
+    track.scale.set(55, 1, 107);
+    track.rotation.y = 0.1673;
+    track.position.set(cx, 0.155, cz);
+    track.receiveShadow = true;
+    scene.add(track);
+    const fieldGeo = new THREE.CircleGeometry(0.78, 64);
+    fieldGeo.rotateX(-Math.PI / 2);
+    const field = new THREE.Mesh(fieldGeo, new THREE.MeshStandardMaterial({ color: 0x4f7f45, roughness: 1 }));
+    field.scale.set(55, 1, 107);
+    field.rotation.y = 0.1673;
+    field.position.set(cx, 0.145, cz);
+    field.receiveShadow = true;
+    scene.add(field);
+  }
+
   // the last tier: unnamed blocks of 1200-1800 m2, each one bar on its outline's
   // min-area rectangle (two where the outline is concave)
   const wingBlocks2 = [

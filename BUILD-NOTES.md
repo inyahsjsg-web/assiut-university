@@ -463,3 +463,15 @@ behind the player is behind the camera and can never be seen in the chase. The m
 as red dots, but the player never sees the car that is chasing him. Options: a rear-view mirror strip
 in the HUD, or a camera that pulls back and rises when a chaser is inside 35 m. Not done yet; decide
 and implement, do not ask.
+
+## The (179,-353) outline is the athletics track (17 Dec night)
+A 3384 m2 outline with 69 points at (179,-353) was going through the generic builder and coming out
+as an 11 m banded wall: its min-area rect is 214 x 110 m (fill 0.14), the long axis about 80 degrees,
+one 91 m straight side and a long smooth oval. That is the running track, so it is laid flat instead:
+a RingGeometry ring (inner 0.78) scaled to 55 x 107 m, rotated 0.1673 rad to match the OBB, in track
+red at y 0.155, with a green infield disc inside it at y 0.145. Both sit above the campus ground plane,
+which is at y 0.12 - at y 0.08 they were under the grass and invisible.
+`[179, -353]` is in MODELLED_C so the generic builder skips it.
+The generated service roads used to run straight across the oval. Every road polyline is now resampled
+at 3 m and any point inside the ellipse is pushed out to 1.06 of its radius, then the moved span is
+smoothed, so the roads skirt the track like a real perimeter road and nothing crosses the infield.
