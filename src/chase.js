@@ -219,15 +219,19 @@ export function createChase(scene, roads, opts = {}) {
       car.x = pick[0]; car.z = pick[1];
       car.heading = heading; car.speed = 6; car.path = null; car.pi = 0; car.repath = 0;
       car.group.position.set(car.x, 0, car.z);
+      car.intercept = false;
       cars.push(car);
     }
+    // from the third chase on, the lead car stops tail-chasing and drives to a point
+    // ahead of the player instead, so cutting across the grass no longer loses it
+    if (level >= 4 && cars.length) cars[0].intercept = true;
   }
 
   function startChase(px, pz, heading) {
     level++;
     state = 'chase'; escapedFor = 0;
     setMarker(pickMarker(px, pz, 150 + level * 15, heading));
-    spawnCars(Math.min(3, level), px, pz, heading || 0);
+    spawnCars(Math.min(5, level), px, pz, heading || 0);
   }
 
   function update(dt, player) {
@@ -237,7 +241,17 @@ export function createChase(scene, roads, opts = {}) {
         c.repath -= dt;
         if (c.repath <= 0 || !c.path) {
           c.repath = 0.4;
-          const a = nearestNode(g, c.x, c.z), b = nearestNode(g, player.x, player.z);
+          const a = nearestNode(g, c.x, c.z);
+          let b;
+          if (c.intercept && player.speed > 6) {
+            // aim 55 m up the player's heading: a cut-off, not a follow
+            const ax = player.x + Math.sin(player.heading) * 55;
+            const az = player.z - Math.cos(player.heading) * 55;
+            b = nearestNode(g, ax, az);
+            if (b === a) b = nearestNode(g, player.x, player.z);
+          } else {
+            b = nearestNode(g, player.x, player.z);
+          }
           const p = astar(g, a, b);
           if (p && p.length > 1) {
             c.path = p.map(i => g.nodes[i]);
@@ -264,9 +278,12 @@ export function createChase(scene, roads, opts = {}) {
         while (diff < -Math.PI) diff += Math.PI * 2;
         c.heading += Math.max(-2.6 * dt, Math.min(2.6 * dt, diff));
         const pd = pd0;
-        let maxS = 26.6 + level * 0.9;
+        // level 1 keeps the pace it was tuned at (26.6) so the first chase stays winnable;
+        // every chase after it steps up, up to 35 m/s by level 8
+        let maxS = 26.6 + Math.min(Math.max(0, level - 1), 7) * 1.2;
         if (pd > 45) maxS += Math.min(14, (pd - 45) * 0.3);
         if (player.speed > 30) maxS += 2.5;   // nitro does not shake them for free
+        if (level >= 2 && pd < 20) maxS += 2.0;  // a car on your bumper pushes harder
         c.speed = Math.min(maxS, c.speed + 12 * dt);
         c.x += Math.sin(c.heading) * c.speed * dt;
         c.z += -Math.cos(c.heading) * c.speed * dt;
@@ -292,10 +309,12 @@ export function createChase(scene, roads, opts = {}) {
         // reached with real daylight behind you, not merely clipped.
         // you have to arrive with daylight behind you.
         const dm = Math.hypot(marker[0] - player.x, marker[1] - player.z);
+        const gap = Math.min(52, 38 + Math.max(0, level - 1) * 3.5);
+        const dwell = 0.35 + Math.min(Math.max(0, level - 1), 6) * 0.05;
         let near = false;
-        for (const c of cars) if (Math.hypot(c.x - player.x, c.z - player.z) < 38) near = true;
+        for (const c of cars) if (Math.hypot(c.x - player.x, c.z - player.z) < gap) near = true;
         if (dm < 16 && !near) escapedFor += dt; else escapedFor = Math.max(0, escapedFor - dt * 2);
-        if (escapedFor > 0.35) { state = 'escaped'; timer = 0; if (markerMesh) markerMesh.visible = false; }
+        if (escapedFor > dwell) { state = 'escaped'; timer = 0; if (markerMesh) markerMesh.visible = false; }
       }
     } else {
       timer += dt;

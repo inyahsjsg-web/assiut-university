@@ -486,3 +486,18 @@ merged groups, so it costs no extra draw call per item:
 - 1-3 water tanks on square plinths (CylinderGeometry, 12 segments), kept clear of the bulkhead;
 - 2-5 AC condensers along the roof edge.
 All of it is placed inside `w/2 - 2.2` and `d/2 - 2.2`, so nothing overhangs the parapet.
+
+## Chase difficulty past level 1 (17 Dec night)
+Before this, every chase after the first felt the same: one extra car at level 2-3 and +0.9 m/s of
+top speed per level, while the player cruises at 26 and boosts to 40. Now, in src/chase.js:
+- cars per chase = level, capped at 5 (1, 2, 3, 4, 5).
+- chaser top speed = 26.6 + 1.2 per level after the first, capped at 35 by level 8. Level 1 is left
+  exactly at the pace it was tuned and verified at, so the first chase is still winnable.
+- from level 2 a chaser inside 20 m gets +2 m/s more, so a car on your bumper keeps pushing.
+- from level 4 the lead car stops tail-chasing and drives to a node 55 m up the player's heading:
+  a cut-off, so cutting across the grass no longer loses it.
+- the escape ring needs more daylight as the level climbs: the nearest chaser must be more than
+  38 + 3.5 m per level away (capped 52), and the dwell grows from 0.35 s by 0.05 s per level.
+Test note: the autopilot in /tmp/uni/proj/chase_lv.mjs gets caught about 17 s into every chase at
+every level, because it drives straight at the marker and puts the car into walls. It cannot measure
+balance; it only proves the level scaling does not throw or wedge.
