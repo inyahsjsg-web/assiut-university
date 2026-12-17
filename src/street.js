@@ -1,0 +1,279 @@
+import * as THREE from 'three';
+import { mergeGeoms } from './facade.js';
+
+// The street in front of the gate: shopfronts, kerbside furniture, parked cars
+// and a little moving traffic. Everything is modelled geometry, no photo facades.
+
+const SHOPS = [
+  ['بقالة الأمانة', 0xd8cfbe, 0x8d3b2f],
+  ['صيدلية النور', 0xcfd6d8, 0x1f6f5c],
+  ['كافيه الجامعة', 0x3f3a35, 0xd9a63a],
+  ['مخبز الفطير', 0xe0d3b8, 0xa8492c],
+  ['كشري التحرير', 0xd6c39a, 0x8a2f2a],
+  ['عصير مانجو', 0xdad4c4, 0xc98a1e],
+  ['موبايلات السلام', 0xc9c9c4, 0x2b4a7a],
+  ['حلاق النيل', 0xd3c6b4, 0x374a3f],
+  ['مكتبة الطلبة', 0xcdd2c6, 0x6b3f2a],
+  ['فرن التوفيق', 0xdccfb6, 0x9c4a1f],
+  ['جزارة الرحمة', 0xd2c4b0, 0x7a2b2b],
+  ['مطعم الكبدة', 0xd9c9a8, 0x2f5a3a],
+];
+
+function signTexture(text, bg, fg) {
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 96;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#' + bg.toString(16).padStart(6, '0');
+  g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = 'rgba(0,0,0,0.18)';
+  g.fillRect(0, cv.height - 8, cv.width, 8);
+  g.fillStyle = '#' + fg.toString(16).padStart(6, '0');
+  g.font = 'bold 52px "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(text, cv.width / 2, cv.height / 2 + 2);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function boxAt(x, y, z, sx, sy, sz, ry = 0) {
+  const g = new THREE.BoxGeometry(sx, sy, sz);
+  if (ry) g.rotateY(ry);
+  g.translate(x, y, z);
+  return g;
+}
+
+function inPoly(x, z, poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], zi = poly[i][1], xj = poly[j][0], zj = poly[j][1];
+    if (((zi > z) !== (zj > z)) && (x < (xj - xi) * (z - zi) / (zj - zi + 1e-12) + xi)) c = !c;
+  }
+  return c;
+}
+
+function distToNet(x, z, segs) {
+  let best = Infinity;
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i];
+    const dx = s[2] - s[0], dz = s[3] - s[1];
+    const l2 = dx * dx + dz * dz || 1;
+    let t = ((x - s[0]) * dx + (z - s[1]) * dz) / l2;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const px = s[0] + dx * t - x, pz = s[1] + dz * t - z;
+    const d = px * px + pz * pz;
+    if (d < best) best = d;
+  }
+  return Math.sqrt(best);
+}
+
+function carMesh(color, glassM, tyreM) {
+  const g = new THREE.Group();
+  const bodyM = new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.35 });
+  const b = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.62, 4.0), bodyM);
+  b.position.y = 0.62; g.add(b);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.6, 2.0), bodyM);
+  cab.position.set(0, 1.18, -0.15); g.add(cab);
+  const gl = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.42, 1.86), glassM);
+  gl.position.set(0, 1.2, -0.15); g.add(gl);
+  for (const [sx, sz] of [[-0.82, 1.25], [0.82, 1.25], [-0.82, -1.3], [0.82, -1.3]]) {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.26, 10), tyreM);
+    w.rotation.z = Math.PI / 2;
+    w.position.set(sx, 0.34, sz);
+    g.add(w);
+  }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return g;
+}
+
+export function buildStreet(scene, data) {
+  const root = new THREE.Group();
+  scene.add(root);
+
+  const segs = [];
+  for (const r of data.roads) for (let i = 0; i < r.p.length - 1; i++) segs.push([r.p[i][0], r.p[i][1], r.p[i + 1][0], r.p[i + 1][1]]);
+  for (const r of (data.paths || [])) for (let i = 0; i < r.p.length - 1; i++) segs.push([r.p[i][0], r.p[i][1], r.p[i + 1][0], r.p[i + 1][1]]);
+
+  const glassM = new THREE.MeshStandardMaterial({ color: 0x2f3f47, roughness: 0.22, metalness: 0.5 });
+  const trimM = new THREE.MeshStandardMaterial({ color: 0xe9e3d4, roughness: 0.9 });
+  const darkM = new THREE.MeshStandardMaterial({ color: 0x35342f, roughness: 0.95 });
+  const metalM = new THREE.MeshStandardMaterial({ color: 0x5a5f61, roughness: 0.55, metalness: 0.55 });
+  const tyreM = new THREE.MeshStandardMaterial({ color: 0x1d1d1d, roughness: 0.95 });
+  const shopGlassM = new THREE.MeshStandardMaterial({ color: 0x8fa6ad, roughness: 0.12, metalness: 0.4, transparent: true, opacity: 0.5 });
+  const litM = new THREE.MeshStandardMaterial({ color: 0xf2d6a8, emissive: 0xffb45c, emissiveIntensity: 0.55, roughness: 0.9 });
+
+  const wallGeo = [], glassGeo = [], shopGlassGeo = [], trimGeo = [], darkGeo = [], metalGeo = [];
+  const paveGeo = [], kerbGeo = [], litGeo = [];
+  const footprints = [];
+  const signs = [];
+
+  // ---- shop rows -------------------------------------------------------
+  // one row facing the cross road south of the gate, one facing the avenue
+  const rows = [
+    { ax: -152, az: 68, bx: 152, bz: 68, face: -1, start: 0 },
+    { ax: 52, az: 46, bx: 210, bz: 46, face: 1, start: 5 },
+  ];
+
+  for (const row of rows) {
+    const along = row.face === -1 ? 'x' : 'z';
+    const len = along === 'x' ? row.bx - row.ax : row.bz - row.az;
+    let t = 0;
+    let si = row.start;
+    while (t < len) {
+      const w = 9 + ((si * 37) % 5) * 1.6;
+      if (t + w > len) break;
+      const cx = along === 'x' ? row.ax + t + w / 2 : row.ax;
+      const cz = along === 'x' ? row.az : row.az + t + w / 2;
+      const clear = distToNet(cx, cz, segs);
+      if (clear < 15 || inPoly(cx, cz, data.campus)) { t += 4; si++; continue; }
+      const [name, wallCol, signCol] = SHOPS[si % SHOPS.length];
+      const floors = 2 + (si % 2);
+      const H = 3.6 + floors * 3.1;
+      const d = 11 + (si % 3) * 1.6;
+      // the row sits south of the road and faces north (row.face === -1)
+      const off = d / 2;
+      const px = row.face === -1 ? cx : cx;
+      const pz = row.face === 1 ? cz - off : cz + off;
+      const ww = w;
+      const dd = d;
+
+      const wallM = new THREE.MeshStandardMaterial({ color: wallCol, roughness: 0.94 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(ww, H, dd), wallM);
+      body.position.set(px, H / 2, pz);
+      body.castShadow = true; body.receiveShadow = true;
+      root.add(body);
+
+      // parapet
+      trimGeo.push(boxAt(px, H + 0.28, pz, ww + 0.4, 0.56, dd + 0.4, 0));
+      // ground floor glazing + door, on the road-facing side
+      const sgn = row.face;            // -1 faces north, +1 faces south
+      const front = pz + sgn * dd / 2;
+      const gz = front + sgn * 0.02;
+      const gx = px;
+      const gw = ww - 2.4;
+      const gd = 0.12;
+      shopGlassGeo.push(boxAt(gx, 1.75, gz, gw, 2.9, gd, 0));
+      // a lit interior behind the glass so the shop reads as open
+      litGeo.push(boxAt(px, 1.9, front - sgn * 1.1, gw - 0.6, 2.5, 0.2, 0));
+      // shop piers either side of the glazing
+      for (const s of [-1, 1]) {
+        trimGeo.push(boxAt(px + s * (ww / 2 - 0.35), 1.75, front + sgn * 0.2, 0.7, 3.5, 0.4, 0));
+      }
+      // fascia with the shop name
+      const tex = signTexture(name, wallCol, signCol);
+      const sm = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72, emissive: new THREE.Color(signCol).multiplyScalar(0.45) });
+      const sign = new THREE.Mesh(new THREE.BoxGeometry(ww - 1.2, 1.05, 0.16), sm);
+      sign.position.set(px, 3.95, front + sgn * 0.28);
+      root.add(sign);
+      // awning over the glazing
+      const awning = new THREE.Mesh(new THREE.BoxGeometry(ww - 1.6, 0.16, 1.9), darkM);
+      awning.position.set(px, 3.25, front + sgn * 0.95);
+      awning.rotation.x = -sgn * 0.16;
+      awning.castShadow = true;
+      root.add(awning);
+      // pavement in front of the shop, with a kerb at the road edge
+      paveGeo.push(boxAt(px, 0.07, front + sgn * 3.0, ww, 0.14, 6.0, 0));
+
+      // upper floors: punched windows with sills
+      const bays = Math.max(2, Math.round(w / 3.2));
+      for (let f = 0; f < floors; f++) {
+        const y0 = 4.7 + f * 3.1;
+        for (let bq = 0; bq < bays; bq++) {
+          const u = -ww / 2 + (ww / bays) * (bq + 0.5);
+          glassGeo.push(boxAt(px + u, y0 + 0.85, front + sgn * 0.02, 1.5, 1.5, 0.14, 0));
+          trimGeo.push(boxAt(px + u, y0 + 0.05, front + sgn * 0.16, 1.8, 0.16, 0.3, 0));
+        }
+      }
+      footprints.push([px - ww / 2, pz - dd / 2, px + ww / 2, pz + dd / 2]);
+      t += w + 1.6;
+      si++;
+    }
+    // kerb along the row, broken where a road crosses
+    for (let kx = row.ax; kx < row.bx; kx += 4) {
+      const kz = row.az + row.face * 6.1;
+      if (distToNet(kx + 2, kz, segs) < 9) continue;
+      kerbGeo.push(boxAt(kx + 2, 0.1, kz, 3.9, 0.2, 0.35, 0));
+    }
+  }
+
+  // ---- kerbside furniture ---------------------------------------------
+  const furn = (x, z) => distToNet(x, z, segs) > 9;
+  for (let x = -140; x <= 140; x += 16) {
+    const z = 64.5;
+    if (!furn(x, z)) continue;
+    // lamp post
+    metalGeo.push(boxAt(x, 3.4, z, 0.16, 6.8, 0.16, 0));
+    metalGeo.push(boxAt(x, 6.7, z - 0.5, 0.14, 0.14, 1.1, 0));
+    darkGeo.push(boxAt(x, 6.6, z - 1.0, 0.5, 0.2, 0.7, 0));
+    // bin
+    darkGeo.push(boxAt(x + 3.2, 0.5, z + 0.4, 0.5, 1.0, 0.5, 0));
+    // planter with a shrub
+    trimGeo.push(boxAt(x - 3.4, 0.35, z + 0.3, 1.4, 0.7, 1.4, 0));
+    const shrub = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 0), new THREE.MeshStandardMaterial({ color: 0x3f6b32, roughness: 0.95 }));
+    shrub.position.set(x - 3.4, 1.25, z + 0.3);
+    shrub.castShadow = true;
+    root.add(shrub);
+  }
+
+  // parked cars along the kerb, angled with the street
+  const parked = [
+    [-96, 60.6, 0.06], [-64, 60.4, -0.04], [-28, 60.8, 0.02], [16, 60.5, 0.03],
+    [52, 60.7, -0.02], [88, 60.6, 0.05], [120, 60.4, 0.0],
+  ];
+  const carCols = [0xb8bcc0, 0x2f3a44, 0xd8d2c4, 0x6d2f2c, 0x2c4a3a, 0xc9a03a, 0x8a8f93];
+  parked.forEach(([x, z, r], i) => {
+    if (!furn(x, z)) return;
+    const c = carMesh(carCols[i % carCols.length], glassM, tyreM);
+    c.position.set(x, 0, z);
+    c.rotation.y = r;
+    root.add(c);
+  });
+
+  // ---- a few moving cars along the front road --------------------------
+  const movers = [];
+  const lanes = [
+    { z: 55.4, dir: 1, from: -190, to: 190, speed: 9 },
+    { z: 49.6, dir: -1, from: 190, to: -190, speed: 11 },
+  ];
+  for (const lane of lanes) {
+    for (let k = 0; k < 3; k++) {
+      const c = carMesh(carCols[(k + 2) % carCols.length], glassM, tyreM);
+      c.rotation.y = lane.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+      const startX = lane.from + (lane.to - lane.from) * (k / 3);
+      c.position.set(startX, 0, lane.z);
+      root.add(c);
+      movers.push({ mesh: c, lane, x: startX });
+    }
+  }
+
+  const mk = (geos, mat) => {
+    if (!geos.length) return;
+    const m = new THREE.Mesh(mergeGeoms(geos), mat);
+    m.castShadow = true; m.receiveShadow = true;
+    root.add(m);
+  };
+  mk(wallGeo, new THREE.MeshStandardMaterial({ color: 0xd8cfbe, roughness: 0.95 }));
+  mk(glassGeo, glassM);
+  mk(shopGlassGeo, shopGlassM);
+  mk(litGeo, litM);
+  mk(trimGeo, trimM);
+  mk(darkGeo, darkM);
+  mk(metalGeo, metalM);
+  mk(paveGeo, new THREE.MeshStandardMaterial({ color: 0x9c988f, roughness: 0.97 }));
+  mk(kerbGeo, new THREE.MeshStandardMaterial({ color: 0xe2ddd0, roughness: 0.9 }));
+
+  scene.userData.streetFootprints = footprints;
+
+  function update(dt) {
+    for (const m of movers) {
+      m.x += m.lane.dir * m.lane.speed * dt;
+      const span = m.lane.to - m.lane.from;
+      if (m.lane.dir > 0 && m.x > m.lane.to) m.x = m.lane.from;
+      if (m.lane.dir < 0 && m.x < m.lane.to) m.x = m.lane.from;
+      m.mesh.position.x = m.x;
+    }
+  }
+
+  return { update, footprints };
+}

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { loadTextures, TEX } from './tex.js';
 import { buildWorld, AVENUE_X } from './world.js';
 import { buildGate } from './gate.js';
+import { buildStreet } from './street.js';
 import { buildCar } from './car.js';
 import { facultyBlock, bandBlock } from './facade.js';
 import { createChase } from './chase.js';
@@ -70,6 +71,7 @@ window.addEventListener('keyup', e => {
 
 let carRef = null;
 let chase = null;
+let street = null;
 let people = null;
 let lastState = 'chase';
 const missionEl = document.getElementById('mtitle');
@@ -219,6 +221,8 @@ async function start() {
   for (const b of bumps) scene.add(makeBump(b));
   window.__bumps = bumps;
   const bpolys = data.buildings.map(b => b.p).filter(p => p && p.length > 2);
+  street = buildStreet(scene, data);
+  const streetBoxes = street.footprints || [];
   const wallSegs = (scene.userData && scene.userData.wallSegs) || [];
   const blocked = (x, z) => {
     for (let i = 0; i < bpolys.length; i++) if (pointInPolyLocal(x, z, bpolys[i])) return true;
@@ -230,6 +234,10 @@ async function start() {
       t = t < 0 ? 0 : t > 1 ? 1 : t;
       const px = w[0] + dx * t - x, pz = w[1] + dz * t - z;
       if (px * px + pz * pz < w[4] * w[4]) return true;
+    }
+    for (let i = 0; i < streetBoxes.length; i++) {
+      const b = streetBoxes[i];
+      if (x > b[0] - 0.6 && x < b[2] + 0.6 && z > b[1] - 0.6 && z < b[3] + 0.6) return true;
     }
     return false;
   };
@@ -329,6 +337,7 @@ function animate() {
   sun.position.set(st.x - 140, 170, st.z + 110);
   document.getElementById('speed').textContent = Math.round(Math.abs(st.speed) * 3.6);
   let info = null;
+  if (street) street.update(dt);
   if (chase) {
     info = chase.update(dt, st);
     window.__chaseInfo = info; window.__st = st; window.__scene = scene;

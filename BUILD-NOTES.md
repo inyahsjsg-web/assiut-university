@@ -88,6 +88,13 @@ parking against a building; stopping the car gets you caught in about 13 s.
 3. Speed-bump ramps on the avenue (the faculty forecourt ramps already work). DONE 17 Dec: three painted
    bumps at z=-70, -205, -430; a short hop plus a small shake above 6 m/s, no launch.
 
+## Street in front of the gate (started 17 Dec)
+src/street.js builds the commercial street south of the gate: a row of 2-3 storey shop buildings facing
+the cross road with modelled shopfronts (glazing, piers, fascia with the shop name, awning, upper windows,
+parapet), a pavement and kerb along the row, lamp posts, bins, planters, seven parked cars and six moving
+cars on two lanes. Shops are placed only where they clear roads and the campus polygon, and their
+footprints are added to the car collision list. Moving cars run in street.update(dt).
+
 ## Local test loop
 cd /tmp/uni/proj && python3 -m http.server 8099 &
 node shot.mjs / drive2.mjs patterns; phone viewport 844x390 @2x.
