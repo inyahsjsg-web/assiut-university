@@ -296,6 +296,20 @@ Three real defects found and fixed:
   they were pathing legitimately, and unverified direct steering risks chasers clipping through buildings. Revisit only with collision checks
   for chaser cars.
 
+## Campus road network west of the gate (17 Dec 21:21)
+Found the structural gap behind "roads to the far faculties": every OSM way in the extract sits between x -70 and x 386. The campus runs
+out to x -1376, so the law, dentistry and medicine clusters, the five far-west blocks and the administration compound had no road within
+800 m. The player could not drive to most of the campus, and chases could never follow him there. That is the opposite of "one continuous
+driveable scene".
+
+Fix: generated a road network rather than hand-routing it. A 10 m grid over x -1160..460, z -520..120, cells blocked inside any building
+footprint or within 12 m of its walls, then A* from a hub on the avenue (-16,-60) to each of the 15 cluster centroids. The union of the
+paths is deduplicated into 19 chains (217 points) and stored in data/campus.json as 10 m service roads. Every road is 10 m wide, so the
+chase graph marks all its nodes wide: chasers and escape markers both use them.
+
+Verified: from above the campus reads as a real road web between the buildings, no road crosses a footprint, chasers now close to 35 m
+before the player escapes level 1, and the drive from the gate to the marker is clean.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
