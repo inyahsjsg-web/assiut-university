@@ -494,7 +494,7 @@ function animate() {
     const d = Math.hypot(c[0] - st.x, c[1] - st.z);
     if (d < nearest) nearest = d;
   }
-  const mirrorOn = nearest < 75;
+  const mirrorOn = nearest < 320;   // a mirror is always there while a chase is on
   mirrorEl.classList.toggle('on', mirrorOn);
   if (mirrorOn) {
     const { mx, my, mw, mh } = mirrorRect();
