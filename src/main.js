@@ -166,7 +166,7 @@ function makeBump(b) {
 }
 
 function makeRamp(r) {
-  const h = 1.5;
+  const h = r.h || 1.5;
   const g = new THREE.Group();
   const L = Math.hypot(r.d, h);
   const a = Math.atan2(h, r.d);
@@ -412,10 +412,10 @@ async function start() {
   }
 
   const ramps = [
-    { x: AVENUE_X, z: -150, w: 16, d: 9, rot: 0 },
-    { x: AVENUE_X, z: -310, w: 16, d: 9, rot: 0 },
-    { x: -70, z: 40, w: 15, d: 9, rot: Math.PI / 2 },
-    { x: -420, z: -58, w: 11, d: 8, rot: 0.55 },
+    { x: AVENUE_X, z: -150, w: 16, d: 10, rot: 0, h: 1.5 },
+    { x: AVENUE_X, z: -310, w: 16, d: 10, rot: 0, h: 1.5 },
+    { x: -70, z: 40, w: 15, d: 10, rot: Math.PI / 2, h: 1.5 },
+    { x: -420, z: -58, w: 11, d: 9, rot: 0.55, h: 1.4 },
   ];
   for (const r of ramps) scene.add(makeRamp(r));
   // painted speed bumps along the avenue

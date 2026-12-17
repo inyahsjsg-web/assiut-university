@@ -15,7 +15,7 @@ export function buildCar(scene, opts = {}) {
   scene.add(car);
 
   const st0 = opts.start || [0, 30];
-  const state = { x: st0[0], z: st0[1], heading: 0, speed: 0, steer: 0, wheelSpin: 0, nitro: 1, boosting: false, y: 0, vy: 0, air: false, land: 0, crash: 0, dmg: 0, broken: false };
+  const state = { x: st0[0], z: st0[1], heading: 0, speed: 0, steer: 0, wheelSpin: 0, nitro: 1, boosting: false, y: 0, vy: 0, air: false, onRamp: false, slope: 0, rampH: 0, land: 0, crash: 0, dmg: 0, broken: false };
 
   function update(dt, input) {
     const boosting = !!input.nitro && state.nitro > 0.02 && state.speed > 2;
@@ -68,18 +68,31 @@ export function buildCar(scene, opts = {}) {
         }
       }
     }
-    // ramps launch the car, gravity brings it back down
-    if (!state.air && Math.abs(state.speed) > 9) {
+    // ramps: ride up the slope to the lip, then launch. Before this the car used to
+    // drive through the ramp at ground level and launch from its base, which read as
+    // a hop out of nowhere; the slope is now part of the driving surface.
+    let onRamp = null;
+    if (!state.air) {
       for (const r of ramps) {
         const dx = state.x - r.x, dz = state.z - r.z;
         const ca = Math.cos(-r.rot), sa = Math.sin(-r.rot);
         const lx = dx * ca - dz * sa, lz = dx * sa + dz * ca;
-        if (Math.abs(lx) < r.w / 2 && Math.abs(lz) < r.d / 2) {
-          state.vy = 3.4 + Math.abs(state.speed) * 0.32;
-          state.air = true;
-          break;
-        }
+        if (Math.abs(lx) < r.w / 2 && Math.abs(lz) < r.d / 2) { onRamp = { r, lz }; break; }
       }
+    }
+    if (onRamp) {
+      const rh = onRamp.r.h || 1.5;
+      const hgt = Math.max(0, Math.min(rh, rh * (onRamp.r.d / 2 - onRamp.lz) / onRamp.r.d));
+      state.rampH = hgt; state.rampMax = rh; state.onRamp = true;
+      state.y = hgt; state.vy = 0;
+      state.slope = Math.atan(rh / onRamp.r.d);
+    } else if (state.onRamp) {
+      state.onRamp = false; state.slope = 0;
+      if ((state.rampH || 0) > (state.rampMax || 1.5) * 0.55 && Math.abs(state.speed) > 9) {
+        state.vy = 3.4 + Math.abs(state.speed) * 0.34;
+        state.air = true;
+      }
+      state.rampH = 0;
     }
     if (state.air || state.y > 0) {
       state.vy -= 27 * dt;
@@ -96,7 +109,8 @@ export function buildCar(scene, opts = {}) {
     car.position.set(state.x, state.y, state.z);
     car.rotation.y = state.heading;
     car.rotation.z = -state.steer * 0.05 * grip;
-    car.rotation.x = state.air ? Math.max(-0.22, Math.min(0.22, -state.vy * 0.012)) : state.land * 0.06;
+    car.rotation.x = state.air ? Math.max(-0.22, Math.min(0.22, -state.vy * 0.012))
+      : (state.slope || state.land * 0.06);
     wheels.forEach(w => { w.rotation.x = state.wheelSpin; });
     for (const p of steerPivots) p.rotation.y = state.steer * 0.42;
     state.broken = state.dmg >= 1;

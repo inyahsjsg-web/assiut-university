@@ -501,3 +501,18 @@ top speed per level, while the player cruises at 26 and boosts to 40. Now, in sr
 Test note: the autopilot in /tmp/uni/proj/chase_lv.mjs gets caught about 17 s into every chase at
 every level, because it drives straight at the marker and puts the car into walls. It cannot measure
 balance; it only proves the level scaling does not throw or wedge.
+
+## Ramps are now a driving surface (18 Dec, night)
+The car used to drive straight through a ramp at ground level and launch from its base, because the
+ramp was only a trigger box: the visible slope was decoration and the jump started from y = 0.
+In src/car.js the ramp is now part of the driving surface:
+- while the car is inside a ramp footprint it rides the slope: y = h * (d/2 - lz) / d, clamped to h,
+  and the body pitches nose-up by atan(h/d) so the wheels sit on the slope;
+- leaving the footprint with more than 55% of the height reached and speed over 9 m/s launches it,
+  with vy = 3.4 + speed * 0.34 from the lip height, so a 94 km/h hit clears the ramp top and flies.
+- ramps carry their own height (`h`, 1.5 m on the avenue, 1.4 m on the west one) and makeRamp uses it,
+  so the geometry and the physics cannot drift apart.
+Verified numerically at q=low (jump_test.mjs): 11 ticks riding the ramp, apex 2.5 m above the lip and
+airborne past z = -157 on the first avenue ramp. A high-quality airborne frame was not captured because
+headless software rendering at 844x390@2x runs at about one frame a second, so the car needs minutes of
+wall clock to reach the ramp; the low-quality physics check is the evidence.
