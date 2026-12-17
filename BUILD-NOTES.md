@@ -195,6 +195,10 @@ Sorted data/campus.json by footprint area. The four bespoke faculties are #2 Med
 | 3963 | (-679,62) | next to Law and Commerce, so it is on the way to the west faculties |
 
 Order: (-227,-253), (46,-182), (43,-283), (-80,-496), then the west cluster.
+CAUTION (17 Dec, checked): the 9886 m2 block at (-227,-253) is a 30-point OSM polygon spanning 164 x 127 m,
+a compound of linked wings, not a rectangle. Do not drop one bandBlock on its bbox - it would read as a
+164 x 127 slab. Split it into 3-4 wings along its longest edges (longest edge 52 m at 116 deg) first, or do
+the simpler avenue blocks (46,-182) and (43,-283) before it.
 Identity: only five of the top 20 have an OSM name, so assign each from Assiut University's real faculty list
 by position relative to the named ones, and say in the report that the assignment is approximate (same rule
 as the Dec 16 plan). Do not invent a name and present it as surveyed.
