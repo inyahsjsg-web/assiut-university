@@ -44,6 +44,18 @@
   #dmgFill{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ffd24a,#ff7a2f,#ff3b30);
     transition:width .12s linear}
   #dmgLabel{font-size:10px;color:#ffd9a8;margin-top:2px;letter-spacing:.3px}
+  /* portrait: the badge and the money/minimap keep the top row, the mission drops under
+     them, and the mirror sits under the mission instead of on top of it */
+  @media (orientation:portrait){
+    #mission{top:36px;min-width:132px;padding:3px 10px}
+    #mtitle{font-size:13px}
+    #mdist{font-size:11px}
+    #badge{font-size:11px;padding:2px 6px}
+    #right{top:8px;right:10px;gap:4px}
+    #map{width:84px;height:84px}
+    #money{font-size:13px;padding:2px 8px}
+    #dmgWrap{width:92px}
+  }
 </style>
 </head>
 <body>

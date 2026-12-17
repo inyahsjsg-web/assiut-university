@@ -327,6 +327,15 @@ before the player escapes level 1, and the drive from the gate to the marker is 
 - Checkpoint figure: 68,316 of 137,848 m2 of campus footprint (49.6%) is now bespoke modelled geometry; the rest is generated but has real
   openings, piers, sills and parapets rather than textures.
 
+## Portrait HUD (17 Dec 21:30)
+- He plays in portrait too, and the HUD was built for landscape: the mission line sat at top 8 and ran under the badge, and the mirror
+  strip (top 58) landed on top of the mission's second line. In a 390x844 frame the mission, the badge and the mirror all overlapped.
+- Portrait now has its own layout: badge and money/minimap keep the top row, the mission drops to top 36, the mirror sits under it at top 92,
+  centred and slightly larger (22% of width, 56 px tall). Media query in index.html plus a MIR_PORT config in main.js chosen by
+  innerHeight > innerWidth; the existing resize handler re-lays the mirror, so rotating the phone switches layout correctly.
+- Verified in both orientations by measuring the DOM rects (portrait mission 36..70, mirror 92..152; landscape unchanged) and by looking at
+  a 390x844 and an 844x390 frame: no overlap in either.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).

@@ -47,7 +47,11 @@ const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerH
 const mirrorCam = new THREE.PerspectiveCamera(48, 3, 0.4, 4000);
 // a rear-view mirror, not a second window: a narrow strip at the top edge, one sixth
 // of the screen wide, centred under the mission line
-const MIR = { x: 0.4165, w: 0.167, top: 58, h: 46 };
+const MIR_LAND = { x: 0.4165, w: 0.167, top: 58, h: 46 };
+// portrait: the top row already holds the badge and the money/minimap column, so the
+// mission line drops to 34 px and the mirror sits under it, centred, a little larger
+const MIR_PORT = { x: 0.39, w: 0.22, top: 92, h: 56 };
+function mirCfg() { return window.innerHeight > window.innerWidth ? MIR_PORT : MIR_LAND; }
 window.__mirrorCam = mirrorCam;
 window.__renderer = renderer;
 window.__cam = camera;
@@ -61,15 +65,16 @@ mirrorQuadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2),
 const mirrorEl = document.getElementById('mirror');
 function mirrorRect() {
   const W = window.innerWidth, H = window.innerHeight;
-  const mw = Math.round(W * MIR.w), mh = MIR.h;
-  return { mx: Math.round(W * MIR.x), my: H - MIR.top - mh, mw, mh };
+  const M = mirCfg();
+  const mw = Math.round(W * M.w), mh = M.h;
+  return { mx: Math.round(W * M.x), my: H - M.top - mh, mw, mh };
 }
 function layoutMirror() {
-  const W = window.innerWidth;
-  mirrorEl.style.left = Math.round(W * MIR.x) + 'px';
-  mirrorEl.style.top = MIR.top + 'px';
-  mirrorEl.style.width = Math.round(W * MIR.w) + 'px';
-  mirrorEl.style.height = MIR.h + 'px';
+  const W = window.innerWidth, M = mirCfg();
+  mirrorEl.style.left = Math.round(W * M.x) + 'px';
+  mirrorEl.style.top = M.top + 'px';
+  mirrorEl.style.width = Math.round(W * M.w) + 'px';
+  mirrorEl.style.height = M.h + 'px';
 }
 layoutMirror();
 
