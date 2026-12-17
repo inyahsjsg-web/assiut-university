@@ -240,6 +240,15 @@ All three h=11 -> floors 3 (ground 4.6 + 2 x 3.2). Still no name band: identity 
   footprint that sits on top of a named faculty.
 - Verified: ground 3/4 of both, no pageerror.
 
+## Five far-west fronts (17 Dec 15:31)
+- (-890.6,-276.1) 76x28 rot 0.246; (-975.8,-282.5) 77x27 rot 0.246; (-1053.9,-52.6) 74x36 rot 0.349;
+  (-1058.8,-122.8) 74x28 rot 1.932; (-600.4,-44.4) 75x27 rot 1.831. All 3 floors, groundH 4.6, floorH 3.2 (h 11-12 in OSM).
+  OSM name on the last one is "FCI Labs Buldings" (sic) - no Arabic name band added, identity not established.
+- Added as a `farBlocks` loop in main.js so the next batch is one array entry each, and all five centroids went into MODELLED_C.
+- Rotation convention nailed down: the OBB angle is already the three.js `rotation.y` for the rectangle (a rectangle at a and a+pi is the same
+  rect, which is why earlier -2.880 values match 0.262). Long side goes in as `w`.
+- Verified: quick.mjs clean, ground 3/4, live after push.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).

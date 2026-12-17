@@ -281,6 +281,21 @@ async function start() {
     stone: stoneW5, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
   w5.position.set(-212, 0, -405); w5.rotation.y = 0.281; scene.add(w5);
 
+  const stoneW6 = new THREE.MeshStandardMaterial({ color: 0xd3cbb9, roughness: 0.93 });
+  const stoneW7 = new THREE.MeshStandardMaterial({ color: 0xc2b8a2, roughness: 0.93 });
+  const farBlocks = [
+    { x: -890.6, z: -276.1, w: 76, d: 28, rot: 0.246, stone: stoneW6 },
+    { x: -975.8, z: -282.5, w: 77, d: 27, rot: 0.246, stone: stoneW7 },
+    { x: -1053.9, z: -52.6, w: 74, d: 36, rot: 0.349, stone: stoneW6 },
+    { x: -1058.8, z: -122.8, w: 74, d: 28, rot: 1.932, stone: stoneW7 },
+    { x: -600.4, z: -44.4, w: 75, d: 27, rot: 1.831, stone: stoneW6 },
+  ];
+  for (const fb of farBlocks) {
+    const blk = bandBlock({ w: fb.w, d: fb.d, floors: 3, groundH: 4.6, floorH: 3.2,
+      stone: fb.stone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+    blk.position.set(fb.x, 0, fb.z); blk.rotation.y = fb.rot; scene.add(blk);
+  }
+
   const ramps = [
     { x: AVENUE_X, z: -150, w: 16, d: 9, rot: 0 },
     { x: AVENUE_X, z: -310, w: 16, d: 9, rot: 0 },
