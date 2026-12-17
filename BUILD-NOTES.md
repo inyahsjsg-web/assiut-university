@@ -156,6 +156,20 @@ recessed glass, piers with returns, cornice - already modelled geometry, not a p
 - Verified: a flat-out run still passes through the central arch at 94 km/h with no contact, so the
   lane is clear; the legs sit 2.9 m either side of the car's centre line.
 
+## Rear-view mirror (17 Dec, main's 2 PM frame)
+- Main rejected the mirror in the trial frame: it was a 46%-wide rounded window floating over the road, reading as a bug.
+- Now MIR = {x:0.4165, w:0.167, top:58, h:46}: a narrow strip at the top edge under the mission line, thin dark
+  frame (index.html #mirror), quad tinted 0xaeb8c2 so it reads as glass.
+- The lens moved from the car centre to the bonnet (st + fwd*2.6, y 2.45, looking back 60 m at y 2.0). From the
+  centre the taxi's own roof filled the bottom half of the strip as a black slab; from the bonnet you see the
+  taxi's roof sign at the bottom, which is what sells it as a mirror.
+- It was gated to `nearest < 75`, so it vanished mid-chase. Now `nearest < 320` (always on during a chase).
+
+## Test gotcha: `?ts=` is the time scale, not a cache buster
+`const TSCALE = +(qs.get('ts') || 1)` in main.js. Passing `?ts=53` to bust the Pages cache ran the sim at 53x:
+the car covered 400 m per frame, chasers fell kilometres behind, damage climbed from ramp landings. Cost an hour
+of chasing a phantom bug. Use `?v=N` for cache busting, and `?ts=3` only when you want 3x time in a capture.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
