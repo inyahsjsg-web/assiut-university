@@ -355,10 +355,10 @@ export function buildWorld(scene, data, TEX) {
   for (const r of data.roads) for (const p of r.p) roadPts.push(p);
   const shapes = [];
   const variants = ['cream', 'admin', 'medicine', 'balcony', 'cream'];
-  // the biggest buildings get punched windows with reveals; the rest keep bands
+  // every building of any size gets punched windows with reveals and sills; only the
+  // smallest sheds keep the cheaper flat openings, where a reveal would never be seen
   const areas = data.buildings.map(b => Math.abs(signedArea(b.p)));
-  const order = areas.map((a, i) => [a, i]).sort((x, y) => y[0] - x[0]).slice(0, 30).map(x => x[1]);
-  const detailed = new Set(order);
+  const detailed = new Set(areas.map((a, i) => [a, i]).filter(x => x[0] >= 140).map(x => x[1]));
   // anything lining the avenue gets the same treatment, it is what the player sees most
   data.buildings.forEach((b, i) => {
     const cx = b.p.reduce((s2, q) => s2 + q[0], 0) / b.p.length;

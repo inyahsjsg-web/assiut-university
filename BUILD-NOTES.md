@@ -318,6 +318,15 @@ before the player escapes level 1, and the drive from the gate to the marker is 
 - Both centroids added to MODELLED_C so the generic banded mesh is skipped. 3 floors, groundH 4.6, floorH 3.2 (OSM h 11).
 - Verified: pageerror 0, ground from three angles (cmp_w2 from the north-east, cmp_w3 close on the west wing, cmp_e on the east pair).
 
+## Every building gets real openings (17 Dec 21:27)
+- The detailed-window path (recessed glass, reveal jambs, projecting sill with underside, mullion) was limited to the 30 largest footprints
+  plus everything within 85 m of the avenue. It now applies to every footprint of 140 m2 or more; only the smallest sheds keep the flat
+  opening. Nothing in the game now reads as a band of glass.
+- Scene cost after the change: 562k triangles across 1506 meshes (whole scene, not the drawn count). Frustum culling means a phone frame
+  draws a fraction of that, and the quality governor is the backstop if a device cannot hold it.
+- Checkpoint figure: 68,316 of 137,848 m2 of campus footprint (49.6%) is now bespoke modelled geometry; the rest is generated but has real
+  openings, piers, sills and parapets rather than textures.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
