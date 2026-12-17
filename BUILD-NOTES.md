@@ -149,6 +149,7 @@ window.__chaseInfo, window.__people, ?cam=x,y,z,lx,ly,lz free camera, ?back=1 re
   and the old box car had its bonnet on +Z, so the taxi was being drawn driving boot-first. Fixed.
 - Cars are modelled now (src/carmodel.js). Still to do on them: steering front wheels, a taxi side
   decal, lettering on the roof sign, and a proper chase frame with the police car in shot.
-- Facade run continues: the remaining small buildings still use full-width band glass. Give every
-  building the per-bay punched treatment (or at least per-bay panels between piers) so nothing on
-  the map reads as a glass ribbon.
+- Facade run: DONE for every building (17 Dec night). The small buildings that still had full-width
+  band glass now have per-bay windows between the piers with a projecting sill and an underside, so
+  nothing on the map reads as a glass ribbon any more. Only the top-30/avenue set has the full
+  recessed reveals and mullions.

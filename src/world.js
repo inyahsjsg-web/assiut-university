@@ -359,12 +359,22 @@ export function buildWorld(scene, data, TEX) {
       const bays = Math.max(2, Math.round(len / 7));
       const step = len / bays;
       if (!detailed.has(bi - 1)) {
+        // per-bay windows between the piers, so no building reads as a glass ribbon
+        const winW2 = Math.max(0.9, step - 2.0);
         for (let f = 0; f < floors; f++) {
           const y0 = f * fh;
           const wy0 = y0 + (f === 0 ? 1.5 : 0.85);
           const wy1 = Math.min(h - 0.5, wy0 + winH);
-          if (wy1 - wy0 > 0.8) {
-            glassAcc.quad(at(0.4, 0.07, wy0), at(len - 0.4, 0.07, wy0), at(len - 0.4, 0.07, wy1), at(0.4, 0.07, wy1), up, uvq, glassTone);
+          if (wy1 - wy0 < 0.8) continue;
+          for (let bq = 0; bq < bays; bq++) {
+            const cx2 = (bq + 0.5) * step;
+            const a0 = cx2 - winW2 / 2, a1 = cx2 + winW2 / 2;
+            glassAcc.quad(at(a0, 0.03, wy0), at(a1, 0.03, wy0), at(a1, 0.03, wy1), at(a0, 0.03, wy1), up, uvq, glassTone);
+            // a projecting sill under each opening
+            trimAcc.quad(at(a0 - 0.14, 0.16, wy0 - 0.14), at(a1 + 0.14, 0.16, wy0 - 0.14),
+              at(a1 + 0.14, 0.16, wy0), at(a0 - 0.14, 0.16, wy0), up, uvq, pierTone);
+            trimAcc.quad(at(a0 - 0.14, 0.03, wy0 - 0.14), at(a1 + 0.14, 0.03, wy0 - 0.14),
+              at(a1 + 0.14, 0.16, wy0 - 0.14), at(a0 - 0.14, 0.16, wy0 - 0.14), [0, -1, 0], uvq, pierTone);
           }
         }
       } else {
