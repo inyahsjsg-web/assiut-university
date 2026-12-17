@@ -216,6 +216,56 @@ export function buildStreet(scene, data) {
     trimGeo.push(boxAt(-40 + i * 2.0, 0.035, 57.0, 1.1, 0.07, 3.2, 0));
   }
 
+  // ---- apartment blocks behind the shop rows ---------------------------
+  {
+    const tones = [0xd7cdb9, 0xcfc3ad, 0xdcd3c1, 0xc8bfae, 0xe0d8c8];
+    let ai = 0;
+    for (let rowZ of [104, 142]) {
+      for (let x = -150; x <= 210; x += 26) {
+        const jx = x + ((ai * 13) % 7) - 3;
+        const jz = rowZ + ((ai * 11) % 9) - 4;
+        if (inPoly(jx, jz, data.campus) || distToNet(jx, jz, segs) < 16) { ai++; continue; }
+        const w = 18 + (ai % 3) * 3, d = 13 + (ai % 2) * 2;
+        const floors = 3 + (ai % 3);
+        const H = 3.2 + floors * 3.0;
+        const body = new THREE.Mesh(new THREE.BoxGeometry(w, H, d),
+          new THREE.MeshStandardMaterial({ color: tones[ai % tones.length], roughness: 0.95 }));
+        body.position.set(jx, H / 2, jz);
+        body.castShadow = true; body.receiveShadow = true;
+        root.add(body);
+        trimGeo.push(boxAt(jx, H + 0.25, jz, w + 0.5, 0.5, d + 0.5, 0));
+        // windows on all four faces
+        for (const [fx, fz, fw, faxis] of [[0, -d / 2, w, 'x'], [0, d / 2, w, 'x'], [-w / 2, 0, d, 'z'], [w / 2, 0, d, 'z']]) {
+          const nb = Math.max(2, Math.round(fw / 3.6));
+          for (let f = 0; f < floors; f++) {
+            const y = 3.4 + f * 3.0;
+            for (let b2 = 0; b2 < nb; b2++) {
+              const u = -fw / 2 + (fw / nb) * (b2 + 0.5);
+              if (faxis === 'x') {
+                glassGeo.push(boxAt(jx + u, y + 0.8, jz + fz + Math.sign(fz) * 0.02, 1.3, 1.4, 0.12, 0));
+                trimGeo.push(boxAt(jx + u, y, jz + fz + Math.sign(fz) * 0.14, 1.6, 0.14, 0.26, 0));
+              } else {
+                glassGeo.push(boxAt(jx + fx + Math.sign(fx) * 0.02, y + 0.8, jz + u, 0.12, 1.4, 1.3, 0));
+                trimGeo.push(boxAt(jx + fx + Math.sign(fx) * 0.14, y, jz + u, 0.26, 0.14, 1.6, 0));
+              }
+            }
+          }
+          // one balcony per face on the second floor
+          if (faxis === 'x') {
+            trimGeo.push(boxAt(jx, 6.1, jz + fz + Math.sign(fz) * 0.55, w * 0.55, 0.14, 1.1, 0));
+            trimGeo.push(boxAt(jx, 6.7, jz + fz + Math.sign(fz) * 1.05, w * 0.55, 0.9, 0.1, 0));
+          }
+        }
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 1.3, 10), metalM);
+        tank.position.set(jx + (ai % 2 ? 3 : -3), H + 1.1, jz + 2);
+        tank.castShadow = true;
+        root.add(tank);
+        footprints.push([jx - w / 2, jz - d / 2, jx + w / 2, jz + d / 2]);
+        ai++;
+      }
+    }
+  }
+
   // ---- kerbside furniture ---------------------------------------------
   const furn = (x, z) => distToNet(x, z, segs) > 9;
   for (let x = -140; x <= 140; x += 16) {
