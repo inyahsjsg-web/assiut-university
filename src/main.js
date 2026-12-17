@@ -23,8 +23,10 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xd6cdb8, 200, 1100);
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 4000);
 // rear-view mirror: a second pass into a strip at the top, so the car chasing you is visible
-const mirrorCam = new THREE.PerspectiveCamera(56, 4, 0.4, 4000);
-const MIR = { x: 0.27, w: 0.46, top: 56, h: 92 };
+const mirrorCam = new THREE.PerspectiveCamera(48, 3, 0.4, 4000);
+// a rear-view mirror, not a second window: a narrow strip at the top edge, one sixth
+// of the screen wide, centred under the mission line
+const MIR = { x: 0.4165, w: 0.167, top: 58, h: 46 };
 window.__mirrorCam = mirrorCam;
 window.__cam = camera;
 // the mirror scene is drawn into a small target now and then, and the strip just
@@ -495,8 +497,9 @@ function animate() {
   const mirrorOn = nearest < 75;
   mirrorEl.classList.toggle('on', mirrorOn);
   if (mirrorOn) {
+    const { mx, my, mw, mh } = mirrorRect();
     if ((frame & 3) === 0) {
-      mirrorCam.aspect = 2;
+      mirrorCam.aspect = mw / mh;
       mirrorCam.position.set(st.x + fx * 0.5, 2.55 + (st.y || 0), st.z + fz * 0.5);
       mirrorCam.lookAt(st.x - fx * 55, 2.15 + (st.y || 0), st.z - fz * 55);
       mirrorCam.updateProjectionMatrix();
@@ -504,7 +507,6 @@ function animate() {
       renderer.render(scene, mirrorCam);
       renderer.setRenderTarget(null);
     }
-    const { mx, my, mw, mh } = mirrorRect();
     renderer.setScissorTest(true);
     renderer.setViewport(mx, my, mw, mh);
     renderer.setScissor(mx, my, mw, mh);
