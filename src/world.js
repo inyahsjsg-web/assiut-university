@@ -91,7 +91,7 @@ const GLASS_TONES = [[0.28, 0.38, 0.46], [0.19, 0.25, 0.29], [0.37, 0.41, 0.35],
 
 const MODELLED = new Set(['كلية الهندسة', 'Faculty of Law and Commerce', 'كلية طب أسنان', 'Faculty of Medicine']);
 // unnamed OSM blocks that also have a bespoke front now, matched by footprint centroid
-const MODELLED_C = [[36.5, -286], [-85.3, -499]];
+const MODELLED_C = [[36.5, -286], [-85.3, -499], [-531, 59], [-679, 62], [-855, -23]];
 function isModelled(b) {
   if (MODELLED.has(b.n)) return true;
   const p = b.p;

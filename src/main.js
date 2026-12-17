@@ -257,6 +257,20 @@ async function start() {
   avB.rotation.y = -2.887;
   scene.add(avB);
 
+  // three simple blocks along the west corridor, same treatment, unnamed
+  const stoneW1 = new THREE.MeshStandardMaterial({ color: 0xd3cbb8, roughness: 0.92 });
+  const stoneW2 = new THREE.MeshStandardMaterial({ color: 0xc4b49a, roughness: 0.92 });
+  const stoneW3 = new THREE.MeshStandardMaterial({ color: 0xded6c6, roughness: 0.92 });
+  const w1 = bandBlock({ w: 123, d: 22, floors: 3, groundH: 4.6, floorH: 3.2,
+    stone: stoneW1, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+  w1.position.set(-531, 0, 59); w1.rotation.y = 0.255; scene.add(w1);
+  const w2 = bandBlock({ w: 111, d: 36, floors: 3, groundH: 4.6, floorH: 3.2,
+    stone: stoneW2, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+  w2.position.set(-679, 0, 62); w2.rotation.y = -1.335; scene.add(w2);
+  const w3 = bandBlock({ w: 86, d: 31, floors: 3, groundH: 4.6, floorH: 3.2,
+    stone: stoneW3, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+  w3.position.set(-855, 0, -23); w3.rotation.y = -2.915; scene.add(w3);
+
   const ramps = [
     { x: AVENUE_X, z: -150, w: 16, d: 9, rot: 0 },
     { x: AVENUE_X, z: -310, w: 16, d: 9, rot: 0 },

@@ -218,6 +218,18 @@ with sills and reveals. Verify with a 3/4 view at phone aspect and with a drive-
 - Verified: 3/4 view of each block (punched windows, spandrel bands, end stair towers, ground arcade, entrance
   canopy), a view from the avenue (clear of the road), and a drive-through with no pageerror. Tris 321k.
 
+## Three more blocks on the west corridor (17 Dec 15:24)
+Sorted the unnamed footprints by how well a rectangle fits (polygon area / OBB area). Kept the ones at fill
+1.00 and dropped the compounds: (-227,-253) fill 0.57, (-1012,11) 0.58, (396,-142) 0.53, (179,-353) 0.14.
+- (-531,59) 123 x 22 m, rot +0.255, stone 0xd3cbb8
+- (-679,62) 111 x 36 m, rot -1.335, stone 0xc4b49a
+- (-855,-23) 86 x 31 m, rot -2.915, stone 0xded6c6
+All three h=11 -> floors 3 (ground 4.6 + 2 x 3.2). Still no name band: identity not established from a source.
+- Verified: ground-level 3/4 of each (punched windows, red spandrels, end stair tower, cornice), drive-through
+  with no pageerror, ready in 6.8 s locally, tris 335k.
+- Method note for the rest: pick by OBB fill first, model, then check the block does not poke into a road from a
+  ground camera. A fill of 0.97+ means a single box is honest; below 0.8 it is a compound and needs wings.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
