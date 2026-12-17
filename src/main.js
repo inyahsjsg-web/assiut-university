@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { loadTextures, TEX } from './tex.js';
 import { buildWorld, AVENUE_X } from './world.js';
-import { buildGate } from './gate.js';
+import { buildGate, GATE_BOXES } from './gate.js';
 import { buildStreet } from './street.js';
 import { buildCar } from './car.js';
 import { facultyBlock, bandBlock } from './facade.js';
@@ -257,7 +257,8 @@ async function start() {
   const bpolys = data.buildings.map(b => b.p).filter(p => p && p.length > 2);
   street = buildStreet(scene, data);
   parked = buildParkedCars(scene, { x: AVENUE_X });
-  const streetBoxes = (street.footprints || []).concat(parked.boxes);
+  const gateBoxes = GATE_BOXES.map(b => [b[0] + AVENUE_X, b[1], b[2] + AVENUE_X, b[3]]);
+  const streetBoxes = (street.footprints || []).concat(parked.boxes, gateBoxes);
   const wallSegs = (scene.userData && scene.userData.wallSegs) || [];
   const blocked = (x, z) => {
     for (let i = 0; i < bpolys.length; i++) if (pointInPolyLocal(x, z, bpolys[i])) return true;

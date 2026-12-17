@@ -23,6 +23,28 @@ function archShape(w, h, th) {
   return shape;
 }
 
+// Collision boxes for the gate, in the gate group's local frame: [x0, z0, x1, z1].
+// The arches are rings, so only the legs are solid; the kiosks, side walls and
+// pillars are solid too, otherwise the taxi drives through them.
+export const GATE_BOXES = (() => {
+  const b = [];
+  const arch = (cx, w, th) => {
+    for (const s of [-1, 1]) {
+      const legX = cx + s * (w / 2 - th / 2);
+      b.push([legX - th / 2, -0.95, legX + th / 2, 0.95]);
+    }
+  };
+  arch(0, 9.0, 1.5);
+  arch(-10.4, 6.9, 1.2); arch(10.4, 6.9, 1.2);
+  arch(-19.0, 6.0, 1.05); arch(19.0, 6.0, 1.05);
+  for (const cx of [-5.7, 5.7, -14.9, 14.9]) b.push([cx - 1.4, -1.85, cx + 1.4, 1.85]);
+  for (const s of [-1, 1]) {
+    b.push([s * 33 - 11, -0.45, s * 33 + 11, 0.45]);
+    b.push([s * 22.4 - 0.75, -0.75, s * 22.4 + 0.75, 0.75]);
+  }
+  return b;
+})();
+
 export function buildGate(scene, TEX) {
   const g = new THREE.Group();
   const white = new THREE.MeshStandardMaterial({ color: 0xf6f3ea, roughness: 0.82, metalness: 0 });

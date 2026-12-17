@@ -149,6 +149,13 @@ recessed glass, piers with returns, cornice - already modelled geometry, not a p
   4.6 m (also reads faster).
 - Live load on a phone viewport: ready in ~2 s.
 
+## Gate collision (17 Dec, done)
+- The gate was not solid at all: the arches, kiosks, side walls and pillars could be driven through.
+  `gate.js` now exports `GATE_BOXES` (arch legs only - the arches are rings - plus the four kiosks, the
+  two side walls and the two pillars) and main.js offsets them by AVENUE_X into the car's block list.
+- Verified: a flat-out run still passes through the central arch at 94 km/h with no contact, so the
+  lane is clear; the legs sit 2.9 m either side of the car's centre line.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
