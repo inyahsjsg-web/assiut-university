@@ -230,6 +230,76 @@ export function buildStreet(scene, data) {
     root.add(c);
   });
 
+  // ---- bus shelter, traffic lights, billboard, petrol station -----------
+  {
+    const bx = 44, bz = 64.5;
+    if (distToNet(bx, bz, segs) > 9) {
+      // shelter: two side panels, a roof, a bench and a sign board
+      for (const s of [-1, 1]) glassGeo.push(boxAt(bx + s * 2.4, 1.35, bz + 0.4, 0.12, 2.4, 1.6, 0));
+      trimGeo.push(boxAt(bx, 2.62, bz + 0.4, 5.4, 0.16, 2.0, 0));
+      trimGeo.push(boxAt(bx, 2.72, bz + 1.35, 5.4, 0.22, 0.2, 0));
+      trimGeo.push(boxAt(bx, 0.46, bz + 0.9, 3.6, 0.12, 0.5, 0));
+      for (const s of [-1, 1]) trimGeo.push(boxAt(bx + s * 1.6, 0.23, bz + 0.9, 0.16, 0.46, 0.46, 0));
+      const busTex = signTexture('موقف أتوبيس', 0x2b4a7a, 0xffffff);
+      const bm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.9, 1.5), new THREE.MeshStandardMaterial({ map: busTex, roughness: 0.7, emissive: 0x1a2c48, emissiveIntensity: 0.4 }));
+      bm.position.set(bx - 2.55, 2.0, bz + 0.4);
+      root.add(bm);
+    }
+
+    // traffic lights on the junction corners
+    const lights = [[-26, 46], [-6, 46], [-26, 66], [-6, 66]];
+    for (const [lx, lz] of lights) {
+      if (distToNet(lx, lz, segs) < 7) continue;
+      metalGeo.push(boxAt(lx, 2.4, lz, 0.16, 4.8, 0.16, 0));
+      darkGeo.push(boxAt(lx, 4.55, lz, 0.42, 1.1, 0.42, 0));
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6),
+        new THREE.MeshStandardMaterial({ color: 0x2a2a2a, emissive: 0xff3b30, emissiveIntensity: 1.4 }));
+      lamp.position.set(lx, 4.9, lz + 0.24);
+      root.add(lamp);
+    }
+
+    // billboard facing the gate
+    const px2 = 96, pz2 = 34;
+    if (distToNet(px2, pz2, segs) > 12 && !inPoly(px2, pz2, data.campus)) {
+      for (const s of [-1, 1]) metalGeo.push(boxAt(px2 + s * 3.2, 3.2, pz2, 0.22, 6.4, 0.22, 0));
+      const bbTex = signTexture('جامعة أسيوط', 0xf2efe6, 0x1f4f8f);
+      const bb = new THREE.Mesh(new THREE.BoxGeometry(9.0, 3.6, 0.3),
+        new THREE.MeshStandardMaterial({ map: bbTex, roughness: 0.8, emissive: 0x2b3f63, emissiveIntensity: 0.25 }));
+      bb.position.set(px2, 6.6, pz2);
+      bb.castShadow = true;
+      root.add(bb);
+    }
+
+    // petrol station on the corner: canopy on four columns, two pumps, a kiosk
+    const gx2 = -186, gz2 = 74;
+    if (distToNet(gx2, gz2, segs) > 16) {
+      for (const [ox, oz] of [[-5, -3.4], [5, -3.4], [-5, 3.4], [5, 3.4]]) {
+        trimGeo.push(boxAt(gx2 + ox, 2.6, gz2 + oz, 0.5, 5.2, 0.5, 0));
+      }
+      trimGeo.push(boxAt(gx2, 5.4, gz2, 13.0, 0.5, 9.0, 0));
+      trimGeo.push(boxAt(gx2, 5.75, gz2, 13.6, 0.3, 9.6, 0));
+      for (const ox of [-2.6, 2.6]) {
+        darkGeo.push(boxAt(gx2 + ox, 0.55, gz2, 0.9, 1.1, 0.6, 0));
+        metalGeo.push(boxAt(gx2 + ox, 1.5, gz2, 0.7, 0.8, 0.4, 0));
+      }
+      const kiosk = new THREE.Mesh(new THREE.BoxGeometry(6.5, 3.4, 5.0),
+        new THREE.MeshStandardMaterial({ color: 0xd9d3c4, roughness: 0.92 }));
+      kiosk.position.set(gx2 + 11.5, 1.7, gz2 + 4.0);
+      kiosk.castShadow = true; kiosk.receiveShadow = true;
+      root.add(kiosk);
+      glassGeo.push(boxAt(gx2 + 11.5, 1.9, gz2 + 1.44, 5.4, 2.2, 0.14, 0));
+      const pTex = signTexture('محطة بنزين', 0x1f6f5c, 0xffffff);
+      const ps = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.1, 0.2),
+        new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.7, emissive: 0x1c4a3e, emissiveIntensity: 0.5 }));
+      ps.position.set(gx2, 5.9, gz2 - 4.9);
+      root.add(ps);
+      footprints.push([gx2 - 7, gz2 - 5, gx2 + 15, gz2 + 7]);
+      paveGeo.push(boxAt(gx2 + 2, 0.06, gz2, 26, 0.12, 20, 0));
+      // driveway apron linking the forecourt to the road
+      paveGeo.push(boxAt(gx2, 0.05, gz2 - 14, 16, 0.1, 10, 0));
+    }
+  }
+
   // ---- a few moving cars along the front road --------------------------
   const movers = [];
   const lanes = [
