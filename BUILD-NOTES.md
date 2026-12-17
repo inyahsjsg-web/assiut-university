@@ -264,6 +264,16 @@ OSM name "University Managerial Building", h 16, 9886 m2, 30-point concave ring 
   the administration building.
 - Verified: pageerrors 0, ground 3 views (adm1 courtyard, adm2 from the west road, adm3 from the south road).
 
+## Phone quality governor (17 Dec 19:22)
+- Why: the target is his phone, and until now the build always rendered at pixelRatio 2 with PCFSoft shadows whatever the device could hold.
+  A phone that cannot hold ~34 fps now steps down instead of stuttering: high (dpr capped 2, shadows) -> med (dpr capped 1.5, shadows) ->
+  low (dpr 1.15, shadows off). It steps back up above 56 fps, with a cooldown so it does not oscillate.
+- `?q=high|med|low` pins a level (captures use ?q=high so trial frames are never taken at reduced detail). `window.__q` and `window.__fps`
+  expose the live level for testing.
+- Verified: forced low gives pixelRatio 1.15 with shadowMap off, no pageerror, and the spawn view still reads correctly without shadows
+  (only the contact shadows are lost). Forced high is unchanged from before.
+- Renderer is now on `window.__renderer` for draw-call and triangle diagnostics.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).

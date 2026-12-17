@@ -11,7 +11,27 @@ import { createPeople } from './people.js';
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+// quality governor: the phone is the target, so the first seconds of play decide
+// the pixel ratio. Forced with ?q=high|med|low for captures and testing.
+const QUALITY = [
+  { name: 'high', pr: Math.min(window.devicePixelRatio || 1, 2), shadows: true },
+  { name: 'med', pr: Math.min(window.devicePixelRatio || 1, 1.5), shadows: true },
+  { name: 'low', pr: 1.15, shadows: false },
+];
+const qForce = new URLSearchParams(location.search).get('q');
+let qLevel = qForce ? Math.max(0, QUALITY.findIndex(q => q.name === qForce)) : 0;
+function applyQuality() {
+  const q = QUALITY[qLevel];
+  renderer.setPixelRatio(q.pr);
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  if (renderer.shadowMap.enabled !== q.shadows) {
+    renderer.shadowMap.enabled = q.shadows;
+    scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+  }
+  window.__q = q.name;
+}
+renderer.setPixelRatio(QUALITY[qLevel].pr);
+window.__q = QUALITY[qLevel].name;
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -20,6 +40,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.02;
 
 const scene = new THREE.Scene();
+applyQuality();
 scene.fog = new THREE.Fog(0xd6cdb8, 200, 1100);
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 4000);
 // rear-view mirror: a second pass into a strip at the top, so the car chasing you is visible
@@ -28,6 +49,7 @@ const mirrorCam = new THREE.PerspectiveCamera(48, 3, 0.4, 4000);
 // of the screen wide, centred under the mission line
 const MIR = { x: 0.4165, w: 0.167, top: 58, h: 46 };
 window.__mirrorCam = mirrorCam;
+window.__renderer = renderer;
 window.__cam = camera;
 // the mirror scene is drawn into a small target now and then, and the strip just
 // blits that texture every frame (one draw call) so the main pass cannot erase it
@@ -472,11 +494,29 @@ const qs = new URLSearchParams(location.search);
 const freeCam = qs.get('cam') ? qs.get('cam').split(',').map(Number) : null;
 const backCam = qs.get('back') === '1';
 const TSCALE = +(qs.get('ts') || 1);
+let qAcc = 0, qN = 0, qCooldown = 3;
 
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05) * TSCALE;
   window.__simT = (window.__simT || 0) + dt;
+  // frame-time governor: drop detail if the phone cannot hold ~45 fps, creep back up when it can
+  {
+    const raw = dt / TSCALE;
+    qAcc += raw; qN++;
+    if (qAcc > 0.6) {
+      const fps = qN / qAcc;
+      window.__fps = +fps.toFixed(1);
+      if (!qForce) {
+        if (fps < 34 && qLevel < QUALITY.length - 1 && (qCooldown -= qAcc) <= 0) {
+          qLevel++; qCooldown = 4; applyQuality();
+        } else if (fps > 57 && qLevel > 0 && (qCooldown -= qAcc) <= 0) {
+          qLevel--; qCooldown = 8; applyQuality();
+        }
+      }
+      qAcc = 0; qN = 0;
+    }
+  }
   if (parked) parked.update(dt, lastPlayer);
   const st = carRef.update(dt, input);
   lastPlayer = { x: st.x, z: st.z };
