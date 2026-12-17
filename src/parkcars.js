@@ -52,5 +52,57 @@ export function buildParkedCars(scene, opts = {}) {
   });
   if (paint.instanceColor) paint.instanceColor.needsUpdate = true;
   scene.add(paint); scene.add(glass); scene.add(wheels);
-  return { boxes };
+
+  // ---- traffic on the avenue itself: right-hand lanes, looping --------------
+  // Two lanes, four cars. They collide with the taxi through movingBoxes, which
+  // main.js re-reads every frame, so a moving car is solid rather than a ghost.
+  const lanes = [
+    { x: AX + 4.0, dir: -1, speed: 18.0 },   // northbound (the player's side)
+    { x: AX - 4.0, dir: 1, speed: 13.0 },    // southbound
+  ];
+  const movers = [];
+  const Z0 = 70, Z1 = -620;
+  lanes.forEach((lane, li) => {
+    for (let k = 0; k < 2; k++) {
+      movers.push({ lane, z: Z0 + (Z1 - Z0) * ((k + 0.35 + li * 0.3) / 2) });
+    }
+  });
+  const mp = new THREE.InstancedMesh(paintG, paintM, movers.length);
+  const mg = new THREE.InstancedMesh(glassG, glassM, movers.length);
+  const mw = new THREE.InstancedMesh(wheelG, wheelM, movers.length);
+  mp.castShadow = true; mp.receiveShadow = true; mg.castShadow = true; mw.castShadow = true;
+  const mCols = [0xd8d2c4, 0x2f3a44, 0x8a8f93, 0xc9a03a];
+  const mm = new THREE.Matrix4(), mq = new THREE.Quaternion(), mup = new THREE.Vector3(0, 1, 0);
+  const one = new THREE.Vector3(1, 1, 1), vv = new THREE.Vector3();
+  const c2 = new THREE.Color();
+  const movingBoxes = [];
+  function syncMovers() {
+    movingBoxes.length = 0;
+    movers.forEach((m, i) => {
+      mq.setFromAxisAngle(mup, m.lane.dir > 0 ? Math.PI : 0);
+      vv.set(m.lane.x, 0, m.z);
+      mm.compose(vv, mq, one);
+      mp.setMatrixAt(i, mm); mg.setMatrixAt(i, mm); mw.setMatrixAt(i, mm);
+      c2.setHex(mCols[i % mCols.length]);
+      mp.setColorAt(i, c2);
+      movingBoxes.push([m.lane.x - 1.1, m.z - 2.3, m.lane.x + 1.1, m.z + 2.3]);
+    });
+    mp.instanceMatrix.needsUpdate = true;
+    mg.instanceMatrix.needsUpdate = true;
+    mw.instanceMatrix.needsUpdate = true;
+    if (mp.instanceColor) mp.instanceColor.needsUpdate = true;
+  }
+  syncMovers();
+  scene.add(mp); scene.add(mg); scene.add(mw);
+
+  function update(dt) {
+    for (const m of movers) {
+      m.z += m.lane.dir * m.lane.speed * dt;
+      if (m.lane.dir < 0 && m.z < Z1) m.z = Z0;
+      if (m.lane.dir > 0 && m.z > Z0) m.z = Z1;
+    }
+    syncMovers();
+  }
+
+  return { boxes, movingBoxes, update };
 }

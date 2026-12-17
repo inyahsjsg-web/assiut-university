@@ -99,6 +99,7 @@ window.addEventListener('keyup', e => {
 let carRef = null;
 let chase = null;
 let street = null;
+let parked = null;
 let people = null;
 let lastState = 'chase';
 const missionEl = document.getElementById('mtitle');
@@ -254,7 +255,7 @@ async function start() {
   window.__bumps = bumps;
   const bpolys = data.buildings.map(b => b.p).filter(p => p && p.length > 2);
   street = buildStreet(scene, data);
-  const parked = buildParkedCars(scene, { x: AVENUE_X });
+  parked = buildParkedCars(scene, { x: AVENUE_X });
   const streetBoxes = (street.footprints || []).concat(parked.boxes);
   const wallSegs = (scene.userData && scene.userData.wallSegs) || [];
   const blocked = (x, z) => {
@@ -270,6 +271,11 @@ async function start() {
     }
     for (let i = 0; i < streetBoxes.length; i++) {
       const b = streetBoxes[i];
+      if (x > b[0] - 0.6 && x < b[2] + 0.6 && z > b[1] - 0.6 && z < b[3] + 0.6) return true;
+    }
+    const mv = parked.movingBoxes;
+    for (let i = 0; i < mv.length; i++) {
+      const b = mv[i];
       if (x > b[0] - 0.6 && x < b[2] + 0.6 && z > b[1] - 0.6 && z < b[3] + 0.6) return true;
     }
     return false;
@@ -396,6 +402,7 @@ function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05) * TSCALE;
   window.__simT = (window.__simT || 0) + dt;
+  if (parked) parked.update(dt);
   const st = carRef.update(dt, input);
   window.__st = st; window.__scene = scene; window.__dmg = st.dmg;
   {

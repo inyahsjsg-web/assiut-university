@@ -130,6 +130,15 @@ recessed glass, piers with returns, cornice - already modelled geometry, not a p
   collision box to the same list the shop buildings use, so the taxi cannot drive through one.
 - Regression: 14 s flat-out run still passes the gate and the whole avenue at 94 km/h, dmg 0.
 
+## Moving traffic on the avenue (17 Dec, done)
+- Two lanes at x = AVENUE_X +/- 4: one northbound car on the player's side at 18 m/s, one southbound at
+  13 m/s, two cars each, looping between z=70 and z=-620. Same three instanced meshes as the parked row
+  (a second set), so traffic is still 3 draw calls.
+- `parkcars.js` now returns `movingBoxes` (refreshed every frame) and `update(dt)`; main.js re-reads
+  those boxes inside the car's `blocked()` test, so a moving car is solid, not a ghost.
+- NOTE: `parked` had to move to module scope in main.js - animate() runs before the init function
+  returns, so a const inside init is a ReferenceError on the first frame.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
