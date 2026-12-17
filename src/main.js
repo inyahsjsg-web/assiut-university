@@ -21,6 +21,31 @@ renderer.toneMappingExposure = 1.02;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xd6cdb8, 200, 1100);
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 4000);
+// rear-view mirror: a second pass into a strip at the top, so the car chasing you is visible
+const mirrorCam = new THREE.PerspectiveCamera(56, 4, 0.4, 4000);
+const MIR = { x: 0.27, w: 0.46, top: 56, h: 92 };
+window.__mirrorCam = mirrorCam;
+// the mirror scene is drawn into a small target now and then, and the strip just
+// blits that texture every frame (one draw call) so the main pass cannot erase it
+const mirrorRT = new THREE.WebGLRenderTarget(512, 256, { depthBuffer: true });
+const mirrorQuadScene = new THREE.Scene();
+const mirrorQuadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+mirrorQuadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2),
+  new THREE.MeshBasicMaterial({ map: mirrorRT.texture, depthTest: false, depthWrite: false })));
+const mirrorEl = document.getElementById('mirror');
+function mirrorRect() {
+  const W = window.innerWidth, H = window.innerHeight;
+  const mw = Math.round(W * MIR.w), mh = MIR.h;
+  return { mx: Math.round(W * MIR.x), my: H - MIR.top - mh, mw, mh };
+}
+function layoutMirror() {
+  const W = window.innerWidth;
+  mirrorEl.style.left = Math.round(W * MIR.x) + 'px';
+  mirrorEl.style.top = MIR.top + 'px';
+  mirrorEl.style.width = Math.round(W * MIR.w) + 'px';
+  mirrorEl.style.height = MIR.h + 'px';
+}
+layoutMirror();
 
 const skyGeo = new THREE.SphereGeometry(2000, 32, 16);
 const skyMat = new THREE.ShaderMaterial({
@@ -362,12 +387,40 @@ function animate() {
   if (cf) cf.classList.toggle('on', (st.crash || 0) > 0.25);
   if ((frame++ & 1) === 0) drawMap(st.x, st.z, st.heading, info);
   renderer.render(scene, camera);
+
+  // rear-view mirror strip, only while something is actually chasing close behind
+  let nearest = Infinity;
+  if (info && info.cars) for (const c of info.cars) {
+    const d = Math.hypot(c[0] - st.x, c[1] - st.z);
+    if (d < nearest) nearest = d;
+  }
+  const mirrorOn = nearest < 75;
+  mirrorEl.classList.toggle('on', mirrorOn);
+  if (mirrorOn) {
+    if ((frame & 3) === 0) {
+      mirrorCam.aspect = 2;
+      mirrorCam.position.set(st.x + fx * 0.5, 2.55 + (st.y || 0), st.z + fz * 0.5);
+      mirrorCam.lookAt(st.x - fx * 55, 2.15 + (st.y || 0), st.z - fz * 55);
+      mirrorCam.updateProjectionMatrix();
+      renderer.setRenderTarget(mirrorRT);
+      renderer.render(scene, mirrorCam);
+      renderer.setRenderTarget(null);
+    }
+    const { mx, my, mw, mh } = mirrorRect();
+    renderer.setScissorTest(true);
+    renderer.setViewport(mx, my, mw, mh);
+    renderer.setScissor(mx, my, mw, mh);
+    renderer.render(mirrorQuadScene, mirrorQuadCam);
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
+  }
 }
 
 window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
+  layoutMirror();
 });
 
 start().catch(e => {

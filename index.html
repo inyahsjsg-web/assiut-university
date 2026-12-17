@@ -36,10 +36,14 @@
   #crashFlash{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .12s;
     box-shadow:inset 0 0 90px 20px rgba(210,30,30,.65);z-index:5}
   #crashFlash.on{opacity:1}
+  #mirror{position:fixed;border:2px solid #ffffff3d;border-radius:9px;box-shadow:0 2px 10px #0008;
+    background:transparent;pointer-events:none;display:none;z-index:4}
+  #mirror.on{display:block}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="mirror"></div>
 <div id="hud"><div id="badge">جامعة أسيوط · U1</div>
   <div id="right"><div id="money">$0</div><canvas id="map" width="200" height="200"></canvas></div>
   <div id="speed">0</div></div>

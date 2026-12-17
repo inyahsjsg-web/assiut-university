@@ -160,6 +160,12 @@ window.__chaseInfo, window.__people, ?cam=x,y,z,lx,ly,lz free camera, ?back=1 re
   nothing on the map reads as a glass ribbon any more. Only the top-30/avenue set has the full
   recessed reveals and mullions.
 
+## Rear-view mirror (17 Dec, done)
+A strip at the top of the screen shows the road behind, so the car chasing you is finally visible.
+The mirror scene renders into a 512x256 target every 4th frame and the strip blits that texture with
+one draw call every frame (a second full pass into the main canvas got erased by the next main pass).
+Mirror camera far plane must be >= the sky sphere radius or the sky comes out black.
+
 ## Camera vs pursuer (17 Dec, open design note)
 The chase camera sits 11 m behind the taxi and looks 7 m ahead of it, so a security car 20-40 m
 behind the player is behind the camera and can never be seen in the chase. The minimap shows them
