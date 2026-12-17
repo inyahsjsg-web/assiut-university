@@ -289,8 +289,12 @@ Three real defects found and fixed:
 3. Escape was effectively impossible: it needed 2.5 s inside an 11 m ring with every chaser further than 45 m, but at 94 km/h the car is
    inside an 11 m ring for 0.4 s. Now a 16 m ring, chasers outside 38 m, 0.35 s of dwell. Verified: level 1 is escaped in 9.5 s of sim
    from the gate with chasers 52 m back, no damage. Before the change the same drive never escaped.
-- Open, next: chasers can lose the plot when the player leaves the road network (gap jumped 43 m -> 141 m in one run while the taxi was
-  west of the avenue). They should fall back to driving at the player's last road position instead of stalling.
+- Chasers fall a long way behind when the player cuts across the grass (gap went 44 m -> 120 m in 2 s of sim while the taxi crossed campus
+  west of the avenue). They have to follow roads, so this is fair - cutting across is a real escape tactic - but it means the chase is quiet
+  exactly when the player feels clever. A stall-recovery patch (drive straight at the player for 1.4 s when a chaser's speed drops below
+  3.5 m/s with the player over 25 m away) was written, tested and then reverted: the gap still blew out because the chasers were not stalling,
+  they were pathing legitimately, and unverified direct steering risks chasers clipping through buildings. Revisit only with collision checks
+  for chaser cars.
 
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
