@@ -41,7 +41,7 @@ renderer.toneMappingExposure = 1.02;
 
 const scene = new THREE.Scene();
 applyQuality();
-scene.fog = new THREE.Fog(0xd6cdb8, 200, 1100);
+scene.fog = new THREE.Fog(0xdcd3bf, 340, 1700);
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 4000);
 // rear-view mirror: a second pass into a strip at the top, so the car chasing you is visible
 const mirrorCam = new THREE.PerspectiveCamera(48, 3, 0.4, 4000);
@@ -81,7 +81,7 @@ layoutMirror();
 const skyGeo = new THREE.SphereGeometry(2000, 32, 16);
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { top: { value: new THREE.Color(0x4f8fd0) }, bot: { value: new THREE.Color(0xe9dcc2) } },
+  uniforms: { top: { value: new THREE.Color(0x3d7fc6) }, bot: { value: new THREE.Color(0xe6dcc6) } },
   vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: 'varying vec3 vP; uniform vec3 top; uniform vec3 bot; void main(){ float h = normalize(vP).y; float t = clamp(h*1.7+0.12,0.0,1.0); gl_FragColor = vec4(mix(bot,top,t),1.0); }'
 });

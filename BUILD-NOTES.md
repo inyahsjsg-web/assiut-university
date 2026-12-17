@@ -516,3 +516,10 @@ Verified numerically at q=low (jump_test.mjs): 11 ticks riding the ramp, apex 2.
 airborne past z = -157 on the first avenue ramp. A high-quality airborne frame was not captured because
 headless software rendering at 844x390@2x runs at about one frame a second, so the car needs minutes of
 wall clock to reach the ramp; the low-quality physics check is the evidence.
+
+## Haze pulled back (18 Dec, night)
+Fog started at 200 m and ended at 1100 m over a campus that is 1.8 km wide, so every frame beyond the
+near blocks washed out into a flat sand band and the sky above it looked grey. Fog now starts at 340 m
+and ends at 1700 m, in a paler 0xdcd3bf, and the sky shader goes from 0x3d7fc6 at the zenith to
+0xe6dcc6 at the horizon. Same geometry, same light: distant faculties keep their window rows and the
+roof plant reads from the air.
