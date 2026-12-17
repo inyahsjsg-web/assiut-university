@@ -97,6 +97,16 @@ recessed glass, piers with returns, cornice - already modelled geometry, not a p
   camera; front wheels visibly turned at steer 0.7; HUD bar fills.
 - Still open on the cars: taxi side checker/decal, lettering on the roof sign, police markings.
 
+## Car livery (17 Dec, done)
+- Taxi: black/white checker band along both flanks at belt height (canvas texture, 3 repeats) and
+  "تاكسي" lettering on both faces of the yellow roof sign (canvas texture, box material array).
+- Police: "شرطة" plate on the white door panels, and the light bar is now two halves, red and blue,
+  flashing in alternation in chase.js (the old single red slab read as a floating box).
+- Verified on the two-car turntable and live: a portrait chase frame shows the taxi at the gate with
+  the police car visible in the rear-view mirror.
+- Chase regression check after the light-bar change: 14 s flat-out run from the spawn passes the gate
+  without a collision (z 28 -> -117, 94 km/h, dmg 0), chasers hold 27-33 m.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
