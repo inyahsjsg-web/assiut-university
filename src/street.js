@@ -185,6 +185,16 @@ export function buildStreet(scene, data) {
           trimGeo.push(boxAt(px + u, y0 + 0.05, front + sgn * 0.16, 1.8, 0.16, 0.3, 0));
         }
       }
+      // rooftop tank and a couple of AC units, so the row does not read as blank boxes
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 1.3, 10), metalM);
+      tank.position.set(px + (si % 3 - 1) * 2.2, H + 1.15, pz + (si % 2 ? 1.6 : -1.6));
+      tank.castShadow = true;
+      root.add(tank);
+      for (let k = 0; k < 2; k++) {
+        const ax = px + (k ? 1 : -1) * (ww / 2 - 1.4);
+        const ay = 5.6 + k * 2.4;
+        darkGeo.push(boxAt(ax, ay, front + sgn * 0.34, 1.0, 0.62, 0.5, 0));
+      }
       footprints.push([px - ww / 2, pz - dd / 2, px + ww / 2, pz + dd / 2]);
       t += w + 1.6;
       si++;
@@ -195,6 +205,15 @@ export function buildStreet(scene, data) {
       if (distToNet(kx + 2, kz, segs) < 9) continue;
       kerbGeo.push(boxAt(kx + 2, 0.1, kz, 3.9, 0.2, 0.35, 0));
     }
+  }
+
+  // zebra crossing over the avenue in front of the gate
+  for (let i = 0; i < 7; i++) {
+    const zx = 44.5;
+    trimGeo.push(boxAt(-16 - 7 + i * 2.0, 0.035, zx, 1.1, 0.07, 4.6, 0));
+  }
+  for (let i = 0; i < 9; i++) {
+    trimGeo.push(boxAt(-40 + i * 2.0, 0.035, 57.0, 1.1, 0.07, 3.2, 0));
   }
 
   // ---- kerbside furniture ---------------------------------------------

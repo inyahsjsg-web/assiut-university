@@ -94,6 +94,9 @@ the cross road with modelled shopfronts (glazing, piers, fascia with the shop na
 parapet), a pavement and kerb along the row, lamp posts, bins, planters, seven parked cars and six moving
 cars on two lanes. Shops are placed only where they clear roads and the campus polygon, and their
 footprints are added to the car collision list. Moving cars run in street.update(dt).
+Also there: a bus shelter, four traffic lights, a billboard facing the gate, a petrol station with a
+canopy, pumps and kiosk at x=-186, zebra crossings at the gate and the junction, rooftop tanks and
+AC units on the shop rows.
 
 ## Local test loop
 cd /tmp/uni/proj && python3 -m http.server 8099 &
