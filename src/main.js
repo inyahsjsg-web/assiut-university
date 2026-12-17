@@ -296,6 +296,22 @@ async function start() {
     blk.position.set(fb.x, 0, fb.z); blk.rotation.y = fb.rot; scene.add(blk);
   }
 
+  // the administration compound: OSM has it as one 9886 m2 concave ring, so it is built as
+  // four bars that hug the ring's edges - two parallel wings, a link between them, and the
+  // south wing. 4 floors so it stands above the 3-floor teaching blocks around it.
+  const adminStone = new THREE.MeshStandardMaterial({ color: 0xd8d0bd, roughness: 0.9 });
+  const adminBars = [
+    { x: -254.1, z: -240.2, w: 56, d: 26, rot: 1.107 },
+    { x: -291.0, z: -259.0, w: 30, d: 26, rot: 1.095 },
+    { x: -272.5, z: -249.6, w: 34, d: 16, rot: 2.678 },
+    { x: -238.0, z: -296.0, w: 46, d: 22, rot: -0.483 },
+  ];
+  for (const ab of adminBars) {
+    const blk = bandBlock({ w: ab.w, d: ab.d, floors: 4, groundH: 5.0, floorH: 3.4,
+      stone: adminStone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+    blk.position.set(ab.x, 0, ab.z); blk.rotation.y = ab.rot; scene.add(blk);
+  }
+
   const ramps = [
     { x: AVENUE_X, z: -150, w: 16, d: 9, rot: 0 },
     { x: AVENUE_X, z: -310, w: 16, d: 9, rot: 0 },

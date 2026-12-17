@@ -258,7 +258,11 @@ OSM name "University Managerial Building", h 16, 9886 m2, 30-point concave ring 
 - Plan: those two as the spine, plus a third bar on the south edge (-267,-308)->(-225,-286) at rot -0.483, centred ~(-238,-296) w 46 d 22,
   accepting one corner slightly proud of the ring (invisible at ground level), and a 4-floor massing (groundH 5.0, floorH 3.4 = 15.2 m) so it
   reads as the administration block, taller than the 3-floor teaching blocks around it.
-- Not built yet. Next run starts here.
+- Built as four bars at 4 floors (groundH 5.0, floorH 3.4 = 15.2 m): the two ring-fit wings (-254.1,-240.2) w56 d26 rot 1.107 and
+  (-291.0,-259.0) w30 d26 rot 1.095, a link between them (-272.5,-249.6) w34 d16 rot 2.678, and the south wing (-238,-296) w46 d22 rot -0.483.
+  Together they read as a courtyard complex rather than one slab, and it is now the tallest thing in the middle of campus, which is right for
+  the administration building.
+- Verified: pageerrors 0, ground 3 views (adm1 courtyard, adm2 from the west road, adm3 from the south road).
 
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
