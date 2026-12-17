@@ -68,6 +68,11 @@ export function createPeople(scene, opts) {
   const count = opts.count || 34;
   const rnd = opts.rnd || Math.random;
   const people = [];
+  const extra = opts.extra || [];
+  const inExtra = (x, z) => {
+    for (const r of extra) if (x > r[0] && x < r[2] && z > r[1] && z < r[3]) return true;
+    return false;
+  };
 
   const minx = Math.min(...campus.map(p => p[0])), maxx = Math.max(...campus.map(p => p[0]));
   const minz = Math.min(...campus.map(p => p[1])), maxz = Math.max(...campus.map(p => p[1]));
@@ -83,7 +88,7 @@ export function createPeople(scene, opts) {
       } else {
         x = minx + rnd() * (maxx - minx); z = minz + rnd() * (maxz - minz);
       }
-      if (!inPoly(x, z, campus)) continue;
+      if (!inPoly(x, z, campus) && !inExtra(x, z)) continue;
       let bad = false;
       for (const p of buildings) if (inPoly(x, z, p)) { bad = true; break; }
       if (!bad) return [x, z];
@@ -99,6 +104,10 @@ export function createPeople(scene, opts) {
       const zz = 44 - (i / roadWalkers) * 300 + (rnd() - 0.5) * 22;
       const xx = side * (10.5 + rnd() * 4.5);
       if (inPoly(xx, zz, campus)) p0 = [xx, zz];
+    }
+    if (!p0 && extra.length && i % 4 === 1) {
+      const r = extra[(i / 4 | 0) % extra.length];
+      p0 = [r[0] + rnd() * (r[2] - r[0]), r[1] + rnd() * (r[3] - r[1])];
     }
     if (!p0) p0 = freePoint(i % 5 !== 4);
     if (!p0) continue;
@@ -161,7 +170,7 @@ export function createPeople(scene, opts) {
 
       const nx = p.x + Math.sin(p.heading) * speed * dt;
       const nz = p.z - Math.cos(p.heading) * speed * dt;
-      let blocked = !inPoly(nx, nz, campus);
+      let blocked = !inPoly(nx, nz, campus) && !inExtra(nx, nz);
       if (!blocked) for (const bp of buildings) if (inPoly(nx, nz, bp)) { blocked = true; break; }
       if (blocked) {
         p.heading += (rnd() - 0.5) * 2.4;

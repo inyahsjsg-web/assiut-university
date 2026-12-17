@@ -96,7 +96,8 @@ cars on two lanes. Shops are placed only where they clear roads and the campus p
 footprints are added to the car collision list. Moving cars run in street.update(dt).
 Also there: a bus shelter, four traffic lights, a billboard facing the gate, a petrol station with a
 canopy, pumps and kiosk at x=-186, zebra crossings at the gate and the junction, rooftop tanks and
-AC units on the shop rows.
+AC units on the shop rows. people.js takes an `extra` list of rectangles so walkers use the street
+pavements too; the count went from 64 to 78.
 
 ## Local test loop
 cd /tmp/uni/proj && python3 -m http.server 8099 &

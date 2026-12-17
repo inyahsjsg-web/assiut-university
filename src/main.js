@@ -243,7 +243,8 @@ async function start() {
   };
   carRef = buildCar(scene, { ramps, bumps, blocked, start: [AVENUE_X, 30] });
   chase = createChase(scene, data.roads, { start: [AVENUE_X, 30], campus: data.campus, buildings: data.buildings });
-  people = createPeople(scene, { campus: data.campus, buildings: data.buildings, count: 64, focus: [AVENUE_X, 30] });
+  people = createPeople(scene, { campus: data.campus, buildings: data.buildings, count: 78, focus: [AVENUE_X, 30],
+    extra: [[-150, 62.4, 150, 67.6], [54, 40.4, 208, 45.6], [-24, 45, -8, 66]] });
   window.__people = people;
   document.getElementById('load').classList.add('hide');
   animate();
