@@ -340,6 +340,21 @@ async function start() {
     blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);
   }
 
+  // the last tier: unnamed blocks of 1200-1800 m2, each one bar on its outline's
+  // min-area rectangle (two where the outline is concave)
+  const wingBlocks2 = [
+    [76.9, -27.8, 73.6, 13.5, 0.262], [87.3, -40.0, 73.6, 13.5, 0.262],
+    [-500.0, -463.5, 67.0, 17.6, 0.216], [-653.0, -176.8, 29.1, 44.9, 1.819],
+    [-439.7, -172.1, 49.7, 29.7, 0.269], [-637.5, -116.9, 31.2, 45.7, 1.822],
+    [-457.9, -229.3, 53.2, 29.5, 0.251], [88.9, -366.8, 103.2, 14.9, 1.420],
+    [-594.1, 135.8, 32.2, 38.4, 0.206], [-771.9, -31.4, 53.1, 26.7, 0.227],
+  ];
+  for (const [bx, bz, bw, bd, br] of wingBlocks2) {
+    const blk = bandBlock({ w: bw, d: bd, floors: 3, groundH: 4.4, floorH: 3.1,
+      stone: wingStone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+    blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);
+  }
+
   // two more compounds: OSM has them as single concave outlines (7044 m2 at -1012,11 and
   // 3449 m2 at 396,-142), so each is built as bars laid inside its min-area rectangle.
   const cmpStone = new THREE.MeshStandardMaterial({ color: 0xd6cdb8, roughness: 0.92 });

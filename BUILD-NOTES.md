@@ -348,9 +348,20 @@ before the player escapes level 1, and the drive from the gate to the marker is 
   (-295,0) (165.9 x 13.9, the long thin block on the avenue).
 - Skipped the 3384 m2 outline at (179,-353): OBB fill 0.14 with 69 points, so it is a thin C-shaped structure, and a 203 m bar there would
   be a wall across campus.
-- Coverage: 67,940 of 137,848 m2 of campus footprint (49.3%) is bespoke... plus these eight (21,646 m2) brings it to 89,586, i.e. 65.0%.
+- Coverage after the eight: 88,920 of 137,848 m2 of campus footprint (64.5%) is bespoke modelled geometry.
   The rest are small sheds and the C-shaped outline, all of which now have real punched openings.
 - Verified: pageerror 0, ground from three angles (wg1 over the west cluster, wg2 on the long west-edge block, wg3 on the avenue block).
+
+## Last tier of unnamed blocks (17 Dec 23:23)
+- Nine more blocks of 1200-1800 m2 modelled from their min-area rectangle: (83,-36) two 73.6 x 13.5 bars by the gate; (-493,-463)
+  67 x 17.6; (-648,-175) 29.1 x 44.9; (-434,-170) 49.7 x 29.7; (-632,-115) 31.2 x 45.7; (-452,-228) 53.2 x 29.5; (93,-370)
+  103.2 x 14.9; (-590,139) 32.2 x 38.4; (-766,-30) 53.1 x 26.7.
+- Also fixed a real double-build: (396,-142) was listed in MODELLED_C by its bar centre (406.8,-146.7), 11.8 m from the footprint centroid,
+  so the 4 m match missed it and the generic slab was still being built under the two wings. The footprint centroid is now listed too.
+  Rule: MODELLED_C takes the OSM footprint centroid, never a bar position.
+- Coverage now 102,432 of 137,848 m2 (74.3%). What is left: the thin C-shaped outline at (179,-353) (fill 0.14, needs a real three-arm
+  plan), plus ~44 small sheds under 1200 m2 that already have punched openings.
+- Verified: pageerror 0, ground at (tr1) the west cluster, (tr2) the blocks by the gate, (tr3) the east compound.
 
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
