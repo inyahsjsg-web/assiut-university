@@ -95,9 +95,21 @@ export function buildParkedCars(scene, opts = {}) {
   syncMovers();
   scene.add(mp); scene.add(mg); scene.add(mw);
 
-  function update(dt) {
+  function update(dt, player) {
     for (const m of movers) {
-      m.z += m.lane.dir * m.lane.speed * dt;
+      let v = m.lane.speed;
+      // brake for the taxi sitting in this lane instead of driving through it
+      if (player && Math.abs(player.x - m.lane.x) < 3.2) {
+        const ahead = (player.z - m.z) * m.lane.dir;
+        if (ahead > 0 && ahead < 16) v = Math.min(v, Math.max(0, (ahead - 5) * 1.1));
+      }
+      // and for the car ahead in the same lane
+      for (const o of movers) {
+        if (o === m || o.lane !== m.lane) continue;
+        const gap = (o.z - m.z) * m.lane.dir;
+        if (gap > 0 && gap < 12) v = Math.min(v, Math.max(0, (gap - 6) * 1.6));
+      }
+      m.z += m.lane.dir * v * dt;
       if (m.lane.dir < 0 && m.z < Z1) m.z = Z0;
       if (m.lane.dir > 0 && m.z > Z0) m.z = Z1;
     }

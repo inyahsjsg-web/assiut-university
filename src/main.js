@@ -365,7 +365,7 @@ function makePool(n, color, size, grav) {
 const sparks = makePool(80, 0xffc06a, 0.30, -16);
 const smokePuff = makePool(70, 0x9c9c9c, 0.85, 1.3);
 smokePuff.base = 0.5;
-let lastHit = false, smokeAcc = 0;
+let lastHit = false, smokeAcc = 0, lastPlayer = null;
 function emit(pool, x, y, z, count, spread, up) {
   for (let k = 0; k < count; k++) {
     const i = pool.head = (pool.head + 1) % pool.n;
@@ -403,8 +403,9 @@ function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05) * TSCALE;
   window.__simT = (window.__simT || 0) + dt;
-  if (parked) parked.update(dt);
+  if (parked) parked.update(dt, lastPlayer);
   const st = carRef.update(dt, input);
+  lastPlayer = { x: st.x, z: st.z };
   window.__st = st; window.__scene = scene; window.__dmg = st.dmg;
   {
     const hx = Math.sin(st.heading), hz = -Math.cos(st.heading);
