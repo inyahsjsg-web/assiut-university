@@ -72,6 +72,17 @@ building's position relative to the named ones, and say in the report that the a
 All 80 bespoke by 29 Dec is not achievable; the small service blocks keep the parametric front (wall,
 recessed glass, piers with returns, cornice - already modelled geometry, not a photo).
 
+## Done 17 Dec 05:27 (efed154)
+- Faculty stone tones differ per faculty (engineering light grey-cream, law warm sandstone,
+  dentistry off-white, medicine ochre) instead of one beige everywhere.
+- bandBlock: stair towers at both ends of wings over 46 m, full-height stair windows, so a
+  104 m block has a silhouette instead of one slab.
+- bandBlock: ground-floor arcade - columns every 3.6 m standing 0.75 m proud with a lintel,
+  clear of the entrance bay - gives the base a shadow line.
+- facultyBlock: sill/head bands broken per bay, no more continuous ribbon across the wall.
+- Verified on the Dentistry 3/4 view: towers, red spandrels and arcade all read. 1362 meshes /
+  440k tris, unchanged mesh count (geometry merged per material).
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
