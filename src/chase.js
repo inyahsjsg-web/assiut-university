@@ -148,9 +148,13 @@ export function createChase(scene, roads, opts = {}) {
   const markerMat = new THREE.MeshBasicMaterial({ color: 0x35e07a, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
   const beamMat = new THREE.MeshBasicMaterial({ color: 0x35e07a, transparent: true, opacity: 0.13, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
 
-  function pickMarker(fromX, fromZ, minD) {
+  // the escape marker is always put in front of the player: a target 50 degrees off
+  // the bonnet reads as "turn around, drive into the boundary wall", especially at the
+  // gate, where the only way in is straight ahead. Forward half-plane first, then any
+  // node at all if nothing in front qualifies.
+  function pickMarker(fromX, fromZ, minD, heading) {
     const want = minD + 40;
-    let best = null, bestErr = Infinity;
+    let best = null, bestErr = Infinity, anyBest = null, anyErr = Infinity;
     for (let i = 0; i < g.nodes.length; i += 3) {
       const [x, z] = g.nodes[i];
       const d = Math.hypot(x - fromX, z - fromZ);
@@ -158,9 +162,14 @@ export function createChase(scene, roads, opts = {}) {
       if (d < minD || !onCampus(x, z)) continue;
       if (bverts.length && clearance(x, z) < 15) continue;
       const err = Math.abs(d - want);
+      if (err < anyErr) { anyErr = err; anyBest = [x, z]; }
+      let diff = Math.atan2(x - fromX, -(z - fromZ)) - (heading || 0);
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      if (Math.abs(diff) > 0.85) continue;
       if (err < bestErr) { bestErr = err; best = [x, z]; }
     }
-    return best || [fromX + 120, fromZ - 120];
+    return best || anyBest || [fromX + 120, fromZ - 120];
   }
 
   function setMarker(pos) {
@@ -217,7 +226,7 @@ export function createChase(scene, roads, opts = {}) {
   function startChase(px, pz, heading) {
     level++;
     state = 'chase'; escapedFor = 0;
-    setMarker(pickMarker(px, pz, 150 + level * 15));
+    setMarker(pickMarker(px, pz, 150 + level * 15, heading));
     spawnCars(Math.min(3, level), px, pz, heading || 0);
   }
 
@@ -277,11 +286,16 @@ export function createChase(scene, roads, opts = {}) {
       }
       // escape
       if (marker) {
+        // reaching the marker used to need 2.5 s inside an 11 m ring with every chaser
+        // further than 45 m, which almost never happens: at 94 km/h you blow through the
+        // ring in 0.4 s. A 16 m ring, a 38 m gap and 0.35 s of dwell means the ring has to be
+        // reached with real daylight behind you, not merely clipped.
+        // you have to arrive with daylight behind you.
         const dm = Math.hypot(marker[0] - player.x, marker[1] - player.z);
         let near = false;
-        for (const c of cars) if (Math.hypot(c.x - player.x, c.z - player.z) < 45) near = true;
-        if (dm < 11 && !near) escapedFor += dt; else escapedFor = Math.max(0, escapedFor - dt * 2);
-        if (escapedFor > 2.5) { state = 'escaped'; timer = 0; if (markerMesh) markerMesh.visible = false; }
+        for (const c of cars) if (Math.hypot(c.x - player.x, c.z - player.z) < 38) near = true;
+        if (dm < 16 && !near) escapedFor += dt; else escapedFor = Math.max(0, escapedFor - dt * 2);
+        if (escapedFor > 0.35) { state = 'escaped'; timer = 0; if (markerMesh) markerMesh.visible = false; }
       }
     } else {
       timer += dt;

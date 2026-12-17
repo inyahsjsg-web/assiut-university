@@ -274,6 +274,24 @@ OSM name "University Managerial Building", h 16, 9886 m2, 30-point concave ring 
   (only the contact shadows are lost). Forced high is unchanged from before.
 - Renderer is now on `window.__renderer` for draw-call and triangle diagnostics.
 
+## Playtest: the gate and the escape (17 Dec 19:31)
+Ran an autopilot playtest at a small viewport (software rendering is ~1.4 fps at phone size, so gameplay runs are done at 320x150
+with ?q=low and sim speed measured from window.__simT; visuals are captured separately at ?q=high).
+
+Three real defects found and fixed:
+1. The gate's main arch was 9 m wide (6 m clear) on a 16 m carriageway, and the two inner kiosks stood at +/-5.7, i.e. inside the road.
+   A car 3.7 m off centre clipped an arch leg and stopped dead at 79 km/h, then got wedged against the boundary wall while the chasers
+   walked up and caught it. Main arch is now 15 m wide and 9.6 m high (12 m clear) and the kiosks stand on the verges at +/-9.6.
+   Verified: straight run through the gate at 94 km/h takes zero damage.
+2. The escape marker was picked by distance only, so from the spawn it landed 53 degrees off the bonnet, across the boundary wall:
+   the natural line "drive at the target" put the taxi into the wall 2 s into the chase. pickMarker now prefers nodes within +/-49 degrees
+   of the heading (falling back to any node when nothing qualifies). From the spawn the first marker is now straight up the avenue.
+3. Escape was effectively impossible: it needed 2.5 s inside an 11 m ring with every chaser further than 45 m, but at 94 km/h the car is
+   inside an 11 m ring for 0.4 s. Now a 16 m ring, chasers outside 38 m, 0.35 s of dwell. Verified: level 1 is escaped in 9.5 s of sim
+   from the gate with chasers 52 m back, no damage. Before the change the same drive never escaped.
+- Open, next: chasers can lose the plot when the player leaves the road network (gap jumped 43 m -> 141 m in one run while the taxi was
+  west of the avenue). They should fall back to driving at the player's last road position instead of stalling.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).

@@ -34,10 +34,11 @@ export const GATE_BOXES = (() => {
       b.push([legX - th / 2, -0.95, legX + th / 2, 0.95]);
     }
   };
-  arch(0, 9.0, 1.5);
+  arch(0, 15.0, 1.6);
   arch(-10.4, 6.9, 1.2); arch(10.4, 6.9, 1.2);
   arch(-19.0, 6.0, 1.05); arch(19.0, 6.0, 1.05);
-  for (const cx of [-5.7, 5.7, -14.9, 14.9]) b.push([cx - 1.4, -1.85, cx + 1.4, 1.85]);
+  // kiosks sit on the verges outside the 16 m carriageway, never in a traffic lane
+  for (const cx of [-9.6, 9.6, -14.9, 14.9]) b.push([cx - 1.4, -1.85, cx + 1.4, 1.85]);
   for (const s of [-1, 1]) {
     b.push([s * 33 - 11, -0.45, s * 33 + 11, 0.45]);
     b.push([s * 22.4 - 0.75, -0.75, s * 22.4 + 0.75, 0.75]);
@@ -52,7 +53,7 @@ export function buildGate(scene, TEX) {
   if (concrete.map) concrete.map.repeat.set(2, 2);
 
   const arches = [
-    [0, 9.0, 8.6, 1.5],
+    [0, 15.0, 9.6, 1.6],
     [-10.4, 7.0, 6.9, 1.2], [10.4, 7.0, 6.9, 1.2],
     [-19.0, 6.0, 6.0, 1.05], [19.0, 6.0, 6.0, 1.05],
   ];
@@ -67,7 +68,7 @@ export function buildGate(scene, TEX) {
 
   const glass = new THREE.MeshStandardMaterial({ color: 0x2b3a44, roughness: 0.2, metalness: 0.5 });
   const baseM = new THREE.MeshStandardMaterial({ color: 0x6f3c2e, roughness: 0.9 });
-  for (const x of [-5.7, 5.7, -14.9, 14.9]) {
+  for (const x of [-9.6, 9.6, -14.9, 14.9]) {
     const kiosk = new THREE.Group();
     const b = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.15, 3.4), baseM);
     b.position.y = 0.575; kiosk.add(b);
