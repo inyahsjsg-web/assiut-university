@@ -10,8 +10,18 @@ function buildGraph(roads) {
     const i = nodes.length; nodes.push([x, z]); map.set(k, i); adj.push([]); wide.push(0); return i;
   };
   for (const r of roads) {
+    // subdivide long ways: a 460 m avenue stored as two points leaves the
+    // pathfinder no node near the player, and chasers drive to the far end
+    const pts = [];
+    for (let i = 0; i < r.p.length - 1; i++) {
+      const [x1, z1] = r.p[i], [x2, z2] = r.p[i + 1];
+      const L = Math.hypot(x2 - x1, z2 - z1);
+      const n = Math.max(1, Math.ceil(L / 22));
+      for (let k = 0; k < n; k++) pts.push([x1 + (x2 - x1) * k / n, z1 + (z2 - z1) * k / n]);
+    }
+    pts.push(r.p[r.p.length - 1]);
     let prev = -1;
-    for (const p of r.p) {
+    for (const p of pts) {
       const i = node(p[0], p[1]);
       if ((r.w || 3) >= 5) wide[i] = 1;
       if (prev >= 0 && prev !== i) {
@@ -217,17 +227,25 @@ export function createChase(scene, roads, opts = {}) {
       for (const c of cars) {
         c.repath -= dt;
         if (c.repath <= 0 || !c.path) {
-          c.repath = 0.5;
+          c.repath = 0.4;
           const a = nearestNode(g, c.x, c.z), b = nearestNode(g, player.x, player.z);
           const p = astar(g, a, b);
-          if (p && p.length > 1) { c.path = p.map(i => g.nodes[i]); c.pi = 1; }
-          else { c.path = [[player.x, player.z]]; c.pi = 0; }
+          if (p && p.length > 1) {
+            c.path = p.map(i => g.nodes[i]);
+            // start at the node after the nearest one, so a fresh path never sends us backwards
+            let best = 0, bd = Infinity;
+            for (let k = 0; k < c.path.length; k++) {
+              const d = Math.hypot(c.path[k][0] - c.x, c.path[k][1] - c.z);
+              if (d < bd) { bd = d; best = k; }
+            }
+            c.pi = Math.min(c.path.length - 1, best + 1);
+          } else { c.path = [[player.x, player.z]]; c.pi = 0; }
         }
         let tx, tz;
         const pd0 = Math.hypot(player.x - c.x, player.z - c.z);
         const wp = c.path[Math.min(c.pi, c.path.length - 1)];
         tx = wp[0]; tz = wp[1];
-        if (pd0 < 16) { tx = player.x; tz = player.z; }
+        if (pd0 < 30) { tx = player.x; tz = player.z; }
         const dist = Math.hypot(tx - c.x, tz - c.z);
         const grab = Math.max(9, c.speed * 0.45);
         if (dist < grab && c.pi < c.path.length - 1) { c.pi++; }
@@ -237,8 +255,9 @@ export function createChase(scene, roads, opts = {}) {
         while (diff < -Math.PI) diff += Math.PI * 2;
         c.heading += Math.max(-2.6 * dt, Math.min(2.6 * dt, diff));
         const pd = pd0;
-        let maxS = 25.2 + level * 1.0;
+        let maxS = 26.6 + level * 0.9;
         if (pd > 45) maxS += Math.min(14, (pd - 45) * 0.3);
+        if (player.speed > 30) maxS += 2.5;   // nitro does not shake them for free
         c.speed = Math.min(maxS, c.speed + 12 * dt);
         c.x += Math.sin(c.heading) * c.speed * dt;
         c.z += -Math.cos(c.heading) * c.speed * dt;

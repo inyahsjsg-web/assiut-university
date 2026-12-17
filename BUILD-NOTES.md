@@ -80,6 +80,12 @@ recessed glass, piers with returns, cornice - already modelled geometry, not a p
    the bespoke faculties (bandBlock in facade.js) got per-bay windows between the pilasters too.
    Remaining generic buildings still banded. Triangles 175k -> 215k.
 
+Chase tuning (17 Dec, night): the graph now subdivides every way into 22 m steps. The synthetic
+avenue is stored as two points over 460 m, so the player's nearest graph node was the far end of
+the avenue and chasers drove away from him to reach it. After the fix a chaser holds 28-40 m behind
+at 94 km/h along the avenue instead of wandering west. Chaser top speed 26.6 + level*0.9, +2.5 when
+the player is on nitro, and they aim straight at the player inside 30 m.
+
 Chase tuning (17 Dec): the road graph now snaps nodes within 6.5 m so OSM ways that meet at a junction are
 connected; chasers follow the avenue instead of detouring onto service roads. Car top speed is 25.2 + level,
 with a rubber band above 45 m so they never fall off the map; inside 16 m they aim straight at the car.
