@@ -159,3 +159,10 @@ window.__chaseInfo, window.__people, ?cam=x,y,z,lx,ly,lz free camera, ?back=1 re
   band glass now have per-bay windows between the piers with a projecting sill and an underside, so
   nothing on the map reads as a glass ribbon any more. Only the top-30/avenue set has the full
   recessed reveals and mullions.
+
+## Camera vs pursuer (17 Dec, open design note)
+The chase camera sits 11 m behind the taxi and looks 7 m ahead of it, so a security car 20-40 m
+behind the player is behind the camera and can never be seen in the chase. The minimap shows them
+as red dots, but the player never sees the car that is chasing him. Options: a rear-view mirror strip
+in the HUD, or a camera that pulls back and rises when a chaser is inside 35 m. Not done yet; decide
+and implement, do not ask.
