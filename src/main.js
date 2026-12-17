@@ -185,17 +185,21 @@ async function start() {
   gateG.position.x = AVENUE_X;
   scene.add(gateG);
   const stone = new THREE.MeshStandardMaterial({ color: 0xcfc4ae, roughness: 0.92 });
+  const stoneEng = new THREE.MeshStandardMaterial({ color: 0xdad4c4, roughness: 0.92 });
+  const stoneLaw = new THREE.MeshStandardMaterial({ color: 0xd6c49c, roughness: 0.92 });
+  const stoneDent = new THREE.MeshStandardMaterial({ color: 0xe2ddd0, roughness: 0.9 });
+  const stoneMed = new THREE.MeshStandardMaterial({ color: 0xc9b998, roughness: 0.93 });
   const glassM = new THREE.MeshStandardMaterial({ color: 0x7f97a8, roughness: 0.15, metalness: 0.15, emissive: 0x1b2a34, emissiveIntensity: 0.6 });
   const trimM = new THREE.MeshStandardMaterial({ color: 0xe8dfcc, roughness: 0.9 });
   const baseM = new THREE.MeshStandardMaterial({ color: 0xa89d8b, roughness: 0.95 });
   const brickM = new THREE.MeshStandardMaterial({ color: 0x8d4a3a, roughness: 0.95 });
-  const eng = facultyBlock({ w: 64, d: 22, floors: 4, stone, glass: glassM, trim: trimM, base: baseM, roof: trimM });
+  const eng = facultyBlock({ w: 64, d: 22, floors: 4, stone: stoneEng, glass: glassM, trim: trimM, base: baseM, roof: trimM });
   eng.position.set(-381, 0, -83);
   eng.rotation.y = 0.05;
   scene.add(eng);
 
   // Faculty of Law and Commerce: main wing along the avenue plus a north wing
-  const lawMats = { stone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
+  const lawMats = { stone: stoneLaw, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
   const lawMain = bandBlock({ w: 88, d: 22, floors: 4, name: 'كلية الحقوق والتجارة', ...lawMats });
   lawMain.position.set(-80, 0, -140);
   lawMain.rotation.y = Math.PI / 2;
@@ -208,17 +212,18 @@ async function start() {
   scene.add(lawHall);
 
   // Faculty of Dentistry: long wing along its own axis plus a low entrance wing
-  const dentMain = bandBlock({ w: 104, d: 34, floors: 4, name: 'كلية طب الأسنان', ...lawMats });
+  const dentMats = { stone: stoneDent, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
+  const dentMain = bandBlock({ w: 104, d: 34, floors: 4, name: 'كلية طب الأسنان', ...dentMats });
   dentMain.position.set(-514, 0, -24);
   dentMain.rotation.y = -1.303;
   scene.add(dentMain);
-  const dentFront = bandBlock({ w: 40, d: 16, floors: 2, groundH: 5.2, ...lawMats });
+  const dentFront = bandBlock({ w: 40, d: 16, floors: 2, groundH: 5.2, ...dentMats });
   dentFront.position.set(-497, 0, -9);
   dentFront.rotation.y = -1.303;
   scene.add(dentFront);
 
   // Faculty of Medicine: three stepped wings along its real axis (sawtooth plan in OSM)
-  const medMats = { stone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
+  const medMats = { stone: stoneMed, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
   const medWings = [
     [-757, -122, 5, 'كلية الطب'],
     [-778, -117, 5, null],

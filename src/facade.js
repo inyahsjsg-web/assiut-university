@@ -56,10 +56,14 @@ export function facultyBlock(opts) {
     for (let f = 0; f < floors; f++) {
       const y0 = f === 0 ? 0 : groundH + (f - 1) * floorH;
       const fh = f === 0 ? groundH : floorH;
-      // sill band under the windows
-      trimG.push(boxAt(s.ox + s.nx * 0.28, y0 + 0.45, s.oz + s.nz * 0.28, s.len, 0.9, 0.42, s.ry));
-      // head band over the windows
-      trimG.push(boxAt(s.ox + s.nx * 0.24, y0 + fh - 0.28, s.oz + s.nz * 0.24, s.len, 0.56, 0.34, s.ry));
+      // sill and head bands, broken per bay so the wall never reads as a ribbon
+      for (let b = 0; b < bays; b++) {
+        const u = -s.len / 2 + bw * (b + 0.5);
+        const ux = (s.ry === 0 || s.ry === Math.PI ? u * (s.ry === 0 ? 1 : -1) : 0);
+        const uz = (s.ry === Math.PI / 2 || s.ry === -Math.PI / 2 ? -u * (s.ry === Math.PI / 2 ? 1 : -1) : 0);
+        trimG.push(boxAt(s.ox + s.nx * 0.28 + ux, y0 + 0.45, s.oz + s.nz * 0.28 + uz, bw - 0.5, 0.9, 0.44, s.ry));
+        trimG.push(boxAt(s.ox + s.nx * 0.24 + ux, y0 + fh - 0.28, s.oz + s.nz * 0.24 + uz, bw - 0.5, 0.56, 0.36, s.ry));
+      }
       // windows
       for (let b = 0; b < bays; b++) {
         const u = -s.len / 2 + bw * (b + 0.5);
@@ -123,6 +127,7 @@ export function bandBlock(opts) {
   const {
     w = 60, d = 20, floors = 5, floorH = 3.4, groundH = 4.2,
     pierEvery = 7.0, stone, glass, trim, base, roof, spandrel, name,
+    towers = true, arcade = true,
   } = opts;
   const H = groundH + (floors - 1) * floorH;
   const stoneG = [], glassG = [], trimG = [], baseG = [], roofG = [], spurG = [];
@@ -180,6 +185,36 @@ export function bandBlock(opts) {
   roofG.push(boxAt(0, H + 0.85, -d / 2 + 0.25, w, 1.1, 0.5));
   roofG.push(boxAt(w / 2 - 0.25, H + 0.85, 0, 0.5, 1.1, d));
   roofG.push(boxAt(-w / 2 + 0.25, H + 0.85, 0, 0.5, 1.1, d));
+
+  // vertical stair towers break a 100 m wing into readable bays and give the
+  // roofline a silhouette instead of one endless slab
+  if (towers && w > 46) {
+    for (const tx of [-w / 2 + 9, w / 2 - 9]) {
+      stoneG.push(boxAt(tx, (H + 2.6) / 2, d / 2 + 1.1, 7.2, H + 2.6, 3.4));
+      stoneG.push(boxAt(tx, (H + 2.6) / 2, -d / 2 - 1.1, 7.2, H + 2.6, 3.4));
+      for (const zz of [d / 2 + 2.82, -d / 2 - 2.82]) {
+        // full-height stair window, one pane per floor
+        for (let f = 0; f < floors; f++) {
+          const y0 = f === 0 ? 0.9 : groundH + (f - 1) * floorH;
+          glassG.push(boxAt(tx, y0 + 1.0, zz, 2.4, 1.9, 0.12));
+        }
+        trimG.push(boxAt(tx, H + 2.5, zz, 8.0, 0.42, 0.5));
+      }
+    }
+  }
+
+  // ground-floor arcade: columns standing proud of the wall with a lintel over,
+  // so the base of the building has a shadow line instead of meeting the lawn flat
+  if (arcade) {
+    const span = 3.6;
+    const n = Math.floor((w - 6) / span);
+    for (let i = 0; i <= n; i++) {
+      const cx3 = -((n * span) / 2) + i * span;
+      if (Math.abs(cx3) < 9.5) continue; // leave the entrance clear
+      stoneG.push(boxAt(cx3, (groundH - 0.7) / 2, d / 2 + 0.75, 0.72, groundH - 0.7, 0.8));
+    }
+    trimG.push(boxAt(0, groundH - 0.45, d / 2 + 0.85, w - 2.0, 0.5, 1.1));
+  }
 
   // entrance: wide steps, glass doors, flat canopy with the faculty name
   const ez = d / 2 + 0.05;
