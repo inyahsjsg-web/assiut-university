@@ -475,3 +475,14 @@ which is at y 0.12 - at y 0.08 they were under the grass and invisible.
 The generated service roads used to run straight across the oval. Every road polyline is now resampled
 at 3 m and any point inside the ellipse is pushed out to 1.06 of its radius, then the moved span is
 smoothed, so the roads skirt the track like a real perimeter road and nothing crosses the infield.
+
+## Rooftop plant on the modelled blocks (17 Dec night)
+The generic builder's tank loop skips modelled buildings (`isModelled`), so every bespoke roof was a
+bare plane - and from above, which is how the chase is mostly seen, that read as unfinished. The two
+bespoke builders in src/facade.js now call `roofPlant(w, d, H, seed, ...)` and push into the same
+merged groups, so it costs no extra draw call per item:
+- a stair/lift bulkhead, 2.9 m tall with a cap and a dark door, offset off centre by a hash of the
+  building size so no two roofs are symmetrical;
+- 1-3 water tanks on square plinths (CylinderGeometry, 12 segments), kept clear of the bulkhead;
+- 2-5 AC condensers along the roof edge.
+All of it is placed inside `w/2 - 2.2` and `d/2 - 2.2`, so nothing overhangs the parapet.

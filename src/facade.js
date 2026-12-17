@@ -29,6 +29,57 @@ function boxAt(x, y, z, sx, sy, sz, ry = 0) {
   return g;
 }
 
+
+const PLANT_MAT = new THREE.MeshStandardMaterial({ color: 0x8e9498, roughness: 0.9 });
+const DARK_MAT = new THREE.MeshStandardMaterial({ color: 0x3c4044, roughness: 0.95 });
+
+function cylAt(x, y, z, r, h, seg = 12) {
+  const g = new THREE.CylinderGeometry(r, r, h, seg, 1);
+  g.translate(x, y, z);
+  return g;
+}
+
+// Rooftop plant on a modelled block: a stair/lift bulkhead with its door, water
+// tanks on plinths and a row of AC condensers. Without it the bespoke roofs read
+// as clean cut planes from above, which is how the game is mostly seen.
+function roofPlant(w, d, H, seed, stoneG, plantG, darkG) {
+  const rnd = (k) => {
+    const v = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  const halfW = w / 2 - 2.2, halfD = d / 2 - 2.2;
+  if (halfW < 3 || halfD < 2) return;
+
+  // stair / lift bulkhead, offset off centre so the roofline is not symmetrical
+  const bw = Math.min(7.0, Math.max(3.4, w * 0.2));
+  const bd = Math.min(6.2, Math.max(3.0, d * 0.5));
+  const bx = (rnd(1) > 0.5 ? 1 : -1) * Math.max(0, halfW - bw / 2 - 0.6);
+  stoneG.push(boxAt(bx, H + 1.45, 0, bw, 2.9, bd));
+  stoneG.push(boxAt(bx, H + 3.0, 0, bw + 0.5, 0.25, bd + 0.5));
+  darkG.push(boxAt(bx, H + 1.05, bd / 2 + 0.03, Math.min(1.2, bw * 0.35), 2.1, 0.12));
+
+  // water tanks on short plinths
+  const nTank = 1 + Math.floor(rnd(2) * 3);
+  for (let i = 0; i < nTank; i++) {
+    const tx = (rnd(10 + i) * 2 - 1) * Math.max(0, halfW - 2.0);
+    const tz = (rnd(20 + i) * 2 - 1) * Math.max(0, halfD - 1.6);
+    if (Math.abs(tx - bx) < bw / 2 + 1.6 && Math.abs(tz) < bd / 2 + 1.6) continue;
+    const r = 0.75 + rnd(30 + i) * 0.35;
+    plantG.push(boxAt(tx, H + 0.35, tz, r * 2.4, 0.7, r * 2.4));
+    plantG.push(cylAt(tx, H + 0.7 + r, tz, r, r * 2));
+  }
+
+  // AC condensers in a loose row along the roof edge
+  const nAC = 2 + Math.floor(rnd(3) * 4);
+  for (let i = 0; i < nAC; i++) {
+    const side = i % 2 ? 1 : -1;
+    const ax = (rnd(40 + i) * 2 - 1) * Math.max(0, halfW - 1.6);
+    const az = side * Math.max(0, halfD - 1.4);
+    if (Math.abs(ax - bx) < bw / 2 + 1.2 && Math.abs(az) < bd / 2 + 1.2) continue;
+    plantG.push(boxAt(ax, H + 0.45, az, 1.7, 0.9, 1.1));
+  }
+}
+
 // A modelled faculty block: piers, recessed windows, floor bands, cornice,
 // entrance steps + canopy. No photo-on-a-box facades.
 export function facultyBlock(opts) {
@@ -38,6 +89,7 @@ export function facultyBlock(opts) {
   } = opts;
   const H = groundH + (floors - 1) * floorH;
   const stoneG = [], glassG = [], trimG = [], baseG = [], roofG = [];
+  const plantG = [], darkG = [];
 
   // core mass, inset so the piers read as depth
   stoneG.push(boxAt(0, H / 2, 0, w - 0.3, H, d - 0.3));
@@ -117,6 +169,8 @@ export function facultyBlock(opts) {
   mk(trimG, trim);
   mk(baseG, base || stone);
   mk(roofG, roof || trim);
+  roofPlant(w, d, H, Math.round(w * 3 + H * 7), stoneG, plantG, darkG);
+  mk(stoneG, stone); mk(plantG, PLANT_MAT); mk(darkG, DARK_MAT);
   return grp;
 }
 
@@ -131,6 +185,7 @@ export function bandBlock(opts) {
   } = opts;
   const H = groundH + (floors - 1) * floorH;
   const stoneG = [], glassG = [], trimG = [], baseG = [], roofG = [], spurG = [];
+  const plantG = [], darkG = [];
 
   stoneG.push(boxAt(0, H / 2, 0, w - 0.4, H, d - 0.4));
 
@@ -234,6 +289,8 @@ export function bandBlock(opts) {
   };
   mk(stoneG, stone); mk(glassG, glass); mk(trimG, trim); mk(baseG, base || stone);
   mk(roofG, roof || trim); mk(spurG, spandrel || stone);
+  roofPlant(w, d, H, Math.round(w * 5 + H * 11), stoneG, plantG, darkG);
+  mk(stoneG, stone); mk(plantG, PLANT_MAT); mk(darkG, DARK_MAT);
 
   if (name) {
     const cv = document.createElement('canvas');
