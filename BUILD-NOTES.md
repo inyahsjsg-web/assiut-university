@@ -230,6 +230,16 @@ All three h=11 -> floors 3 (ground 4.6 + 2 x 3.2). Still no name band: identity 
 - Method note for the rest: pick by OBB fill first, model, then check the block does not poke into a road from a
   ground camera. A fill of 0.97+ means a single box is honest; below 0.8 it is a compound and needs wings.
 
+## Two more bespoke fronts (17 Dec 15:27)
+- (-280,62) 177 x 33 m, rot -2.880, stone 0xcfc6b1 - the long block just north of the street, so it is one of
+  the first big things you see after the gate when you turn west. 177 m is long enough that bandBlock puts a
+  stair tower at each end, which is what stops it reading as a wall.
+- (-212,-405) 79 x 27 m, rot +0.281, stone 0xc9bda8 - the north end of the avenue.
+- Skipped (-522,-34) 113 x 57 fill 0.97: it is the Dentistry OSM footprint, and Dentistry already has bespoke
+  wings in main.js. Modelling it again would double the block. Check for that before modelling a big "unnamed"
+  footprint that sits on top of a named faculty.
+- Verified: ground 3/4 of both, no pageerror.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).

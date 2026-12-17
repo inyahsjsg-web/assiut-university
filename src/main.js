@@ -271,6 +271,16 @@ async function start() {
     stone: stoneW3, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
   w3.position.set(-855, 0, -23); w3.rotation.y = -2.915; scene.add(w3);
 
+  // the long block north of the street and the one at the north end of the avenue
+  const stoneW4 = new THREE.MeshStandardMaterial({ color: 0xcfc6b1, roughness: 0.92 });
+  const stoneW5 = new THREE.MeshStandardMaterial({ color: 0xc9bda8, roughness: 0.92 });
+  const w4 = bandBlock({ w: 177, d: 33, floors: 3, groundH: 4.6, floorH: 3.2,
+    stone: stoneW4, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+  w4.position.set(-280, 0, 62); w4.rotation.y = -2.880; scene.add(w4);
+  const w5 = bandBlock({ w: 79, d: 27, floors: 3, groundH: 4.6, floorH: 3.2,
+    stone: stoneW5, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+  w5.position.set(-212, 0, -405); w5.rotation.y = 0.281; scene.add(w5);
+
   const ramps = [
     { x: AVENUE_X, z: -150, w: 16, d: 9, rot: 0 },
     { x: AVENUE_X, z: -310, w: 16, d: 9, rot: 0 },
