@@ -336,6 +336,22 @@ before the player escapes level 1, and the drive from the gate to the marker is 
 - Verified in both orientations by measuring the DOM rects (portrait mission 36..70, mirror 92..152; landscape unchanged) and by looking at
   a 390x844 and an 844x390 frame: no overlap in either.
 
+## The last mid-size blocks, and a double-build bug (17 Dec 23:21)
+- Bug found: hand-built compounds were only skipped by the generic builder when the OSM footprint's centroid was listed in MODELLED_C. The
+  administration ring's centroid (-227,-253) was not in the list, so the generic banded slab was still being built underneath the four
+  bespoke wings. Same trap for the two avenue blocks (43,-283) and (-80,-496), which the 4 m centroid match missed by 6 m. All three
+  centroids are now listed, and the rule for the future: after building a bespoke block from a footprint, add THAT footprint's centroid,
+  not the bar positions.
+- Eight more unnamed blocks modelled from their min-area rectangle, split into two wings where the outline is too concave for one bar
+  (fill < 0.82): 1825 m2 at (-988,-174); 1958 at (-899,-166); 2440 at (46,-182) (two 55.6 x 34.3 wings at rot 1.857); 2448 at (-1195,-253)
+  (two 130.6 x 19.2); 4632 at (-934,-107) (two 137.9 x 19.9); 2817 at (-824,-202) (two 69.3 x 22.8); 1958 at (-537,126); 2526 at
+  (-295,0) (165.9 x 13.9, the long thin block on the avenue).
+- Skipped the 3384 m2 outline at (179,-353): OBB fill 0.14 with 69 points, so it is a thin C-shaped structure, and a 203 m bar there would
+  be a wall across campus.
+- Coverage: 67,940 of 137,848 m2 of campus footprint (49.3%) is bespoke... plus these eight (21,646 m2) brings it to 89,586, i.e. 65.0%.
+  The rest are small sheds and the C-shaped outline, all of which now have real punched openings.
+- Verified: pageerror 0, ground from three angles (wg1 over the west cluster, wg2 on the long west-edge block, wg3 on the avenue block).
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).

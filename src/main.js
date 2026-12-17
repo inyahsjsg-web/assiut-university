@@ -323,6 +323,23 @@ async function start() {
     blk.position.set(fb.x, 0, fb.z); blk.rotation.y = fb.rot; scene.add(blk);
   }
 
+  // the last mid-size unnamed blocks: each is its OSM outline's min-area rectangle, split
+  // into two wings when the outline is too concave for one bar (fill under 0.82)
+  const wingStone = new THREE.MeshStandardMaterial({ color: 0xd0c7b2, roughness: 0.92 });
+  const wingBlocks = [
+    [-995.4, -174.8, 67.8, 25.5, 0.230], [-906.8, -167.0, 73.3, 24.2, 0.227],
+    [48.0, -200.7, 55.6, 34.3, 1.857], [31.7, -163.6, 55.6, 34.3, 1.857],
+    [-1205.1, -261.2, 130.6, 19.2, 0.342], [-1189.7, -244.7, 130.6, 19.2, 0.342],
+    [-943.1, -102.2, 137.9, 19.9, 0.255], [-922.1, -112.7, 137.9, 19.9, 0.255],
+    [-831.9, -211.4, 69.3, 22.8, 0.237], [-808.7, -197.6, 69.3, 22.8, 0.237],
+    [-542.2, 123.3, 46.5, 38.1, 0.206], [-311.7, 2.5, 165.9, 13.9, 0.230],
+  ];
+  for (const [bx, bz, bw, bd, br] of wingBlocks) {
+    const blk = bandBlock({ w: bw, d: bd, floors: 3, groundH: 4.6, floorH: 3.2,
+      stone: wingStone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+    blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);
+  }
+
   // two more compounds: OSM has them as single concave outlines (7044 m2 at -1012,11 and
   // 3449 m2 at 396,-142), so each is built as bars laid inside its min-area rectangle.
   const cmpStone = new THREE.MeshStandardMaterial({ color: 0xd6cdb8, roughness: 0.92 });
