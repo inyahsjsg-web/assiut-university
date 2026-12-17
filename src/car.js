@@ -10,17 +10,20 @@ export function buildCar(scene, opts = {}) {
   const shell = buildTaxi();
   car.add(shell.group);
   const wheels = shell.wheels;
+  const steerPivots = shell.steer || [];
   car.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   scene.add(car);
 
   const st0 = opts.start || [0, 30];
-  const state = { x: st0[0], z: st0[1], heading: 0, speed: 0, steer: 0, wheelSpin: 0, nitro: 1, boosting: false, y: 0, vy: 0, air: false, land: 0, crash: 0 };
+  const state = { x: st0[0], z: st0[1], heading: 0, speed: 0, steer: 0, wheelSpin: 0, nitro: 1, boosting: false, y: 0, vy: 0, air: false, land: 0, crash: 0, dmg: 0, broken: false };
 
   function update(dt, input) {
     const boosting = !!input.nitro && state.nitro > 0.02 && state.speed > 2;
     state.boosting = boosting;
     state.nitro = Math.max(0, Math.min(1, state.nitro + (boosting ? -dt / 3.2 : dt / 9)));
-    const maxSpeed = boosting ? 40 : 26, reverseMax = -8;
+    // a battered car loses top end; a broken one limps
+    const wear = state.broken ? 0.30 : 1 - Math.max(0, state.dmg - 0.5) * 0.45;
+    const maxSpeed = (boosting ? 40 : 26) * wear, reverseMax = -8 * wear;
     const accel = boosting ? 26 : 9.5, brake = 20, drag = 1.1;
     if (input.gas || boosting) state.speed += accel * dt;
     else if (input.brake) state.speed -= (state.speed > 0 ? brake : accel * 0.7) * dt;
@@ -38,11 +41,16 @@ export function buildCar(scene, opts = {}) {
       const hitSpeed = Math.abs(state.speed);
       state.speed = -state.speed * 0.22;
       state.crash = Math.min(1, hitSpeed / 22);
+      if (hitSpeed > 3.5) {
+        state.dmg = Math.min(1, state.dmg + (hitSpeed / 22) * 0.3);
+        state.impact = Math.min(1, hitSpeed / 20);
+      }
     } else {
       state.x = nx;
       state.z = nz;
     }
     state.crash = Math.max(0, (state.crash || 0) - dt * 1.5);
+    state.impact = Math.max(0, (state.impact || 0) - dt * 3.5);
     state.wheelSpin += state.speed * dt / 0.32;
 
     // speed bumps give a short hop and shake the car, without launching it
@@ -78,6 +86,7 @@ export function buildCar(scene, opts = {}) {
       state.y += state.vy * dt;
       if (state.y <= 0) {
         state.land = Math.min(1, Math.abs(state.vy) / 18);
+        if (state.land > 0.45) state.dmg = Math.min(1, state.dmg + state.land * 0.07);
         state.y = 0; state.vy = 0; state.air = false;
       }
     } else {
@@ -89,6 +98,8 @@ export function buildCar(scene, opts = {}) {
     car.rotation.z = -state.steer * 0.05 * grip;
     car.rotation.x = state.air ? Math.max(-0.22, Math.min(0.22, -state.vy * 0.012)) : state.land * 0.06;
     wheels.forEach(w => { w.rotation.x = state.wheelSpin; });
+    for (const p of steerPivots) p.rotation.y = state.steer * 0.42;
+    state.broken = state.dmg >= 1;
     return state;
   }
   return { car, state, update };

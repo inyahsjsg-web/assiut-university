@@ -83,6 +83,20 @@ recessed glass, piers with returns, cornice - already modelled geometry, not a p
 - Verified on the Dentistry 3/4 view: towers, red spandrels and arcade all read. 1362 meshes /
   440k tris, unchanged mesh count (geometry merged per material).
 
+## Collision damage, steering and effects (17 Dec, done)
+- Front wheels now steer: carmodel builds a pivot per front wheel and returns `steer`; car.js turns the
+  pivots by state.steer*0.42.
+- Damage model in car.js: `state.dmg` 0..1. A wall hit above 3.5 m/s costs (impact/22)*0.3, a hard
+  landing costs land*0.07, and a security car within 4.8 m during a chase costs dt*0.20. Above 0.5
+  the car loses up to 22% of top speed; at 1.0 it is `broken` (30% speed) and smokes. Escaping a
+  chase repairs 0.35.
+- HUD: "حالة التاكسي" bar under the badge, yellow to red gradient, width = dmg.
+- Effects: two recycled THREE.Points pools, sparks (orange, 9 per impact, gravity) and smoke
+  (grey, rate-based emission 12/s worn, 30/s broken). Emission is driven by dt, not per frame.
+- Verified: wall ramps dmg 0 -> 0.35 -> 0.71 -> 1.0 and sets broken; smoke visible from the side
+  camera; front wheels visibly turned at steer 0.7; HUD bar fills.
+- Still open on the cars: taxi side checker/decal, lettering on the roof sign, police markings.
+
 ## Next, in order
 1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).

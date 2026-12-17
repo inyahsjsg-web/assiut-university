@@ -69,6 +69,7 @@ scene.add(sun);
 scene.add(sun.target);
 
 const input = { gas: false, brake: false, left: false, right: false, nitro: false };
+window.__input = input;
 function bind(id, key) {
   const el = document.getElementById(id);
   const on = e => { e.preventDefault(); input[key] = true; };
@@ -338,6 +339,52 @@ let frame = 0;
 const camPos = new THREE.Vector3(0, 5.2, 44);
 const lookAt = new THREE.Vector3(0, 1.5, 20);
 
+// impact sparks and breakdown smoke, two small recycled point pools
+function makePool(n, color, size, grav) {
+  const pos = new Float32Array(n * 3).fill(-9999);
+  const vel = new Float32Array(n * 3);
+  const life = new Float32Array(n);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({ color, size, transparent: true, opacity: 0,
+    depthWrite: false, sizeAttenuation: true });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  scene.add(pts);
+  return { n, pos, vel, life, geo, mat, head: 0, grav, base: 0.92 };
+}
+const sparks = makePool(80, 0xffc06a, 0.30, -16);
+const smokePuff = makePool(70, 0x9c9c9c, 0.85, 1.3);
+smokePuff.base = 0.5;
+let lastHit = false, smokeAcc = 0;
+function emit(pool, x, y, z, count, spread, up) {
+  for (let k = 0; k < count; k++) {
+    const i = pool.head = (pool.head + 1) % pool.n;
+    pool.pos[i * 3] = x + (Math.random() - 0.5) * 0.7;
+    pool.pos[i * 3 + 1] = y + Math.random() * 0.4;
+    pool.pos[i * 3 + 2] = z + (Math.random() - 0.5) * 0.7;
+    pool.vel[i * 3] = (Math.random() - 0.5) * spread;
+    pool.vel[i * 3 + 1] = up * (0.4 + Math.random());
+    pool.vel[i * 3 + 2] = (Math.random() - 0.5) * spread;
+    pool.life[i] = 0.45 + Math.random() * 0.55;
+  }
+}
+function stepPool(pool, dt) {
+  let live = 0;
+  for (let i = 0; i < pool.n; i++) {
+    if (pool.life[i] <= 0) continue;
+    pool.life[i] -= dt;
+    if (pool.life[i] <= 0) { pool.pos[i * 3 + 1] = -9999; continue; }
+    live++;
+    pool.vel[i * 3 + 1] += pool.grav * dt;
+    pool.pos[i * 3] += pool.vel[i * 3] * dt;
+    pool.pos[i * 3 + 1] += pool.vel[i * 3 + 1] * dt;
+    pool.pos[i * 3 + 2] += pool.vel[i * 3 + 2] * dt;
+  }
+  pool.geo.attributes.position.needsUpdate = true;
+  pool.mat.opacity = live ? pool.base : 0;
+}
+
 const qs = new URLSearchParams(location.search);
 const freeCam = qs.get('cam') ? qs.get('cam').split(',').map(Number) : null;
 const backCam = qs.get('back') === '1';
@@ -348,7 +395,28 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05) * TSCALE;
   window.__simT = (window.__simT || 0) + dt;
   const st = carRef.update(dt, input);
-  window.__st = st; window.__scene = scene;
+  window.__st = st; window.__scene = scene; window.__dmg = st.dmg;
+  {
+    const hx = Math.sin(st.heading), hz = -Math.cos(st.heading);
+    // one burst per impact, rate-independent so it looks the same at any frame rate
+    const hitNow = (st.impact || 0) > 0.22;
+    if (hitNow && !lastHit) {
+      emit(sparks, st.x + hx * 1.9, 0.6 + (st.y || 0), st.z + hz * 1.9, 9, 7, 2.4);
+      smokeAcc += 4;
+    }
+    lastHit = hitNow;
+    if (st.dmg > 0.5 || st.broken) {
+      smokeAcc += dt * (st.broken ? 30 : 12);
+      while (smokeAcc >= 1) {
+        emit(smokePuff, st.x - hx * 1.9, 0.9 + (st.y || 0), st.z - hz * 1.9, 1, 1.1, 1.6);
+        smokeAcc -= 1;
+      }
+    } else {
+      smokeAcc = Math.min(smokeAcc, 0);
+    }
+    stepPool(sparks, dt); stepPool(smokePuff, dt);
+    window.__parts = [sparks.life.filter(v => v > 0).length, smokePuff.life.filter(v => v > 0).length, +smokeAcc.toFixed(2), +dt.toFixed(3)];
+  }
   if (freeCam) {
     camera.position.set(freeCam[0], freeCam[1], freeCam[2]);
     camera.lookAt(freeCam[3], freeCam[4], freeCam[5]);
@@ -367,6 +435,8 @@ function animate() {
   sun.target.position.set(st.x, 0, st.z);
   sun.position.set(st.x - 140, 170, st.z + 110);
   document.getElementById('speed').textContent = Math.round(Math.abs(st.speed) * 3.6);
+  const dmgFill = document.getElementById('dmgFill');
+  if (dmgFill) dmgFill.style.width = Math.round((st.dmg || 0) * 100) + '%';
   let info = null;
   if (street) street.update(dt);
   if (chase) {
@@ -377,8 +447,19 @@ function animate() {
       const d = Math.hypot(info.marker[0] - st.x, info.marker[1] - st.z);
       distEl.textContent = Math.round(d) + ' م للهروب';
     }
+    // a security car on your bumper costs bodywork, not just distance
+    if (info.state === 'chase') {
+      let near = Infinity;
+      for (const c of info.cars) near = Math.min(near, Math.hypot(c[0] - st.x, c[1] - st.z));
+      if (near < 4.8) {
+        st.dmg = Math.min(1, st.dmg + dt * 0.20);
+        st.crash = Math.max(st.crash || 0, 0.55);
+        st.impact = Math.max(st.impact || 0, 0.5);
+      }
+    }
     if (info.state !== lastState) {
       if (info.state === 'escaped') {
+        st.dmg = Math.max(0, st.dmg - 0.35);
         window.__game.add(250 + info.level * 150);
         distEl.textContent = '+' + (250 + info.level * 150) + ' دولار';
       }

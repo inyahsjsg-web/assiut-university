@@ -127,18 +127,22 @@ export function buildSaloon(opts = {}) {
 
   // wheels: tyre, rim and a dark arch liner so the opening reads as depth
   const wheels = [];
+  const steer = [];
   const tyreG = new THREE.CylinderGeometry(o.wheelR, o.wheelR, 0.21, 20);
   const rimG = new THREE.CylinderGeometry(o.wheelR * 0.58, o.wheelR * 0.58, 0.215, 14);
   const hubG = new THREE.CylinderGeometry(o.wheelR * 0.2, o.wheelR * 0.2, 0.23, 10);
   for (const [x, z] of [[-hw + 0.02, o.wbF], [hw - 0.02, o.wbF], [-hw + 0.02, o.wbR], [hw - 0.02, o.wbR]]) {
+    const pivot = new THREE.Group();
+    pivot.position.set(x, o.wheelR, z);
     const grp = new THREE.Group();
     grp.add(new THREE.Mesh(tyreG, rubber));
     grp.add(new THREE.Mesh(rimG, chrome));
     grp.add(new THREE.Mesh(hubG, accent));
     grp.rotation.z = Math.PI / 2;
-    grp.position.set(x, o.wheelR, z);
     grp.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
-    g.add(grp); wheels.push(grp);
+    pivot.add(grp);
+    g.add(pivot); wheels.push(grp);
+    if (z === o.wbF) steer.push(pivot);
   }
 
   let roofSign = null, lightBar = null;
@@ -177,7 +181,7 @@ export function buildSaloon(opts = {}) {
   g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   // the game drives along -Z at heading 0, so the nose has to point that way
   g.rotation.y = Math.PI;
-  return { group: g, wheels, roofSign, lightBar };
+  return { group: g, wheels, steer, roofSign, lightBar };
 }
 
 export function buildTaxi() {
