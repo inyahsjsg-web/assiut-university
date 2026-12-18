@@ -158,6 +158,22 @@ window.addEventListener('blur', () => {
 });
 
 // tilt steering: off by default, switched on from the small button top left
+// first-run card: shown once, dismissed by the button or by a tap anywhere on it
+const introEl = document.getElementById('intro');
+const introGo = document.getElementById('introGo');
+function showIntro(on) {
+  if (!introEl) return;
+  introEl.classList.toggle('off', !on);
+  try { localStorage.setItem('assiutIntro', on ? '0' : '1'); } catch (_) {}
+}
+if (introEl) {
+  let seen = false;
+  try { seen = localStorage.getItem('assiutIntro') === '1'; } catch (_) {}
+  if (!seen) introEl.classList.remove('off');
+  const close = e => { e.preventDefault(); showIntro(false); };
+  if (introGo) introGo.addEventListener('pointerdown', close);
+  introEl.addEventListener('pointerdown', e => { if (e.target === introEl) close(e); });
+}
 const tiltBtn = document.getElementById('tilt');
 function setTilt(on) {
   input.tilt = on;

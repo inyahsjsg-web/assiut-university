@@ -619,3 +619,10 @@ localStorage, touch stays the default).
 Steering is speed sensitive: turnScale = 1/(1 + |speed|/15), so full lock is a 35 m radius at 80 km/h
 (measured) and about 5 m at walking pace. Without it a full lock at 90 km/h turned the car 42 degrees in
 6.7 m, which reads as a spin and makes the phone unplayable at speed.
+
+## First-run card (18 Dec, evening)
+He said he could not even try it, so the game now explains itself once: a card with the four things that
+matter (drag the left half to steer and it springs back, gas and brake on the right, nitro above the gas,
+the objective and that each chase is harder). Shown on the first visit only (localStorage assiutIntro),
+dismissed by the يلا button or a tap outside the card. Verified at 390x844: shown on first load, hidden
+after the tap, does not come back after a reload.
