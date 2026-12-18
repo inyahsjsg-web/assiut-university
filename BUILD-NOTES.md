@@ -534,7 +534,7 @@ draws:
   not z-fight, over the campus ground at 0.12.
 A walk is skipped if it would pass through another building, and everything lands in one merged mesh
 (79 walks, one draw call, 1224 vertices).
-Honest note: most buildings already sit within a few metres of a service road, so from the air the
-walks are barely visible; the forecourts read from about 30 m up. The lawns between blocks are still
-the emptiest part of the map, and pedestrian diagonals across them (rather than a straight line to the
-nearest road) are the next thing to try there.
+The same module then draws desire paths: every building also links to its nearest neighbour (within
+135 m), edge to edge, skipping the link if the line would pass through any other building. That is what
+fills the lawns - from 60 m up the ground now reads as a campus web of walks between the blocks instead
+of green space with buildings dropped on it. 134 walks in the merged mesh, still one draw call.

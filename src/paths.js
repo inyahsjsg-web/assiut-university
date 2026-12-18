@@ -113,6 +113,71 @@ export function addPaths(scene, data) {
     made++;
   }
 
+  // desire paths: each building also links to its nearest neighbour, so the lawns
+  // between blocks carry the walks people actually take instead of only the
+  // building-to-road spur. One pair is drawn once, and only when the line is clear
+  // of buildings.
+  {
+    const seen = new Set();
+    const edge = (b) => {
+      const xs = b.p.map(q => q[0]), zs = b.p.map(q => q[1]);
+      return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
+    };
+    const centres = builds.map(edge);
+    const clear = (ax, az, bx, bz, skipA, skipB) => {
+      const L = Math.hypot(bx - ax, bz - az);
+      for (const o of builds) {
+        if (o === skipA || o === skipB) continue;
+        const oxs = o.p.map(q => q[0]), ozs = o.p.map(q => q[1]);
+        const minx = Math.min(...oxs) - 1, maxx = Math.max(...oxs) + 1;
+        const minz = Math.min(...ozs) - 1, maxz = Math.max(...ozs) + 1;
+        for (let t = 0; t <= L; t += 3) {
+          const px = ax + (bx - ax) * (t / L), pz = az + (bz - az) * (t / L);
+          if (px > minx && px < maxx && pz > minz && pz < maxz && pointInPoly(px, pz, o.p)) return false;
+        }
+      }
+      return true;
+    };
+    const fromEdge = (b, tx, tz) => {
+      const [cx, cz] = edge(b);
+      let dx = tx - cx, dz = tz - cz;
+      const L = Math.hypot(dx, dz);
+      if (L < 1) return null;
+      dx /= L; dz /= L;
+      let t = 0;
+      while (t < 45 && pointInPoly(cx + dx * t, cz + dz * t, b.p)) t += 0.5;
+      if (t >= 45) return null;
+      return [cx + dx * (t + 0.4), cz + dz * (t + 0.4)];
+    };
+    for (let i = 0; i < builds.length; i++) {
+      let bestJ = -1, bd = Infinity;
+      for (let j = 0; j < builds.length; j++) {
+        if (j === i) continue;
+        const d = Math.hypot(centres[i][0] - centres[j][0], centres[i][1] - centres[j][1]);
+        if (d < bd) { bd = d; bestJ = j; }
+      }
+      if (bestJ < 0 || bd > 135) continue;
+      const key = i < bestJ ? i + ':' + bestJ : bestJ + ':' + i;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const a = fromEdge(builds[i], centres[bestJ][0], centres[bestJ][1]);
+      const b2 = fromEdge(builds[bestJ], centres[i][0], centres[i][1]);
+      if (!a || !b2) continue;
+      if (!clear(a[0], a[1], b2[0], b2[1], builds[i], builds[bestJ])) continue;
+      const L = Math.hypot(b2[0] - a[0], b2[1] - a[1]);
+      if (L < 6) continue;
+      const dx = (b2[0] - a[0]) / L, dz = (b2[1] - a[1]) / L;
+      const nx = dz * 1.2, nz = -dx * 1.2;
+      for (let s = 0; s < L; s += 4) {
+        const t0 = s / L, t1 = Math.min(1, (s + 4) / L);
+        const x0 = a[0] + (b2[0] - a[0]) * t0, z0 = a[1] + (b2[1] - a[1]) * t0;
+        const x1 = a[0] + (b2[0] - a[0]) * t1, z1 = a[1] + (b2[1] - a[1]) * t1;
+        quad(x0 + nx, z0 + nz, x1 + nx, z1 + nz, x1 - nx, z1 - nz, x0 - nx, z0 - nz);
+      }
+      made++;
+    }
+  }
+
   if (!pos.length) return 0;
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
