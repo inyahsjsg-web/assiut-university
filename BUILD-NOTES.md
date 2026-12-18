@@ -569,3 +569,9 @@ Balance testing note: the scripted driver in /tmp/uni/proj (auto2.mjs, chase_lv.
 10-17 s into every chase at every level because it drives straight at the marker and puts the car into
 walls. It cannot measure whether the chase is fair; it only proves the scaling does not throw. A real
 playtest on the phone at 14:00 is the check that matters.
+
+## Trees along the walks (18 Dec, morning)
+paths.js now plants a round tree on alternate sides of every walk, 5.4 m off the centre line, every
+21 m: two InstancedMeshes (trunk + crown), so the whole planting is two draw calls. A spot is skipped
+if it falls inside any building footprint or within (road width / 2 + 3) m of a road centreline, so
+nothing lands on asphalt. ~250 trees, and the paths now read as avenues instead of pale strips.

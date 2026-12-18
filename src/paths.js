@@ -189,6 +189,62 @@ export function addPaths(scene, data) {
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xbdb6a6, roughness: 0.98 }));
   m.receiveShadow = true;
   scene.add(m);
+
+  // a tree on alternate sides of each walk, so the paths are planted and the
+  // campus reads as designed rather than as blocks on a lawn
+  const spots = [];
+  for (const w of walks) {
+    const L = Math.hypot(w[1][0] - w[0][0], w[1][1] - w[0][1]);
+    if (L < 16) continue;
+    const dx = (w[1][0] - w[0][0]) / L, dz = (w[1][1] - w[0][1]) / L;
+    let side = 1;
+    for (let t = 9; t < L - 4; t += 21) {
+      side = -side;
+      const px = w[0][0] + dx * t + dz * 5.4 * side;
+      const pz = w[0][1] + dz * t - dx * 5.4 * side;
+      let ok = true;
+      for (const b of builds) if (pointInPoly(px, pz, b.p)) { ok = false; break; }
+      if (ok) {
+        for (const r of roads) {
+          const rp = r.p;
+          for (let i = 0; i < rp.length - 1; i++) {
+            const [x1, z1] = rp[i], [x2, z2] = rp[i + 1];
+            const vx = x2 - x1, vz = z2 - z1;
+            const L2 = vx * vx + vz * vz;
+            let u = L2 > 1e-6 ? ((px - x1) * vx + (pz - z1) * vz) / L2 : 0;
+            u = Math.max(0, Math.min(1, u));
+            if (Math.hypot(x1 + vx * u - px, z1 + vz * u - pz) < (r.w || 3) / 2 + 3) { ok = false; break; }
+          }
+          if (!ok) break;
+        }
+      }
+      if (ok) spots.push([px, pz]);
+    }
+  }
+  if (spots.length) {
+    const trunkG = new THREE.CylinderGeometry(0.17, 0.24, 3.0, 6);
+    trunkG.translate(0, 1.5, 0);
+    const crownG = new THREE.IcosahedronGeometry(1.8, 0);
+    const trunkM = new THREE.MeshStandardMaterial({ color: 0x6b5138, roughness: 1 });
+    const crownM = new THREE.MeshStandardMaterial({ color: 0x4a7a34, roughness: 1, flatShading: true });
+    const trunks = new THREE.InstancedMesh(trunkG, trunkM, spots.length);
+    const crowns = new THREE.InstancedMesh(crownG, crownM, spots.length);
+    crowns.castShadow = true;
+    const m4 = new THREE.Matrix4(), col = new THREE.Color();
+    spots.forEach(([x, z], i) => {
+      const sc = 0.8 + ((i * 37) % 11) / 22;
+      m4.makeTranslation(x, 0, z); m4.scale(new THREE.Vector3(sc, sc, sc));
+      trunks.setMatrixAt(i, m4);
+      const m2 = new THREE.Matrix4().makeTranslation(x, 3.1 * sc, z);
+      m2.scale(new THREE.Vector3(sc * 0.95, sc * 0.9, sc * 0.95));
+      crowns.setMatrixAt(i, m2);
+      col.setHSL(0.24 + ((i * 13) % 7) / 90, 0.4, 0.24 + ((i * 29) % 9) / 60);
+      crowns.setColorAt(i, col);
+    });
+    scene.add(trunks); scene.add(crowns);
+    window.__walkTrees = spots.length;
+  }
+
   window.__paths = made;
   window.__walks = walks;
   return walks;
