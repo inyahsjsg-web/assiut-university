@@ -616,3 +616,6 @@ He could not play: "التحكم وحش جدا". Three real faults, all fixed:
 Response: steer smoothing 8 -> 14 per second, grip threshold 6 -> 4 m/s, turn rate 1.5 -> 1.85 rad/s.
 Tilt steering is an option on a small top-left button (iOS permission requested on that tap, preference in
 localStorage, touch stays the default).
+Steering is speed sensitive: turnScale = 1/(1 + |speed|/15), so full lock is a 35 m radius at 80 km/h
+(measured) and about 5 m at walking pace. Without it a full lock at 90 km/h turned the car 42 degrees in
+6.7 m, which reads as a spin and makes the phone unplayable at speed.

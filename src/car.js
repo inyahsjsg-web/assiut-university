@@ -34,7 +34,10 @@ export function buildCar(scene, opts = {}) {
     const steerInput = Math.abs(input.steerAxis || 0) > 0.02 ? input.steerAxis : digital;
     const grip = Math.min(1, Math.abs(state.speed) / 4);
     state.steer += (steerInput - state.steer) * Math.min(1, dt * 14);
-    state.heading += state.steer * grip * dt * 1.85 * Math.sign(state.speed || 1);
+    // the wheel bites less at speed, so a full lock on the phone is a fast lane
+    // change at 90 km/h and a tight turn in a car park, not a spin
+    const turnScale = 1 / (1 + Math.abs(state.speed) / 15);
+    state.heading += state.steer * grip * dt * 1.85 * turnScale * Math.sign(state.speed || 1);
     const fx = Math.sin(state.heading), fz = -Math.cos(state.heading);
     const nx = state.x + fx * state.speed * dt;
     const nz = state.z + fz * state.speed * dt;
