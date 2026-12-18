@@ -589,3 +589,14 @@ Tried an instanced boundary wall along data/campus.json's polygon. Dropped it: t
 university's land parcel (x -1376..469, z -669..280), not the built campus, so the wall ran 800+ m out
 in the desert and 2/3 of it was skipped as road crossings. A wall needs the built-area outline first,
 or it should follow the avenue and the block edges instead of the parcel.
+
+## Road coverage check (18 Dec)
+Every one of the 80 buildings is within 50 m of a road centreline (59 within 25 m, 21 within 25-50 m),
+so the generated network already reaches the far clusters at x -1322 and x 461. "Roads to the far
+faculties" is done; what those clusters lack is not access but facade detail.
+
+## What the dome over the desert is (18 Dec)
+The smooth grey dome seen east of campus in a far aerial is one of the sand dune meshes (colour 8a7a5f,
+radius 145-217), not a stray mesh. Checked every transparent mesh in the scene: the only large one is
+the merged fountain-pool geometry (radius 145, opacity 0.5) whose bounding sphere spans campus while
+its pieces are small. Nothing to fix.
