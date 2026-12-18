@@ -626,3 +626,17 @@ matter (drag the left half to steer and it springs back, gas and brake on the ri
 the objective and that each chase is harder). Shown on the first visit only (localStorage assiutIntro),
 dismissed by the يلا button or a tap outside the card. Verified at 390x844: shown on first load, hidden
 after the tap, does not come back after a reload.
+
+## Next: the rest of the bespoke fronts (plan, 18 Dec night)
+36 of the 80 buildings still get the generic treatment (punched windows with reveals and sills, but no
+piers, bands, cornice or entrance). To convert one, two edits are needed and they must be done together,
+because world.js skips a building once its centroid is in MODELLED_C:
+1. add its OBB to the right list in main.js (farBlocks / wingBlocks / the other placement loops), where
+   each entry is [x, z, w, d, rot] taken from the outline's min-area rectangle;
+2. add the same centroid to MODELLED_C in world.js, within 4 m.
+The OBB comes from rotating calipers on the footprint's convex hull. Verify from the air before pushing:
+a wrong OBB leaves a gap or a wing poking out of the real footprint.
+
+## Level 1 is not brutal (measured)
+A driver that only holds the gas and never steers was not caught in 8.4 s of play; the nearest chaser
+stayed 45 m away. The earlier "caught after 12 s" was the scripted bot steering into a gate pillar.
