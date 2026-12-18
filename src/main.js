@@ -55,6 +55,7 @@ const MIR_PORT = { x: 0.39, w: 0.22, top: 92, h: 56 };
 function mirCfg() { return window.innerHeight > window.innerWidth ? MIR_PORT : MIR_LAND; }
 window.__mirrorCam = mirrorCam;
 window.__renderer = renderer;
+window.__THREE = THREE;
 window.__cam = camera;
 // the mirror scene is drawn into a small target now and then, and the strip just
 // blits that texture every frame (one draw call) so the main pass cannot erase it
@@ -431,6 +432,24 @@ async function start() {
     [-542.2, 123.3, 46.5, 38.1, 0.206], [-311.7, 2.5, 165.9, 13.9, 0.230],
   ];
   for (const [bx, bz, bw, bd, br] of wingBlocks) {
+    const blk = bandBlock({ w: bw, d: bd, floors: 3, groundH: 4.6, floorH: 3.2,
+      stone: wingStone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+    blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);
+  }
+
+  // the remaining unnamed blocks whose outline is a clean rectangle (OBB fill 1.00): each
+  // becomes a banded block on its own footprint, so the generic treatment is left only on
+  // the concave outlines that need splitting into wings first
+  const rectBlocks = [
+    [-488.8, 110.5, 35.8, 31.4, -2.938], [94.1, -492.9, 41.6, 26.4, 0.340],
+    [2.8, -388.1, 49.8, 16.1, -1.712], [-949.0, -39.2, 39.7, 19.5, 0.249],
+    [-362.5, -495.4, 41.1, 17.3, 0.178], [54.2, -381.7, 54.5, 12.7, 1.423],
+    [135.3, -482.2, 61.4, 11.2, 0.365], [-998.1, -27.9, 36.2, 17.0, 0.243],
+    [-147.9, -406.8, 25.0, 24.0, 1.856], [-437.0, -483.8, 24.7, 24.1, 1.775],
+    [-1039.9, -244.5, 25.3, 23.1, 0.247], [-691.9, -418.1, 24.6, 23.1, 0.292],
+    [-272.3, -513.5, 28.7, 19.6, 0.274],
+  ];
+  for (const [bx, bz, bw, bd, br] of rectBlocks) {
     const blk = bandBlock({ w: bw, d: bd, floors: 3, groundH: 4.6, floorH: 3.2,
       stone: wingStone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
     blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);

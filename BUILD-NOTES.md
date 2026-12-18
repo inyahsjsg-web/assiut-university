@@ -640,3 +640,13 @@ a wrong OBB leaves a gap or a wing poking out of the real footprint.
 ## Level 1 is not brutal (measured)
 A driver that only holds the gas and never steers was not caught in 8.4 s of play; the nearest chaser
 stayed 45 m away. The earlier "caught after 12 s" was the scripted bot steering into a gate pillar.
+
+## 13 more bespoke fronts (18 Dec, night)
+The remaining unnamed blocks whose OSM outline is a clean rectangle (OBB fill 1.00) are now banded
+blocks on their own footprints instead of the generic treatment: 13 of the 43 remaining, the largest
+between 560 and 1120 m2. Each entry is [obbX, obbZ, w, d, rotY] in main.js rectBlocks, with the same
+centroid added to MODELLED_C in world.js (both edits together or the block is drawn twice or not at all).
+rotY is the negated OBB angle: local X maps to (cos r, -sin r) in (x, z), validated against four
+existing entries before use. Checked by raycasting down at all 13 centroids: a roof at y = 11.0 m in
+every case, so no footprint is left empty. window.__THREE is exposed for that kind of check.
+Remaining generic: 30, all concave outlines that need splitting into wings first.
