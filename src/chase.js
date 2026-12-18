@@ -278,9 +278,11 @@ export function createChase(scene, roads, opts = {}) {
         while (diff < -Math.PI) diff += Math.PI * 2;
         c.heading += Math.max(-2.6 * dt, Math.min(2.6 * dt, diff));
         const pd = pd0;
-        // level 1 keeps the pace it was tuned at (26.6) so the first chase stays winnable;
-        // every chase after it steps up, up to 35 m/s by level 8
-        let maxS = 26.6 + Math.min(Math.max(0, level - 1), 7) * 1.2;
+        // Chaser top speed is capped at 30.2 m/s: below the player's 40 m/s nitro, so a
+        // player who spends nitro can always break away. Past level 4 the pressure comes
+        // from more cars, the cut-off car and the wider escape gap, not from raw speed -
+        // an uncapped ramp made level 5+ a pure loss for anyone without perfect lines.
+        let maxS = 26.6 + Math.min(Math.max(0, level - 1), 3) * 1.2;
         if (pd > 45) maxS += Math.min(14, (pd - 45) * 0.3);
         if (player.speed > 30) maxS += 2.5;   // nitro does not shake them for free
         if (level >= 2 && pd < 20) maxS += 2.0;  // a car on your bumper pushes harder

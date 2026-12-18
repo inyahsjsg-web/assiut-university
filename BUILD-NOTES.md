@@ -558,3 +558,14 @@ polygon, multiplied by the existing vertex colours.
 Two passes were needed: the first version leaned on sine waves for the mottling and the 11 m tile read
 as a repeating diagonal mown-stripe pattern from the air. Lowering the waves, adding the soft patches
 and going to 15 m fixed it.
+
+## Chaser speed is capped below the player's nitro (18 Dec, morning)
+The level ramp added last night went to 35 m/s by level 8, which is above the player's 26 m/s cruise and
+close enough to the 40 m/s nitro that a chase past level 5 was a loss for anyone without perfect lines.
+Chaser top speed is now 26.6 + 1.2 per level for the first three levels and then flat at 30.2 m/s. Past
+level 4 the difficulty comes from the car count (up to 5), the cut-off car and the wider escape gap,
+not from raw pace, so a player who spends nitro can always break away.
+Balance testing note: the scripted driver in /tmp/uni/proj (auto2.mjs, chase_lv.mjs, bot.mjs) gets caught
+10-17 s into every chase at every level because it drives straight at the marker and puts the car into
+walls. It cannot measure whether the chase is fair; it only proves the scaling does not throw. A real
+playtest on the phone at 14:00 is the check that matters.
