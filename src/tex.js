@@ -50,6 +50,59 @@ function makeAsphalt() {
   return t;
 }
 
+
+function makeGrass() {
+  const size = 256;
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const i = (y * size + x) * 4;
+      // two overlapping waves so the mottling does not read as a grid
+      const n = Math.sin(x * 0.19) * Math.cos(y * 0.23) * 3.5
+        + Math.sin((x + y) * 0.07) * 2.5
+        + (Math.random() - 0.5) * 26;
+      img.data[i] = 112 + n * 0.75;
+      img.data[i + 1] = 138 + n;
+      img.data[i + 2] = 80 + n * 0.5;
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  // soft patches, so the tiling does not read as a repeating pattern from the air
+  for (let i = 0; i < 26; i++) {
+    const r = 26 + Math.random() * 60;
+    const g2 = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    const dark = Math.random() > 0.5;
+    g2.addColorStop(0, dark ? 'rgba(72,98,52,0.30)' : 'rgba(150,172,104,0.22)');
+    g2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save();
+    ctx.translate(Math.random() * size, Math.random() * size);
+    ctx.fillStyle = g2;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  // blades: short darker and lighter strokes, so the lawn has grain up close
+  for (let i = 0; i < 2600; i++) {
+    const x = Math.random() * size, y = Math.random() * size;
+    const dark = Math.random() > 0.45;
+    ctx.strokeStyle = dark
+      ? `rgba(${58 + Math.random() * 26 | 0},${86 + Math.random() * 26 | 0},${38 + Math.random() * 20 | 0},0.5)`
+      : `rgba(${132 + Math.random() * 30 | 0},${160 + Math.random() * 30 | 0},${86 + Math.random() * 24 | 0},0.4)`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + (Math.random() - 0.5) * 2.4, y - 2 - Math.random() * 3);
+    ctx.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
 function makeGround() {
   const c = noiseCanvas(512, [196, 178, 148], 22, true);
   const ctx = c.getContext('2d');
@@ -134,6 +187,7 @@ export async function loadTextures() {
   })));
   TEX.asphalt = makeAsphalt();
   TEX.ground = makeGround();
+  TEX.grass = makeGrass();
   TEX.tile = makeTile();
   TEX.brick = makeBrick();
   TEX.concrete = makeConcrete();

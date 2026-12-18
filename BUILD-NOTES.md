@@ -549,3 +549,12 @@ Two bugs worth remembering: choosing a walk at random from all 134 and then reje
 meant 97% of tries failed on a 1.8 km campus; and the walk branch was still testing the campus polygon,
 which rejected points that the building test would have allowed. Measured after the fix: 106 walk
 targets accepted over a 12 s run, 33 of 78 people heading along a paved walk at any moment.
+
+## Grass that reads as grass (18 Dec, morning)
+The campus polygon was a flat 0x6d8a48 with a little vertex-colour noise, so every lawn was paint. It
+now carries a procedural grass texture (makeGrass in tex.js: mottled noise, 26 soft radial patches,
+2600 short blade strokes) tiled every 15 m through world-space UVs computed from the triangulated
+polygon, multiplied by the existing vertex colours.
+Two passes were needed: the first version leaned on sine waves for the mottling and the 11 m tile read
+as a repeating diagonal mown-stripe pattern from the air. Lowering the waves, adding the soft patches
+and going to 15 m fixed it.

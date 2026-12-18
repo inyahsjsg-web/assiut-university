@@ -177,7 +177,7 @@ export function buildWorld(scene, data, TEX) {
   }
 
   if (data.campus && data.campus.length > 5) {
-    const campusMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, side: THREE.DoubleSide });
+    const campusMat = new THREE.MeshStandardMaterial({ map: TEX.grass || null, color: 0xffffff, vertexColors: true, roughness: 1, side: THREE.DoubleSide });
     const cm = polyMesh(data.campus, 0.12, campusMat);
     const g = cm.geometry;
     const pos = g.attributes.position;
@@ -195,6 +195,13 @@ export function buildWorld(scene, data, TEX) {
       }
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    // world-space UVs so the grass tiles every 11 m whatever the polygon triangulation
+    const uv = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      uv[i * 2] = pos.getX(i) / 15;
+      uv[i * 2 + 1] = pos.getZ(i) / 15;
+    }
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     scene.add(cm);
   }
 
