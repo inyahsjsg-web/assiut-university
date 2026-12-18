@@ -100,18 +100,96 @@ sun.shadow.bias = -0.0006;
 scene.add(sun);
 scene.add(sun.target);
 
-const input = { gas: false, brake: false, left: false, right: false, nitro: false };
+const input = { gas: false, brake: false, left: false, right: false, nitro: false, steerAxis: 0, tilt: false };
 window.__input = input;
+
+// thumb buttons: the flag is set on the frame the finger lands, and the hit area
+// is the drawn pill plus 14px on every side
 function bind(id, key) {
   const el = document.getElementById(id);
-  const on = e => { e.preventDefault(); input[key] = true; };
-  const off = e => { e.preventDefault(); input[key] = false; };
+  if (!el) return;
+  const on = e => { e.preventDefault(); input[key] = true; el.classList.add('on'); };
+  const off = e => { e.preventDefault(); input[key] = false; el.classList.remove('on'); };
   el.addEventListener('pointerdown', on);
   el.addEventListener('pointerup', off);
   el.addEventListener('pointercancel', off);
   el.addEventListener('pointerleave', off);
+  el.addEventListener('contextmenu', e => e.preventDefault());
 }
-bind('bg', 'gas'); bind('bb', 'brake'); bind('bl', 'left'); bind('br', 'right'); bind('bn', 'nitro');
+bind('bg', 'gas'); bind('bb', 'brake'); bind('bn', 'nitro');
+
+// steering: drag anywhere on the left half of the screen. The car follows how far
+// the thumb has travelled from where it landed, and springs back to centre on lift.
+const zone = document.getElementById('steerZone');
+const knob = document.getElementById('steerKnob');
+const hint = document.getElementById('steerHint');
+let steerId = null, steerX0 = 0, steerSpan = 120;
+if (hint) setTimeout(() => { hint.style.opacity = '0'; }, 5000);
+if (zone) {
+  zone.addEventListener('pointerdown', e => {
+    if (input.tilt) return;
+    e.preventDefault();
+    steerId = e.pointerId;
+    steerX0 = e.clientX;
+    steerSpan = Math.max(80, Math.min(240, window.innerWidth * 0.2));
+    try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+    knob.style.transform = 'translateX(0px)';
+    if (hint) hint.style.opacity = '0';
+  });
+  zone.addEventListener('pointermove', e => {
+    if (e.pointerId !== steerId) return;
+    const a = Math.max(-1, Math.min(1, (e.clientX - steerX0) / steerSpan));
+    input.steerAxis = a;
+    knob.style.transform = 'translateX(' + (a * 46).toFixed(1) + 'px)';
+  });
+  const endSteer = e => {
+    if (e.pointerId !== steerId) return;
+    steerId = null;
+    input.steerAxis = 0;
+    knob.style.transform = 'translateX(0px)';
+  };
+  zone.addEventListener('pointerup', endSteer);
+  zone.addEventListener('pointercancel', endSteer);
+  zone.addEventListener('lostpointercapture', endSteer);
+}
+window.addEventListener('blur', () => {
+  input.steerAxis = 0; steerId = null;
+  input.gas = false; input.brake = false; input.nitro = false;
+});
+
+// tilt steering: off by default, switched on from the small button top left
+const tiltBtn = document.getElementById('tilt');
+function setTilt(on) {
+  input.tilt = on;
+  try { localStorage.setItem('assiutTilt', on ? '1' : '0'); } catch (_) {}
+  if (tiltBtn) tiltBtn.textContent = on ? 'تحكم: إمالة' : 'تحكم: لمس';
+  const base = document.getElementById('steerBase');
+  if (base) base.style.opacity = on ? '0.18' : '1';
+  if (hint) hint.style.opacity = on ? '0' : '1';
+  if (!on) input.steerAxis = 0;
+}
+async function tiltAllowed() {
+  if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) {
+    try { return (await DeviceOrientationEvent.requestPermission()) === 'granted'; } catch (_) { return false; }
+  }
+  return true;
+}
+if (tiltBtn) {
+  tiltBtn.addEventListener('click', async () => {
+    if (input.tilt) { setTilt(false); return; }
+    if (await tiltAllowed()) setTilt(true);
+  });
+  try { if (localStorage.getItem('assiutTilt') === '1') setTilt(true); } catch (_) {}
+}
+window.addEventListener('deviceorientation', e => {
+  if (!input.tilt) return;
+  const ang = Math.abs((screen.orientation && screen.orientation.angle) || window.orientation || 0);
+  let v;
+  if (ang === 90) v = -(e.beta || 0);
+  else if (ang === 270) v = (e.beta || 0);
+  else v = (e.gamma || 0);
+  input.steerAxis = Math.max(-1, Math.min(1, v / 20));
+});
 window.addEventListener('keydown', e => {
   if (e.key === 'ArrowUp' || e.key === 'w') input.gas = true;
   if (e.key === 'ArrowDown' || e.key === 's') input.brake = true;

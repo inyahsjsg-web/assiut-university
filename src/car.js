@@ -29,10 +29,12 @@ export function buildCar(scene, opts = {}) {
     else if (input.brake) state.speed -= (state.speed > 0 ? brake : accel * 0.7) * dt;
     else state.speed -= Math.sign(state.speed) * Math.min(Math.abs(state.speed), drag * 8 * dt);
     state.speed = Math.max(reverseMax, Math.min(maxSpeed, state.speed));
-    const steerInput = (input.left ? 1 : 0) - (input.right ? 1 : 0);
-    const grip = Math.min(1, Math.abs(state.speed) / 6);
-    state.steer += (steerInput - state.steer) * Math.min(1, dt * 8);
-    state.heading += state.steer * grip * dt * 1.5 * Math.sign(state.speed || 1);
+    // positive is a right turn. The analog pad wins when the thumb is off centre.
+    const digital = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    const steerInput = Math.abs(input.steerAxis || 0) > 0.02 ? input.steerAxis : digital;
+    const grip = Math.min(1, Math.abs(state.speed) / 4);
+    state.steer += (steerInput - state.steer) * Math.min(1, dt * 14);
+    state.heading += state.steer * grip * dt * 1.85 * Math.sign(state.speed || 1);
     const fx = Math.sin(state.heading), fz = -Math.cos(state.heading);
     const nx = state.x + fx * state.speed * dt;
     const nz = state.z + fz * state.speed * dt;

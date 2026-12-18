@@ -600,3 +600,19 @@ The smooth grey dome seen east of campus in a far aerial is one of the sand dune
 radius 145-217), not a stray mesh. Checked every transparent mesh in the scene: the only large one is
 the merged fountain-pool geometry (radius 145, opacity 0.5) whose bounding sphere spans campus while
 its pieces are small. Nothing to fix.
+
+## Touch controls rebuilt (18 Dec, 15:00)
+He could not play: "التحكم وحش جدا". Three real faults, all fixed:
+1. The steering sign was inverted. steerInput was (left?1:0)-(right?1:0) and a positive steer turns the car
+   toward +x, which is screen-right with the chase camera, so the ◀ button turned the car right.
+   Now positive is right and the keyboard mapping follows: (right?1:0)-(left?1:0).
+2. Steering was two 74px buttons at the bottom of the screen. Now the whole left half of the screen is the
+   pad (#steerZone): pointerdown anywhere sets the neutral point, and the car follows how far the thumb has
+   travelled from it (span 20% of screen width), springing back to centre on lift. A ring at the bottom left
+   shows the neutral point and a knob shows the current steer.
+3. Gas and brake were 74px circles. They are now two 84x152 pills at the bottom right with a hit area 14px
+   larger on every side (::before inset -14px), nitro above them in the corner. Positions use
+   env(safe-area-inset-*) so nothing lands under a notch.
+Response: steer smoothing 8 -> 14 per second, grip threshold 6 -> 4 m/s, turn rate 1.5 -> 1.85 rad/s.
+Tilt steering is an option on a small top-left button (iOS permission requested on that tap, preference in
+localStorage, touch stays the default).

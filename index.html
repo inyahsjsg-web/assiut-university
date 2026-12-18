@@ -9,21 +9,46 @@
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0d1117;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;}
   #c{display:block;width:100vw;height:100vh;}
-  #hud{position:fixed;left:0;right:0;top:0;padding:8px 12px;display:flex;justify-content:space-between;
+  #hud{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);padding:8px 12px;display:flex;justify-content:space-between;
     align-items:flex-start;color:#fff;font-size:13px;pointer-events:none;text-shadow:0 1px 3px #000a}
   #badge{background:#0009;border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
   #speed{background:#0009;border-radius:8px;padding:3px 10px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
-  #right{position:fixed;top:10px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  #right{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 12px);display:flex;flex-direction:column;align-items:flex-end;gap:6px}
   #money{background:#0b2b16cc;border:1px solid #3ea05e88;color:#8ef0a8;border-radius:8px;padding:3px 10px;
     font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
   #map{width:100px;height:100px;border-radius:10px;border:1px solid #ffffff44;background:#0009}
-  #pad{position:fixed;left:0;right:0;bottom:0;height:0;}
-  .btn{position:fixed;bottom:18px;width:74px;height:74px;border-radius:50%;background:#ffffff22;
-    border:2px solid #ffffff55;color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;
-    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
-  .btn:active{background:#ffffff55}
-  #bl{left:16px} #br{left:104px} #bb{right:104px} #bg{right:16px} #bn{right:192px;bottom:30px;width:62px;height:62px;font-size:22px}
-  #mission{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#000000aa;border-radius:10px;
+  /* ---- controls ---- */
+  /* steering: the whole left half of the screen is the pad, so the thumb never
+     has to find a button. A ring at the bottom left shows the neutral point. */
+  #steerZone{position:fixed;left:0;top:0;bottom:0;width:50%;z-index:3;touch-action:none}
+  #steerBase{position:fixed;left:calc(env(safe-area-inset-left,0px) + 26px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 30px);width:138px;height:138px;border-radius:50%;
+    border:2px solid #ffffff26;background:#0000001f;pointer-events:none;z-index:4;
+    display:flex;align-items:center;justify-content:center;transition:opacity .15s}
+  #steerKnob{width:66px;height:66px;border-radius:50%;background:#ffffff2e;border:2px solid #ffffff77;
+    box-shadow:0 2px 8px #0006;will-change:transform}
+  #steerHint{position:fixed;left:calc(env(safe-area-inset-left,0px) + 26px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 176px);width:138px;text-align:center;
+    color:#ffffffb0;font-size:11px;pointer-events:none;z-index:4;text-shadow:0 1px 3px #000}
+  /* gas and brake: tall pills at the bottom right, hit area 14px larger than the
+     drawn shape on every side */
+  #padR{position:fixed;right:calc(env(safe-area-inset-right,0px) + 12px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;gap:14px;align-items:flex-end;z-index:5}
+  #colB{display:flex;flex-direction:column;gap:12px;align-items:center}
+  .tbtn{position:relative;width:84px;height:152px;border-radius:28px;background:#ffffff1f;
+    border:2px solid #ffffff59;color:#fff;font-size:30px;line-height:1;display:flex;flex-direction:column;
+    gap:6px;align-items:center;justify-content:center;backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(4px);-webkit-tap-highlight-color:transparent}
+  .tbtn::before{content:"";position:absolute;inset:-14px;border-radius:40px}
+  .tbtn span{font-size:10px;letter-spacing:.4px;opacity:.85}
+  .tbtn.on{background:#ffffff5c;border-color:#ffffffcc}
+  #bn{width:64px;height:64px;border-radius:50%;font-size:24px}
+  #bn::before{inset:-12px;border-radius:50%}
+  /* tilt switch: small, top left under the damage bar */
+  #tilt{position:fixed;left:calc(env(safe-area-inset-left,0px) + 12px);
+    top:calc(env(safe-area-inset-top,0px) + 62px);z-index:6;background:#000000a6;border:1px solid #ffffff40;
+    color:#dfe7ef;border-radius:9px;padding:5px 9px;font-size:11px;font-family:inherit}
+  #mission{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);background:#000000aa;border-radius:10px;
     padding:4px 14px;text-align:center;color:#fff;pointer-events:none;min-width:150px}
   #mtitle{font-size:14px;font-weight:700;letter-spacing:.2px}
   #mdist{font-size:12px;color:#9fe3b6;font-variant-numeric:tabular-nums}
@@ -47,7 +72,7 @@
   /* portrait: the badge and the money/minimap keep the top row, the mission drops under
      them, and the mirror sits under the mission instead of on top of it */
   @media (orientation:portrait){
-    #mission{top:36px;min-width:132px;padding:3px 10px}
+    #mission{top:calc(env(safe-area-inset-top,0px) + 36px);min-width:132px;padding:3px 10px}
     #mtitle{font-size:13px}
     #mdist{font-size:11px}
     #badge{font-size:11px;padding:2px 6px}
@@ -65,8 +90,14 @@
   <div id="dmgWrap"><i id="dmgFill"></i></div><div id="dmgLabel">حالة التاكسي</div></div>
   <div id="right"><div id="money">$0</div><canvas id="map" width="200" height="200"></canvas></div>
   <div id="speed">0</div></div>
-<button class="btn" id="bl">◀</button><button class="btn" id="br">▶</button>
-<button class="btn" id="bn">⚡</button><button class="btn" id="bb">▼</button><button class="btn" id="bg">▲</button>
+<div id="steerZone"></div>
+<div id="steerBase"><div id="steerKnob"></div></div>
+<div id="steerHint">اسحب على النص الشمال للتوجيه</div>
+<div id="padR">
+  <button class="tbtn" id="bb">▼<span>فرامل</span></button>
+  <div id="colB"><button class="tbtn" id="bn">⚡</button><button class="tbtn" id="bg">▲<span>بنزين</span></button></div>
+</div>
+<button id="tilt">تحكم: لمس</button>
 <div id="mission"><div id="mtitle">اهرب من الأمن</div><div id="mdist">—</div></div>
 <div id="crashFlash"></div>
 <div id="caught">تم القبض عليك</div>
