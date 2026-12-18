@@ -583,3 +583,9 @@ inside a building or within (road width / 2 + 3) m of a road centreline. All of 
 (2 meshes for trees, 4 for benches, 2 for lamps). Counts are exposed on window.__walkFurniture:
 72 trees, 16 benches, 13 lamps. The count is low because most walks are short door-to-road spurs;
 the density parameter is the step (12 m) and the minimum walk length (11 m).
+
+## Boundary wall: not yet (18 Dec)
+Tried an instanced boundary wall along data/campus.json's polygon. Dropped it: that polygon is the
+university's land parcel (x -1376..469, z -669..280), not the built campus, so the wall ran 800+ m out
+in the desert and 2/3 of it was skipped as road crossings. A wall needs the built-area outline first,
+or it should follow the avenue and the block edges instead of the parcel.
