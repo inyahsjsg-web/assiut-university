@@ -575,3 +575,11 @@ paths.js now plants a round tree on alternate sides of every walk, 5.4 m off the
 21 m: two InstancedMeshes (trunk + crown), so the whole planting is two draw calls. A spot is skipped
 if it falls inside any building footprint or within (road width / 2 + 3) m of a road centreline, so
 nothing lands on asphalt. ~250 trees, and the paths now read as avenues instead of pale strips.
+
+## Walk furniture (18 Dec, midday)
+Trees, benches and lamp posts are placed along every walk in one pass: a tree on alternate sides every
+12 m, a bench every third spot facing the walk, a lamp post every fifth. A spot is skipped if it lands
+inside a building or within (road width / 2 + 3) m of a road centreline. All of it is instanced
+(2 meshes for trees, 4 for benches, 2 for lamps). Counts are exposed on window.__walkFurniture:
+72 trees, 16 benches, 13 lamps. The count is low because most walks are short door-to-road spurs;
+the density parameter is the step (12 m) and the minimum walk length (11 m).

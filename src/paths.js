@@ -190,48 +190,72 @@ export function addPaths(scene, data) {
   m.receiveShadow = true;
   scene.add(m);
 
-  // a tree on alternate sides of each walk, so the paths are planted and the
-  // campus reads as designed rather than as blocks on a lawn
-  const spots = [];
+  // trees on alternate sides of each walk, with benches and lamp posts on the
+  // other side, so the paths read as planted campus avenues
+  const okSpot = (px, pz) => {
+    for (const b of builds) if (pointInPoly(px, pz, b.p)) return false;
+    for (const r of roads) {
+      const rp = r.p;
+      for (let i = 0; i < rp.length - 1; i++) {
+        const [x1, z1] = rp[i], [x2, z2] = rp[i + 1];
+        const vx = x2 - x1, vz = z2 - z1;
+        const L2 = vx * vx + vz * vz;
+        let u = L2 > 1e-6 ? ((px - x1) * vx + (pz - z1) * vz) / L2 : 0;
+        u = Math.max(0, Math.min(1, u));
+        if (Math.hypot(x1 + vx * u - px, z1 + vz * u - pz) < (r.w || 3) / 2 + 3) return false;
+      }
+    }
+    return true;
+  };
+  const treeSpots = [], benchSpots = [], lampSpots = [];
   for (const w of walks) {
     const L = Math.hypot(w[1][0] - w[0][0], w[1][1] - w[0][1]);
-    if (L < 16) continue;
+    if (L < 11) continue;
     const dx = (w[1][0] - w[0][0]) / L, dz = (w[1][1] - w[0][1]) / L;
-    let side = 1;
-    for (let t = 9; t < L - 4; t += 21) {
-      side = -side;
-      const px = w[0][0] + dx * t + dz * 5.4 * side;
-      const pz = w[0][1] + dz * t - dx * 5.4 * side;
-      let ok = true;
-      for (const b of builds) if (pointInPoly(px, pz, b.p)) { ok = false; break; }
-      if (ok) {
-        for (const r of roads) {
-          const rp = r.p;
-          for (let i = 0; i < rp.length - 1; i++) {
-            const [x1, z1] = rp[i], [x2, z2] = rp[i + 1];
-            const vx = x2 - x1, vz = z2 - z1;
-            const L2 = vx * vx + vz * vz;
-            let u = L2 > 1e-6 ? ((px - x1) * vx + (pz - z1) * vz) / L2 : 0;
-            u = Math.max(0, Math.min(1, u));
-            if (Math.hypot(x1 + vx * u - px, z1 + vz * u - pz) < (r.w || 3) / 2 + 3) { ok = false; break; }
-          }
-          if (!ok) break;
-        }
+    let k = 0;
+    for (let t = 6; t < L - 3; t += 12) {
+      k++;
+      const side = k % 2 ? 1 : -1;
+      const nx = dz * side, nz = -dx * side;
+      const px = w[0][0] + dx * t + nx * 5.4, pz = w[0][1] + dz * t + nz * 5.4;
+      if (okSpot(px, pz)) treeSpots.push([px, pz]);
+      if (k % 3 === 0) {
+        const bx = w[0][0] + dx * t - nx * 5.0, bz = w[0][1] + dz * t - nz * 5.0;
+        if (okSpot(bx, bz)) benchSpots.push([bx, bz, Math.atan2(-nx, -nz)]);
       }
-      if (ok) spots.push([px, pz]);
+      if (k % 5 === 3) {
+        const lx = w[0][0] + dx * t - nx * 6.4, lz = w[0][1] + dz * t - nz * 6.4;
+        if (okSpot(lx, lz)) lampSpots.push([lx, lz]);
+      }
     }
   }
-  if (spots.length) {
+
+  const place = (spots, parts) => {
+    for (const part of parts) {
+      const im = new THREE.InstancedMesh(part.g, part.m, spots.length);
+      im.castShadow = part.shadow !== false;
+      const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+      spots.forEach((sp, i) => {
+        e.set(0, sp[2] || 0, 0); q.setFromEuler(e);
+        m4.compose(new THREE.Vector3(sp[0], 0, sp[1]), q, new THREE.Vector3(1, 1, 1));
+        im.setMatrixAt(i, m4);
+      });
+      im.instanceMatrix.needsUpdate = true;
+      scene.add(im);
+    }
+  };
+
+  if (treeSpots.length) {
     const trunkG = new THREE.CylinderGeometry(0.17, 0.24, 3.0, 6);
     trunkG.translate(0, 1.5, 0);
     const crownG = new THREE.IcosahedronGeometry(1.8, 0);
     const trunkM = new THREE.MeshStandardMaterial({ color: 0x6b5138, roughness: 1 });
     const crownM = new THREE.MeshStandardMaterial({ color: 0x4a7a34, roughness: 1, flatShading: true });
-    const trunks = new THREE.InstancedMesh(trunkG, trunkM, spots.length);
-    const crowns = new THREE.InstancedMesh(crownG, crownM, spots.length);
+    const trunks = new THREE.InstancedMesh(trunkG, trunkM, treeSpots.length);
+    const crowns = new THREE.InstancedMesh(crownG, crownM, treeSpots.length);
     crowns.castShadow = true;
     const m4 = new THREE.Matrix4(), col = new THREE.Color();
-    spots.forEach(([x, z], i) => {
+    treeSpots.forEach(([x, z], i) => {
       const sc = 0.8 + ((i * 37) % 11) / 22;
       m4.makeTranslation(x, 0, z); m4.scale(new THREE.Vector3(sc, sc, sc));
       trunks.setMatrixAt(i, m4);
@@ -242,8 +266,31 @@ export function addPaths(scene, data) {
       crowns.setColorAt(i, col);
     });
     scene.add(trunks); scene.add(crowns);
-    window.__walkTrees = spots.length;
   }
+
+  if (benchSpots.length) {
+    const woodM = new THREE.MeshStandardMaterial({ color: 0x8a6440, roughness: 0.85 });
+    const metalM = new THREE.MeshStandardMaterial({ color: 0x3a3f46, roughness: 0.7 });
+    const seatG = new THREE.BoxGeometry(1.9, 0.09, 0.55); seatG.translate(0, 0.45, 0.15);
+    const backG = new THREE.BoxGeometry(1.9, 0.42, 0.07); backG.translate(0, 0.79, 0.40);
+    const legG = new THREE.BoxGeometry(0.1, 0.45, 0.5); legG.translate(0, 0.22, 0.15);
+    const legG2 = legG.clone(); legG2.translate(0.78, 0, 0);
+    const legG3 = legG.clone(); legG3.translate(-0.78, 0, 0);
+    place(benchSpots, [
+      { g: seatG, m: woodM }, { g: backG, m: woodM },
+      { g: legG2, m: metalM }, { g: legG3, m: metalM },
+    ]);
+  }
+
+  if (lampSpots.length) {
+    const poleG = new THREE.CylinderGeometry(0.085, 0.11, 4.6, 6); poleG.translate(0, 2.3, 0);
+    const headG = new THREE.BoxGeometry(0.52, 0.14, 0.26); headG.translate(0, 4.6, 0);
+    const metalM = new THREE.MeshStandardMaterial({ color: 0x394049, roughness: 0.6 });
+    const glassM = new THREE.MeshStandardMaterial({ color: 0xdfe6ee, roughness: 0.35, emissive: 0x22252a });
+    place(lampSpots, [{ g: poleG, m: metalM }, { g: headG, m: glassM }]);
+  }
+
+  window.__walkFurniture = { trees: treeSpots.length, benches: benchSpots.length, lamps: lampSpots.length };
 
   window.__paths = made;
   window.__walks = walks;
