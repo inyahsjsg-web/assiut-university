@@ -206,7 +206,7 @@ async function start() {
   window.__roads = data.roads;
   window.__buildings = data.buildings;
   buildWorld(scene, data, TEX);
-  addPaths(scene, data);
+  const walkNet = addPaths(scene, data);
   // avenue: continuous kerb strips and lawn borders
   const walkMat = new THREE.MeshStandardMaterial({ color: 0xd6d1c4, roughness: 0.95 });
   const lawnMat = new THREE.MeshStandardMaterial({ color: 0x5d7a37, roughness: 1 });
@@ -458,7 +458,7 @@ async function start() {
   };
   carRef = buildCar(scene, { ramps, bumps, blocked, start: [AVENUE_X, 30] });
   chase = createChase(scene, data.roads, { start: [AVENUE_X, 30], campus: data.campus, buildings: data.buildings });
-  people = createPeople(scene, { campus: data.campus, buildings: data.buildings, count: 78, focus: [AVENUE_X, 30],
+  people = createPeople(scene, { campus: data.campus, buildings: data.buildings, walks: walkNet, count: 78, focus: [AVENUE_X, 30],
     extra: [[-150, 62.4, 150, 67.6], [54, 40.4, 208, 45.6], [-24, 45, -8, 66]] });
   window.__people = people;
   document.getElementById('load').classList.add('hide');

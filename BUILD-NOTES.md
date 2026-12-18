@@ -538,3 +538,14 @@ The same module then draws desire paths: every building also links to its neares
 135 m), edge to edge, skipping the link if the line would pass through any other building. That is what
 fills the lawns - from 60 m up the ground now reads as a campus web of walks between the blocks instead
 of green space with buildings dropped on it. 134 walks in the merged mesh, still one draw call.
+
+## Pedestrians walk the paths (18 Dec, morning)
+addPaths now returns the walk polylines (134 of them) and createPeople takes them as `walks`.
+retarget() first tries the walk network: it collects the walks whose midpoint is within 100 m of the
+person, picks one, and takes a point 10-90% along it, falling back to the old random point if that spot
+is inside a building. Everyone gets a first target through the same picker at build time, so the walks
+are in use from the first second rather than after the first lap.
+Two bugs worth remembering: choosing a walk at random from all 134 and then rejecting it by distance
+meant 97% of tries failed on a 1.8 km campus; and the walk branch was still testing the campus polygon,
+which rejected points that the building test would have allowed. Measured after the fix: 106 walk
+targets accepted over a 12 s run, 33 of 78 people heading along a paved walk at any moment.

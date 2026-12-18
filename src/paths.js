@@ -39,6 +39,7 @@ export function addPaths(scene, data) {
   if (!roads.length || !builds.length) return;
 
   const pos = [], nor = [], uv = [];
+  const walks = [];
   const quad = (ax, az, bx, bz, cx, cz, dx, dz) => {
     const y = 0.15;
     const v = [
@@ -103,6 +104,7 @@ export function addPaths(scene, data) {
     }
 
     // strip along the walk
+    walks.push([[sx, sz], [near.x, near.z]]);
     const nx = dz * 1.5, nz = -dx * 1.5;
     for (let s = 0; s < segLen; s += 4) {
       const t0 = s / segLen, t1 = Math.min(1, (s + 4) / segLen);
@@ -167,6 +169,7 @@ export function addPaths(scene, data) {
       const L = Math.hypot(b2[0] - a[0], b2[1] - a[1]);
       if (L < 6) continue;
       const dx = (b2[0] - a[0]) / L, dz = (b2[1] - a[1]) / L;
+      walks.push([a, b2]);
       const nx = dz * 1.2, nz = -dx * 1.2;
       for (let s = 0; s < L; s += 4) {
         const t0 = s / L, t1 = Math.min(1, (s + 4) / L);
@@ -178,7 +181,7 @@ export function addPaths(scene, data) {
     }
   }
 
-  if (!pos.length) return 0;
+  if (!pos.length) return [];
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
@@ -187,5 +190,6 @@ export function addPaths(scene, data) {
   m.receiveShadow = true;
   scene.add(m);
   window.__paths = made;
-  return made;
+  window.__walks = walks;
+  return walks;
 }

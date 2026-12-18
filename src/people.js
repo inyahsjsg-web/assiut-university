@@ -79,6 +79,8 @@ export function createPeople(scene, opts) {
 
   // most people stay near the gate and the main road, where the driving happens
   const focus = opts.focus || [0, 30];
+  const walks = opts.walks || [];
+  window.__peopleWalks = walks.length;
   const freePoint = (nearGate) => {
     for (let i = 0; i < 40; i++) {
       let x, z;
@@ -123,8 +125,31 @@ export function createPeople(scene, opts) {
     scene.add(person.group);
     people.push(person);
   }
+  // give everyone a first target through the same picker, so a share of them are
+  // heading along the paved walks from the first second instead of drifting
+  for (const person of people) retarget(person);
 
   function retarget(p) {
+    // people prefer the paved walks: pick a point on a walk near them, so the
+    // campus footpaths are where the pedestrians actually are
+    if (walks.length && rnd() < 0.62) {
+      const near = [];
+      for (const w of walks) {
+        const mx = (w[0][0] + w[1][0]) / 2, mz = (w[0][1] + w[1][1]) / 2;
+        if (Math.hypot(mx - p.x, mz - p.z) < 100) near.push(w);
+      }
+      for (let i = 0; i < 4 && near.length; i++) {
+        const w = near[(rnd() * near.length) | 0];
+        const t = 0.1 + rnd() * 0.8;
+        const tx = w[0][0] + (w[1][0] - w[0][0]) * t, tz = w[0][1] + (w[1][1] - w[0][1]) * t;
+        let bad = false;
+        for (const bp of buildings) if (inPoly(tx, tz, bp)) { bad = true; break; }
+        if (bad) continue;
+        p.target = [tx, tz];
+        window.__walkOk = (window.__walkOk || 0) + 1;
+        return;
+      }
+    }
     for (let i = 0; i < 12; i++) {
       const a = rnd() * Math.PI * 2, r = 18 + rnd() * 45;
       const tx = p.x + Math.cos(a) * r, tz = p.z + Math.sin(a) * r;
