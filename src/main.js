@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { loadTextures, TEX } from './tex.js';
 import { buildWorld, AVENUE_X } from './world.js';
+import { addPaths } from './paths.js';
 import { buildGate, GATE_BOXES } from './gate.js';
 import { buildStreet } from './street.js';
 import { buildCar } from './car.js';
@@ -205,6 +206,7 @@ async function start() {
   window.__roads = data.roads;
   window.__buildings = data.buildings;
   buildWorld(scene, data, TEX);
+  addPaths(scene, data);
   // avenue: continuous kerb strips and lawn borders
   const walkMat = new THREE.MeshStandardMaterial({ color: 0xd6d1c4, roughness: 0.95 });
   const lawnMat = new THREE.MeshStandardMaterial({ color: 0x5d7a37, roughness: 1 });

@@ -523,3 +523,18 @@ near blocks washed out into a flat sand band and the sky above it looked grey. F
 and ends at 1700 m, in a paler 0xdcd3bf, and the sky shader goes from 0x3d7fc6 at the zenith to
 0xe6dcc6 at the horizon. Same geometry, same light: distant faculties keep their window rows and the
 roof plant reads from the air.
+
+## Campus footpaths and forecourts (18 Dec, night)
+New src/paths.js, called once from start() after buildWorld. For every building footprint it finds the
+nearest point on any road, walks out from the centre until it leaves the polygon (the front edge), and
+draws:
+- a paved forecourt whose width scales with the footprint (4.5-13 m half-width, depth 6.5-13.5 m),
+  so the faculties get a plaza and the sheds get a doorstep;
+- a 3 m walk from that edge to the road, laid at y 0.15 - under the roads at 0.16 so a junction does
+  not z-fight, over the campus ground at 0.12.
+A walk is skipped if it would pass through another building, and everything lands in one merged mesh
+(79 walks, one draw call, 1224 vertices).
+Honest note: most buildings already sit within a few metres of a service road, so from the air the
+walks are barely visible; the forecourts read from about 30 m up. The lawns between blocks are still
+the emptiest part of the map, and pedestrian diagonals across them (rather than a straight line to the
+nearest road) are the next thing to try there.

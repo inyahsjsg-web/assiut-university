@@ -1,0 +1,126 @@
+import * as THREE from 'three';
+
+// Campus footpaths: every building gets a paved walk from its front door to the
+// nearest road, so the ground between the blocks reads as a campus instead of
+// lawn with buildings standing on it. Paths are 2.4 m wide, laid at y 0.15 -
+// under the roads (0.16) so a junction does not z-fight, over the ground (0.12).
+
+function pointInPoly(x, z, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, zi] = poly[i], [xj, zj] = poly[j];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+function nearestOnRoads(roads, x, z) {
+  let best = null, bd = Infinity;
+  for (const r of roads) {
+    const p = r.p;
+    for (let i = 0; i < p.length - 1; i++) {
+      const [x1, z1] = p[i], [x2, z2] = p[i + 1];
+      const dx = x2 - x1, dz = z2 - z1;
+      const L2 = dx * dx + dz * dz;
+      if (L2 < 1e-6) continue;
+      let t = ((x - x1) * dx + (z - z1) * dz) / L2;
+      t = Math.max(0, Math.min(1, t));
+      const qx = x1 + dx * t, qz = z1 + dz * t;
+      const d = Math.hypot(qx - x, qz - z);
+      if (d < bd) { bd = d; best = [qx, qz]; }
+    }
+  }
+  return best ? { x: best[0], z: best[1], d: bd } : null;
+}
+
+export function addPaths(scene, data) {
+  const roads = data.roads || [];
+  const builds = (data.buildings || []).filter(b => b.p && b.p.length > 2);
+  if (!roads.length || !builds.length) return;
+
+  const pos = [], nor = [], uv = [];
+  const quad = (ax, az, bx, bz, cx, cz, dx, dz) => {
+    const y = 0.15;
+    const v = [
+      [ax, y, az], [bx, y, bz], [cx, y, cz],
+      [ax, y, az], [cx, y, cz], [dx, y, dz],
+    ];
+    for (const p of v) { pos.push(p[0], p[1], p[2]); nor.push(0, 1, 0); uv.push(p[0] / 6, p[2] / 6); }
+  };
+
+  let made = 0;
+  for (const b of builds) {
+    const poly = b.p;
+    const xs = poly.map(q => q[0]), zs = poly.map(q => q[1]);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+    const near = nearestOnRoads(roads, cx, cz);
+    if (!near || near.d > 75) continue;
+
+    let dx = near.x - cx, dz = near.z - cz;
+    const L = Math.hypot(dx, dz);
+    if (L < 3) continue;
+    dx /= L; dz /= L;
+
+    // walk out from the centre until we leave the footprint: that is the front edge
+    let t = 0;
+    while (t < 40 && pointInPoly(cx + dx * t, cz + dz * t, poly)) t += 0.5;
+    if (t >= 40) continue;
+    const sx = cx + dx * (t + 0.4), sz = cz + dz * (t + 0.4);
+
+    // the walk must not cut through another building
+    let blocked = false;
+    const segLen = Math.hypot(near.x - sx, near.z - sz);
+    for (const o of builds) {
+      if (o === b) continue;
+      const oxs = o.p.map(q => q[0]), ozs = o.p.map(q => q[1]);
+      const minx = Math.min(...oxs) - 1, maxx = Math.max(...oxs) + 1;
+      const minz = Math.min(...ozs) - 1, maxz = Math.max(...ozs) + 1;
+      for (let s = 0; s <= segLen; s += 3) {
+        const px = sx + (near.x - sx) * (s / segLen), pz = sz + (near.z - sz) * (s / segLen);
+        if (px > minx && px < maxx && pz > minz && pz < maxz && pointInPoly(px, pz, o.p)) { blocked = true; break; }
+      }
+      if (blocked) break;
+    }
+    if (blocked) continue;
+
+    // paved forecourt at the door: a light pad that reads from the air even when
+    // the walk to the road is only a few metres
+    {
+      // the plaza scales with the building, so the faculties get a real forecourt
+      let area = 0;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        area += poly[j][0] * poly[i][1] - poly[i][0] * poly[j][1];
+      }
+      area = Math.abs(area) / 2;
+      const aw = Math.min(13, Math.max(4.5, area / 220));
+      const ad = 6.5 + Math.min(7, area / 500);
+      const pnx = dz, pnz = -dx;
+      quad(sx + pnx * aw, sz + pnz * aw,
+           sx + pnx * aw + dx * ad, sz + pnz * aw + dz * ad,
+           sx - pnx * aw + dx * ad, sz - pnz * aw + dz * ad,
+           sx - pnx * aw, sz - pnz * aw);
+    }
+
+    // strip along the walk
+    const nx = dz * 1.5, nz = -dx * 1.5;
+    for (let s = 0; s < segLen; s += 4) {
+      const t0 = s / segLen, t1 = Math.min(1, (s + 4) / segLen);
+      const x0 = sx + (near.x - sx) * t0, z0 = sz + (near.z - sz) * t0;
+      const x1 = sx + (near.x - sx) * t1, z1 = sz + (near.z - sz) * t1;
+      quad(x0 + nx, z0 + nz, x1 + nx, z1 + nz, x1 - nx, z1 - nz, x0 - nx, z0 - nz);
+    }
+    made++;
+  }
+
+  if (!pos.length) return 0;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xbdb6a6, roughness: 0.98 }));
+  m.receiveShadow = true;
+  scene.add(m);
+  window.__paths = made;
+  return made;
+}
