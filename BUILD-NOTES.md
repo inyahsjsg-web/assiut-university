@@ -857,3 +857,13 @@ $3500, level 6 (5) -> state 'finished', the win card up with $3500 and the badge
 re-picked, all within a second, 0 page errors.
 So the escalation is real (a car per level up to five, then the cut-off and the wider escape gap do the
 rest), the money adds up, and neither end of the run is a dead end.
+
+## How many fronts are actually bespoke (20 Dec, night - corrects the running count)
+Counting by centroid against MODELLED_C undercounts, because world.js also skips four buildings by name:
+MODELLED = {كلية الهندسة, Faculty of Law and Commerce, كلية طب أسنان, Faculty of Medicine}. Those four are
+the flagship faculties the checkpoint names, and all four are built as bespoke banded blocks in main.js
+(Engineering at -381,-83, Law at -115,-145, Dentistry at -522,-34, Medicine at -776,-123).
+So of the 80 footprints: 60 bespoke (56 matched by centroid, 4 by name) and 20 unnamed OSM blocks on the
+generic treatment. The four the Dec 18 checkpoint names are done; the remainder are unnamed blocks, which
+is why they were left generic. Anyone re-counting should check the name set first or they will think
+Medicine and Dentistry are unbuilt.
