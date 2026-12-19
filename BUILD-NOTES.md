@@ -725,3 +725,14 @@ wherever the taxi is standing and clears the badge. window.__chaseFinish() exist
 checked without playing six chases.
 Verified at 844x390: card shows with the money and the badge reads "جامعة أسيوط · خلصت"; pressing the
 button hides the card, returns the state to 'chase' and the badge to "مستوى 1"; 0 page errors.
+
+## String courses on the generic treatment (19 Dec, afternoon)
+The generic builder already had full-height piers, a cornice, a plinth and an entrance with columns, but
+no horizontal line between floors, so those walls read as a flat sheet next to the bespoke fronts. Each
+detailed wall now gets a projecting string course at every floor line (0.20 m proud, 0.34 m tall, with an
+underside so it casts a shadow line), two quads per floor per wall. That closes most of the gap for the 16
+concave blocks without splitting their footprints into wings: they now read as piers and bands on the real
+outline. Checked up close at (161, -57) and from the air: the grid of piers and bands is clearly there,
+1454 trees and 80 buildings unchanged, 0 page errors.
+The 16 stay on the generic path for one reason only now: their outlines are concave and splitting them
+would put two overlapping bars on an L or a U, which reads worse than following the real outline.

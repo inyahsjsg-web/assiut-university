@@ -475,6 +475,18 @@ export function buildWorld(scene, data, TEX) {
           }
         }
       }
+      // floor bands: a projecting string course at every floor line. The piers were
+      // already there, but without the horizontal line the wall read as a flat sheet and
+      // the blocks left on the generic treatment looked cheaper than the bespoke fronts
+      if (detailed.has(bi - 1)) {
+        for (let f = 1; f < floors; f++) {
+          const y = f * fh;
+          trimAcc.quad(at(0, 0.20, y - 0.16), at(len, 0.20, y - 0.16),
+            at(len, 0.20, y + 0.18), at(0, 0.20, y + 0.18), up, uvq, pierTone);
+          trimAcc.quad(at(0, 0, y - 0.16), at(len, 0, y - 0.16),
+            at(len, 0.20, y - 0.16), at(0, 0.20, y - 0.16), [0, -1, 0], uvq, pierTone);
+        }
+      }
       const pw = 0.55, pd = 0.3;
       for (let bq = 0; bq <= bays; bq++) {
         const t = Math.min(len - pw / 2, Math.max(pw / 2, bq * step));
