@@ -656,3 +656,10 @@ The near-rectangle blocks (OBB fill 0.93 and up) are converted the same way: 14 
 rectBlocks in main.js and their centroids to MODELLED_C in world.js. Raycast check: a roof at 11-11.9 m
 at all 14 centroids. Remaining generic: 16, all with fill 0.5-0.86, i.e. concave outlines that need
 splitting into two wings along the long axis before they can take a banded front.
+
+## The last 16 stay generic on purpose (19 Dec)
+They are concave (OBB fill 0.5-0.86): an L, a U or a cross. Converting one means splitting it into two
+wings along the long axis, and two overlapping bars on a concave footprint read worse than the generic
+treatment, which already follows the exact outline with recessed glass, reveal jambs, sills and mullions.
+Bespoke coverage is now 64 of 80 buildings (71 including the named faculties); the remaining 16 keep
+real openings and only lack the pier-and-band rhythm.
