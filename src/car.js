@@ -12,6 +12,50 @@ export function buildCar(scene, opts = {}) {
   const wheels = shell.wheels;
   const steerPivots = shell.steer || [];
   car.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+
+  // visible damage: the bodywork picks up dents on the corners as the bar drops, and
+  // a headlamp dies past half. Before this the only sign of damage was the HUD bar and
+  // a puff of smoke, so a chase could wreck the taxi without the car looking touched.
+  const dents = [];
+  let headlamps = [];
+  if (opts.damage !== false) {
+    const dentM = new THREE.MeshStandardMaterial({ color: 0x5f5b53, roughness: 0.95, flatShading: true });
+    // the shell is 1.76 m wide, so anything at |x| < 0.88 is buried inside it: the
+    // dents sit just proud of the panels, and the rear pair hangs off the boot where
+    // the chase camera can actually see it
+    const spots = [
+      [0.58, 0.72, -2.13, 0.46, 0.30, 0.12, 0.14],
+      [-0.58, 0.72, -2.13, 0.46, 0.30, 0.12, -0.14],
+      [0.90, 0.72, -1.28, 0.12, 0.34, 0.60, 0.10],
+      [-0.90, 0.72, -1.28, 0.12, 0.34, 0.60, -0.10],
+      [0.90, 0.74, 0.30, 0.12, 0.30, 0.66, 0.06],
+      [-0.90, 0.74, -0.20, 0.12, 0.28, 0.56, -0.06],
+      [0.58, 0.68, 2.13, 0.44, 0.28, 0.12, 0.12],
+      [-0.58, 0.68, 2.13, 0.44, 0.28, 0.12, -0.12],
+    ];
+    for (const [x, y, z, sx, sy, sz, rz] of spots) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), dentM);
+      m.position.set(x, y, z);
+      m.rotation.z = rz;
+      m.visible = false;
+      shell.group.add(m);
+      dents.push(m);
+    }
+    // the rear bumper hangs off its mount once the car is wrecked
+    const hang = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.14, 0.20), dentM);
+    hang.position.set(0.10, 0.46, -2.12);
+    hang.rotation.set(0.34, 0, 0.06);
+    hang.visible = false;
+    shell.group.add(hang);
+    dents.push(hang);
+    shell.group.traverse(o => {
+      if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === 0xfff6d6) {
+        o.userData.lampM = o.material;
+        headlamps.push(o);
+      }
+    });
+  }
+  const deadLamp = new THREE.MeshStandardMaterial({ color: 0x3a3a34, roughness: 0.8 });
   scene.add(car);
 
   const st0 = opts.start || [0, 30];
@@ -119,6 +163,11 @@ export function buildCar(scene, opts = {}) {
     wheels.forEach(w => { w.rotation.x = state.wheelSpin; });
     for (const p of steerPivots) p.rotation.y = state.steer * 0.42;
     state.broken = state.dmg >= 1;
+    for (let i = 0; i < dents.length; i++) dents[i].visible = state.dmg > 0.16 + i * 0.13;
+    if (headlamps.length) {
+      const dead = state.dmg > 0.55;
+      for (const h of headlamps) if ((h.material === deadLamp) !== dead) h.material = dead ? deadLamp : h.userData.lampM;
+    }
     return state;
   }
   return { car, state, update };

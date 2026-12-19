@@ -695,3 +695,12 @@ escape. Nothing is created until the first tap or key press, because a phone blo
 the mute button sits under the tilt button and remembers its state in localStorage assiutSnd.
 Verified at 844x390: context 'none' before the tap and 'running' after, engine pitch 70 Hz at 27 km/h,
 siren level 0.55 with a chaser 70 m back, mute flips to 0 and persists, 0 page errors.
+
+## Visible damage on the taxi (19 Dec, morning)
+A chase could wreck the taxi while the car itself looked untouched: the only signs were the HUD bar and a
+puff of smoke. car.js now hangs eight dent panels just proud of the shell (0.90 m from the centre line, so
+they clear the 1.76 m body) and reveals them as the bar drops (0.16, 0.29, 0.42 ...), adds a rear bumper
+that drops off its mounts once the car is wrecked, and kills both headlamps past 0.55 damage. The dents are
+a flat-shaded 0x5f5b53, dark enough to read as crumpled metal rather than dirt. Checked from the chase
+camera at 844x390 with damage forced to 0.9: the boot corners and the hanging bumper are clearly visible
+where the clean car is white, 0 page errors.
