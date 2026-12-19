@@ -242,6 +242,22 @@ let parked = null;
 let people = null;
 let lastState = 'chase';
 const missionEl = document.getElementById('mtitle');
+const badgeEl = document.getElementById('badge');
+// a new chase is a new level: say so for two seconds, because otherwise the only sign
+// that it got harder is that you lose. Level 1 is left out - the mission line already
+// says what to do, and the banner would land under the loading card.
+let lvlUntil = 0;
+function showLevel(n) {
+  if (!lvlEl) return;
+  lvlNEl.textContent = 'المستوى ' + n;
+  lvlNoteEl.textContent = n === 2 ? 'دوريتين' : n === 3 ? 'تلات دوريات'
+    : n === 4 ? 'أربع دوريات وواحد بيقطع عليك' : 'خمسة وبيقطعوا عليك';
+  lvlUntil = performance.now() + 1900;
+}
+window.__showLevel = showLevel;
+const lvlEl = document.getElementById('lvlUp');
+const lvlNEl = document.getElementById('lvlN');
+const lvlNoteEl = document.getElementById('lvlNote');
 const distEl = document.getElementById('mText');
 const arrowEl = document.getElementById('mArrow');
 const caughtEl = document.getElementById('caught');
@@ -708,7 +724,7 @@ function offRoadDist(x, z) {
   }
   return best;
 }
-let lastHit = false, smokeAcc = 0, lastPlayer = null;
+let lastHit = false, smokeAcc = 0, lastPlayer = null, lastLevel = 0;
 function emit(pool, x, y, z, count, spread, up) {
   for (let k = 0; k < count; k++) {
     const i = pool.head = (pool.head + 1) % pool.n;
@@ -876,6 +892,14 @@ function animate() {
         st.impact = Math.max(st.impact || 0, 0.5);
       }
     }
+    // a new chase is a new level: say so, because otherwise the only sign that it got
+    // harder is that you lose
+    if (info.level !== lastLevel) {
+      lastLevel = info.level;
+      if (badgeEl) badgeEl.textContent = 'جامعة أسيوط · مستوى ' + info.level;
+      if (info.level > 1) showLevel(info.level);
+    }
+    if (lvlEl) lvlEl.classList.toggle('show', performance.now() < lvlUntil);
     if (info.state !== lastState) {
       if (info.state === 'escaped') {
         st.dmg = Math.max(0, st.dmg - 0.35);

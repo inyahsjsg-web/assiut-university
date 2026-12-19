@@ -704,3 +704,14 @@ that drops off its mounts once the car is wrecked, and kills both headlamps past
 a flat-shaded 0x5f5b53, dark enough to read as crumpled metal rather than dirt. Checked from the chase
 camera at 844x390 with damage forced to 0.9: the boot corners and the hanging bumper are clearly visible
 where the clean car is white, 0 page errors.
+
+## Levels are announced (19 Dec, morning)
+The chase has escalated since the first build, but nothing on screen said so: the badge was a hardcoded
+"U1" and the only sign of a harder chase was that you lost. main.js now keeps the badge on
+"جامعة أسيوط · مستوى N" and, from the second chase on, drops a green card in the middle of the screen for
+1.9 s with the level and what changed (دوريتين, تلات دوريات, أربع دوريات وواحد بيقطع عليك, خمسة وبيقطعوا
+عليك). Level 1 is left out: the mission line already says what to do and the card would land under the
+loading screen. Visibility is driven by a deadline compared every frame rather than a setTimeout, so a
+slow phone cannot leave the card stuck on screen.
+Verified: badge follows the chase level; the card renders with the right text and fades after the window
+(a screenshot of the painted card at 844x390); 0 page errors.
