@@ -874,17 +874,23 @@ function animate() {
   }
   const fx = Math.sin(st.heading), fz = -Math.cos(st.heading);
   const camBack = backCam ? -1 : 1;
-  const tx = st.x - fx * 11 * camBack, tz = st.z - fz * 11 * camBack;
+  // portrait: the same vertical field of view on a tall screen sees a third as much road
+  // across, so the taxi filled the bottom of the frame and the gate came at you out of a
+  // tunnel. The camera pulls back and up in portrait instead of widening the lens, which
+  // would bend the facades.
+  const tall = window.innerHeight > window.innerWidth;
+  const camDist = tall ? 15.5 : 11, camHigh = tall ? 6.6 : 4.6, camAim = tall ? 11 : 7;
+  const tx = st.x - fx * camDist * camBack, tz = st.z - fz * camDist * camBack;
   const camY = (st.y || 0) * 0.5;
-  camPos.lerp(new THREE.Vector3(tx, 4.6 + camY, tz), Math.min(1, dt * 4));
+  camPos.lerp(new THREE.Vector3(tx, camHigh + camY, tz), Math.min(1, dt * 4));
   camera.position.copy(camPos);
-  lookAt.lerp(new THREE.Vector3(st.x + fx * 7 * camBack, 1.7 + (st.y || 0) * 0.25, st.z + fz * 7 * camBack), Math.min(1, dt * 6));
+  lookAt.lerp(new THREE.Vector3(st.x + fx * camAim * camBack, 1.7 + (st.y || 0) * 0.25, st.z + fz * camAim * camBack), Math.min(1, dt * 6));
   camera.lookAt(lookAt);
   // the lens opens a little with speed: it reads as speed on a phone screen without
   // touching the handling, and it closes again the moment the car slows
   {
     const spd = Math.abs(st.speed || 0);
-    const fovT = 62 + Math.min(1, spd / 38) * 8;
+    const fovT = (tall ? 66 : 62) + Math.min(1, spd / 38) * 8;
     if (Math.abs(camera.fov - fovT) > 0.02) {
       camera.fov += (fovT - camera.fov) * Math.min(1, dt * 2.5);
       camera.updateProjectionMatrix();

@@ -805,3 +805,12 @@ driven with a script at 844x390 (hold gas, steer at the marker) against the loca
   remembering when the chase difficulty is tuned further.
 window.__setMarker(x, z) was added for these tests (chase.setMarkerForTest): it drops the escape marker at a
 chosen point so the escape path can be driven in a few seconds instead of hoping the picked node is close.
+
+## The portrait camera (19 Dec, night)
+The chase camera kept the same vertical field of view in both orientations, so on a 390x844 phone the
+across-the-screen view was a third of the landscape one: the taxi filled the bottom quarter of the frame
+and the gate came at you down a tunnel. Portrait now pulls the camera back and up (15.5 m behind, 6.6 m
+high, aiming 11 m ahead) and opens the lens to 66 degrees; landscape is untouched at 11 m / 4.6 m / 62.
+Checked at 390x844 and 844x390: the whole gate, the avenue and the taxi are in frame in portrait, the
+mirror still sits under the mission line, the pedals and the steering circle keep their thumb positions,
+and the landscape frame is pixel-identical to before.
