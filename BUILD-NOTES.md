@@ -835,3 +835,16 @@ four or five real minutes to reach the edge, and the run ran out of time. Next s
 run to the campus edge at ts=8, sample the nearest-chaser distance for twenty seconds, and if they cannot
 close, either let a chaser leave the path inside 60 m of the player or warn and reset the taxi to the gate
 after a few seconds outside the campus polygon.
+
+## Chasers follow you off the roads (19 Dec, night)
+The chase was road-bound, and the roads stop at the campus edge, so a player who drove out into the desert
+could in principle sit there: the cars would path to the nearest road node and queue. A chaser now checks
+how far the player is from the nearest road once a frame and, past 40 m, drops the path and drives straight
+at him. Inside the campus the threshold is rarely crossed (the roads are close together), so normal chases
+are unchanged; out in open ground there is nothing to clip through.
+Tried first: making the campus polygon a wall. Dropped it - the OSM parcel polygon does not cover the gate
+area (the spawn point reads as outside it) and it is far larger than the built campus, so a wall on that
+outline would have wedged the taxi at the gate and left the desert reachable anyway.
+Verified by script: the taxi placed 119 m from the nearest road at (400,-400) is now chased in a straight
+line - nearest chaser 628 m -> 447 m, moving along the line to the player - with 0 page errors.
+window.__place(x, z, heading) was added for these tests: it drops the taxi at a chosen point with no speed.

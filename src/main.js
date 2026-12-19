@@ -258,6 +258,7 @@ if (winGo) winGo.addEventListener('click', () => {
 });
 window.__chaseFinish = () => { if (chase) chase.finish(); };
 window.__setMarker = (x, z) => { if (chase && chase.setMarkerForTest) chase.setMarkerForTest(x, z); };
+window.__place = (x, z, h) => { const s2 = carRef && carRef.state; if (!s2) return; s2.x = x; s2.z = z; s2.heading = h || 0; s2.speed = 0; };
 // being caught used to leave the player on a full-screen red overlay with no way out but
 // reloading the page. The card's button puts the same chase back on with a straight car.
 const caughtEl0 = document.getElementById('caught');

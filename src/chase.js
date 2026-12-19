@@ -243,6 +243,14 @@ export function createChase(scene, roads, opts = {}) {
 
   function update(dt, player) {
     if (state === 'chase') {
+      // how far the player is from the nearest road. Deep in open ground there is no path
+      // worth following, and a road-bound chaser would simply stop at the last node while the
+      // player sat in the desert: past 40 m they come straight at him instead.
+      let offRoadFar = false;
+      {
+        const pn = nearestNode(g, player.x, player.z);
+        if (pn >= 0) offRoadFar = Math.hypot(g.nodes[pn][0] - player.x, g.nodes[pn][1] - player.z) > 40;
+      }
       // chaser AI
       for (const c of cars) {
         c.repath -= dt;
@@ -275,7 +283,7 @@ export function createChase(scene, roads, opts = {}) {
         const pd0 = Math.hypot(player.x - c.x, player.z - c.z);
         const wp = c.path[Math.min(c.pi, c.path.length - 1)];
         tx = wp[0]; tz = wp[1];
-        if (pd0 < 30) { tx = player.x; tz = player.z; }
+        if (pd0 < 30 || offRoadFar) { tx = player.x; tz = player.z; }
         const dist = Math.hypot(tx - c.x, tz - c.z);
         const grab = Math.max(9, c.speed * 0.45);
         if (dist < grab && c.pi < c.path.length - 1) { c.pi++; }
