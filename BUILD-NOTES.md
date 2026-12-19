@@ -825,3 +825,13 @@ The button carries a ring now (a masked conic gradient written only when the per
 phone is not re-parsing a gradient every frame) that empties as the boost is used and dims the button under
 18%. Verified at 390x844 and 844x390: speed clear of the money pill and the map, nitro ring full at 100%
 and at 92% after a boost, 0 page errors.
+
+## Open: leaving the campus may break the chase (19 Dec, night, unverified)
+Driving straight up the avenue and past its north end puts the taxi in open desert with nothing to stop it
+(seen in a nitro test frame). The chasers drive on the road graph, so a player who parks well off the roads
+could in principle sit there uncatchable, and the escape ring is inside the campus, so leaving cannot win
+either - it just breaks the chase. Not confirmed yet: at 1-3 fps in the headless browser the taxi needs
+four or five real minutes to reach the edge, and the run ran out of time. Next session: script a straight
+run to the campus edge at ts=8, sample the nearest-chaser distance for twenty seconds, and if they cannot
+close, either let a chaser leave the path inside 60 m of the player or warn and reset the taxi to the gate
+after a few seconds outside the campus polygon.
