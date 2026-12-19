@@ -814,3 +814,14 @@ high, aiming 11 m ahead) and opens the lens to 66 degrees; landscape is untouche
 Checked at 390x844 and 844x390: the whole gate, the avenue and the taxi are in frame in portrait, the
 mirror still sits under the mission line, the pedals and the steering circle keep their thumb positions,
 and the landscape frame is pixel-identical to before.
+
+## The HUD in the corner, and a nitro gauge (19 Dec, night)
+Two things the phone showed that a desktop screenshot did not. The speed readout was the third item in the
+top flex row, which put it in the same corner as the money pill and the minimap: at anything above walking
+pace the number sat on top of the money. It now sits beside the badge at top left ("0 كم/س"), where nothing
+else competes for the space in either orientation.
+The boost was also invisible as a resource: the lightning button gave no sign of how much nitro was left.
+The button carries a ring now (a masked conic gradient written only when the percentage changes, so the
+phone is not re-parsing a gradient every frame) that empties as the boost is used and dims the button under
+18%. Verified at 390x844 and 844x390: speed clear of the money pill and the map, nitro ring full at 100%
+and at 92% after a boost, 0 page errors.

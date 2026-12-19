@@ -12,7 +12,12 @@
   #hud{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);padding:8px 12px;display:flex;justify-content:space-between;
     align-items:flex-start;color:#fff;font-size:13px;pointer-events:none;text-shadow:0 1px 3px #000a}
   #badge{background:#0009;border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
-  #speed{background:#0009;border-radius:8px;padding:3px 10px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+  /* the speed readout used to be the third item in the flex row, which put it in the same
+     corner as the money pill and the minimap; it lives under the map now */
+  #topL{display:flex;align-items:center;gap:6px}
+  #speed{background:#0009;border-radius:8px;padding:2px 9px;font-size:15px;font-weight:700;
+    font-variant-numeric:tabular-nums}
+  #speed::after{content:" كم/س";font-size:9px;font-weight:500;opacity:.65}
   #right{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 12px);display:flex;flex-direction:column;align-items:flex-end;gap:6px}
   #money{background:#0b2b16cc;border:1px solid #3ea05e88;color:#8ef0a8;border-radius:8px;padding:3px 10px;
     font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -44,6 +49,13 @@
   .tbtn.on{background:#ffffff5c;border-color:#ffffffcc}
   #bn{width:64px;height:64px;border-radius:50%;font-size:24px}
   #bn::before{inset:-12px;border-radius:50%}
+  /* nitro: the boost is a resource, so the lightning button carries a ring that empties
+     as it is used; it dims when there is not enough left for a burst */
+  #bn::after{content:"";position:absolute;inset:-7px;border-radius:50%;pointer-events:none;
+    background:conic-gradient(#9fe3b6 var(--n,100%), #ffffff1f 0);
+    -webkit-mask:radial-gradient(circle, transparent 0 60%, #000 62%);
+    mask:radial-gradient(circle, transparent 0 60%, #000 62%)}
+  #bn.low{opacity:.5}
   /* tilt switch: small, top left under the damage bar */
   #tilt{position:fixed;left:calc(env(safe-area-inset-left,0px) + 12px);
     top:calc(env(safe-area-inset-top,0px) + 62px);z-index:6;background:#000000a6;border:1px solid #ffffff40;
@@ -128,10 +140,10 @@
 <body>
 <canvas id="c"></canvas>
 <div id="mirror"></div>
-<div id="hud"><div><div id="badge">جامعة أسيوط · U1</div>
+<div id="hud"><div><div id="topL"><div id="badge">جامعة أسيوط · U1</div><div id="speed">0</div></div>
   <div id="dmgWrap"><i id="dmgFill"></i></div><div id="dmgLabel">حالة التاكسي</div></div>
   <div id="right"><div id="money">$0</div><canvas id="map" width="200" height="200"></canvas></div>
-  <div id="speed">0</div></div>
+</div>
 <div id="steerZone"></div>
 <div id="steerBase"><div id="steerKnob"></div></div>
 <div id="steerHint">اسحب على النص الشمال للتوجيه</div>

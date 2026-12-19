@@ -242,6 +242,8 @@ let street = null, traffic = null;
 let parked = null;
 let people = null;
 let lastState = 'chase';
+const bnEl = document.getElementById('bn');
+let lastNitro = -1;
 const missionEl = document.getElementById('mtitle');
 const badgeEl = document.getElementById('badge');
 // the run has an end: escape the last chase and the game says so instead of rolling
@@ -902,6 +904,16 @@ function animate() {
   document.getElementById('speed').textContent = Math.round(Math.abs(st.speed) * 3.6);
   const dmgFill = document.getElementById('dmgFill');
   if (dmgFill) dmgFill.style.width = Math.round((st.dmg || 0) * 100) + '%';
+  // the nitro ring: written only when the number changes by a percent, so the phone is not
+  // re-parsing a gradient sixty times a second
+  if (bnEl) {
+    const nPct = Math.round(Math.max(0, Math.min(1, st.nitro == null ? 1 : st.nitro)) * 100);
+    if (nPct !== lastNitro) {
+      lastNitro = nPct;
+      bnEl.style.setProperty('--n', nPct + '%');
+      bnEl.classList.toggle('low', nPct < 18);
+    }
+  }
   let info = null;
   if (chase) {
     info = chase.update(dt, st);
