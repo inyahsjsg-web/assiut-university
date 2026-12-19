@@ -685,3 +685,13 @@ hard squares. Next to the escape distance there is a chevron that rotates with t
 relative to the car, so the target is readable when it is behind you and off screen. The landscape mirror
 moved down 8 px so the taller mission line clears its frame. Verified at 844x390: 16 live dust particles
 at 77 km/h with the off-road flag forced on, chevron rotating, 0 page errors.
+
+## Sound (19 Dec, morning)
+There was none. src/audio.js synthesises everything with WebAudio, so there is nothing to download: an
+engine (saw plus triangle through a lowpass) whose pitch and brightness follow the speed, tyre noise on the
+tarmac, a two-tone siren that fades in with the nearest security car (silent beyond about 140 m, loudest on
+your bumper), a whoosh while the nitro is lit, a noise burst on impact and a three-note chime when you
+escape. Nothing is created until the first tap or key press, because a phone blocks audio before a gesture;
+the mute button sits under the tilt button and remembers its state in localStorage assiutSnd.
+Verified at 844x390: context 'none' before the tap and 'running' after, engine pitch 70 Hz at 27 km/h,
+siren level 0.55 with a chaser 70 m back, mute flips to 0 and persists, 0 page errors.

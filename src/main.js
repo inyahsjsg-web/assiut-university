@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { loadTextures, TEX } from './tex.js';
 import { buildWorld, AVENUE_X } from './world.js';
 import { addPaths } from './paths.js';
+import { createAudio } from './audio.js';
 import { buildGate, GATE_BOXES } from './gate.js';
 import { buildStreet } from './street.js';
 import { buildCar } from './car.js';
@@ -102,6 +103,18 @@ scene.add(sun);
 scene.add(sun.target);
 
 const input = { gas: false, brake: false, left: false, right: false, nitro: false, steerAxis: 0, tilt: false };
+
+// sound: created on the first tap, because a phone will not start audio otherwise
+const audio = createAudio();
+window.__audio = audio;
+window.addEventListener('pointerdown', () => audio.unlock());
+window.addEventListener('keydown', () => audio.unlock());
+const sndBtn = document.getElementById('snd');
+if (sndBtn) {
+  const paint = () => { sndBtn.textContent = audio.isMuted() ? '🔇' : '🔊'; sndBtn.classList.toggle('off', audio.isMuted()); };
+  paint();
+  sndBtn.addEventListener('click', () => { audio.unlock(); audio.setMuted(!audio.isMuted()); paint(); });
+}
 window.__input = input;
 
 // thumb buttons: the flag is set on the frame the finger lands, and the hit area
@@ -762,6 +775,7 @@ function animate() {
     if (hitNow && !lastHit) {
       emit(sparks, st.x + hx * 1.9, 0.6 + (st.y || 0), st.z + hz * 1.9, 9, 7, 2.4);
       smokeAcc += 4;
+      audio.hit(st.impact || 0);
     }
     lastHit = hitNow;
     if (st.dmg > 0.5 || st.broken) {
@@ -865,6 +879,7 @@ function animate() {
     if (info.state !== lastState) {
       if (info.state === 'escaped') {
         st.dmg = Math.max(0, st.dmg - 0.35);
+        audio.chime();
         window.__game.add(250 + info.level * 150);
         distEl.textContent = '+' + (250 + info.level * 150) + ' دولار';
       }
@@ -874,17 +889,18 @@ function animate() {
     caughtEl.classList.toggle('show', caught);
     missionEl.textContent = caught ? 'تم القبض عليك' : (info.state === 'escaped' ? 'هربت! مطاردة أصعب' : 'اهرب من الأمن');
   }
+  let nearest = Infinity;
+  if (info && info.cars) for (const c of info.cars) {
+    const d = Math.hypot(c[0] - st.x, c[1] - st.z);
+    if (d < nearest) nearest = d;
+  }
+  audio.update({ speed: st.speed, boosting: st.boosting, nearest, state: info ? info.state : 'chase' });
   const cf = document.getElementById('crashFlash');
   if (cf) cf.classList.toggle('on', (st.crash || 0) > 0.25);
   if ((frame++ & 1) === 0) drawMap(st.x, st.z, st.heading, info);
   renderer.render(scene, camera);
 
   // rear-view mirror strip, only while something is actually chasing close behind
-  let nearest = Infinity;
-  if (info && info.cars) for (const c of info.cars) {
-    const d = Math.hypot(c[0] - st.x, c[1] - st.z);
-    if (d < nearest) nearest = d;
-  }
   const mirrorOn = nearest < 320;   // a mirror is always there while a chase is on
   mirrorEl.classList.toggle('on', mirrorOn);
   if (mirrorOn) {
