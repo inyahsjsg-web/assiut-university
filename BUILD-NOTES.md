@@ -668,3 +668,11 @@ real openings and only lack the pier-and-band rhythm.
 The chase camera opens from 62 to 70 degrees as the car reaches top speed (measured 62 at rest, 67 at
 93 km/h) and closes again when it slows, plus a 3 cm shake while the nitro is on. It is the cheapest way
 to make speed readable on a phone screen; the handling is untouched.
+
+## Roadside planting (19 Dec, morning)
+The lawns were bare green and the road edges were empty kerb, which from the driver's seat made every
+drive between faculties look unfinished. paths.js now plants a tree every 17 m along every road, staggered
+side to side (skipped where a building, another road or a footpath is within reach), and a planted belt on
+the convex hull of the built area, two rows deep, so the lawn stops at a treeline instead of at the sand.
+The avenue gets date palms (tapered trunk, eight drooping fronds plus five upright ones) on both lawns,
+9 m tall, so the gate drive has a real allee. 1454 trees, 13 palms, all instanced: four draw calls.

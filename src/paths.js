@@ -33,6 +33,23 @@ function nearestOnRoads(roads, x, z) {
   return best ? { x: best[0], z: best[1], d: bd } : null;
 }
 
+function mergeGeos(list) {
+  const gs = list.map(g => (g.index ? g.toNonIndexed() : g));
+  let n = 0;
+  for (const g of gs) n += g.attributes.position.count;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3);
+  let o = 0;
+  for (const g of gs) {
+    pos.set(g.attributes.position.array, o * 3);
+    nor.set(g.attributes.normal.array, o * 3);
+    o += g.attributes.position.count;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  return out;
+}
+
 export function addPaths(scene, data) {
   const roads = data.roads || [];
   const builds = (data.buildings || []).filter(b => b.p && b.p.length > 2);
@@ -290,7 +307,177 @@ export function addPaths(scene, data) {
     place(lampSpots, [{ g: poleG, m: metalM }, { g: headG, m: glassM }]);
   }
 
-  window.__walkFurniture = { trees: treeSpots.length, benches: benchSpots.length, lamps: lampSpots.length };
+  // ---- roadside planting --------------------------------------------------
+  // From the driver's seat the lawns between the blocks were bare green and the
+  // road edges were empty kerb. A tree every 17 m along every road, staggered
+  // side to side, and a row of palms down the avenue: it gives the eye something
+  // to measure speed against and makes the drives between faculties read planted.
+  const nearWalk = (px, pz) => {
+    for (const w of walks) {
+      const [x1, z1] = w[0], [x2, z2] = w[1];
+      const vx = x2 - x1, vz = z2 - z1;
+      const L2 = vx * vx + vz * vz;
+      let u = L2 > 1e-6 ? ((px - x1) * vx + (pz - z1) * vz) / L2 : 0;
+      u = Math.max(0, Math.min(1, u));
+      if (Math.hypot(x1 + vx * u - px, z1 + vz * u - pz) < 2.6) return true;
+    }
+    return false;
+  };
+  const roadTrees = [];
+  for (const r of roads) {
+    const rp = r.p, half = (r.w || 3) / 2;
+    for (let i = 0; i < rp.length - 1; i++) {
+      const [x1, z1] = rp[i], [x2, z2] = rp[i + 1];
+      const L = Math.hypot(x2 - x1, z2 - z1);
+      if (L < 1e-3) continue;
+      const dx = (x2 - x1) / L, dz = (z2 - z1) / L;
+      let k = i;
+      for (let t = 8; t < L - 4; t += 17) {
+        k++;
+        const side = k % 2 ? 1 : -1;
+        const nx = dz * side, nz = -dx * side;
+        const off = half + 6.0 + ((k * 7) % 5) * 0.35;
+        const px = x1 + dx * t + nx * off, pz = z1 + dz * t + nz * off;
+        if (okSpot(px, pz) && !nearWalk(px, pz)) roadTrees.push([px, pz, (k * 2.1) % 6.283]);
+      }
+    }
+  }
+  const avRoad = roads.find(r => (r.w || 0) >= 16);
+  const avX = avRoad ? avRoad.p[0][0] : -16;
+  // palms sit on the avenue lawns, closer to the kerb than a street tree would,
+  // so they get their own clearance test instead of the 3 m road buffer
+  const okPalm = (px, pz) => {
+    for (const b of builds) if (pointInPoly(px, pz, b.p)) return false;
+    for (const r of roads) {
+      const rp = r.p;
+      for (let i = 0; i < rp.length - 1; i++) {
+        const [x1, z1] = rp[i], [x2, z2] = rp[i + 1];
+        const vx = x2 - x1, vz = z2 - z1;
+        const L2 = vx * vx + vz * vz;
+        let u = L2 > 1e-6 ? ((px - x1) * vx + (pz - z1) * vz) / L2 : 0;
+        u = Math.max(0, Math.min(1, u));
+        if (Math.hypot(x1 + vx * u - px, z1 + vz * u - pz) < (r.w || 3) / 2 + 2.6) return false;
+      }
+    }
+    return true;
+  };
+  const palmSpots = [];
+  for (let z = -8; z > -196; z -= 13) {
+    for (const s of [-1, 1]) {
+      for (const off of [12.0, 15.2]) {
+        const px = avX + s * off, pz = z + (s > 0 ? 0 : 6);
+        if (okPalm(px, pz)) { palmSpots.push([px, pz, (z * 0.7) % 6.283]); break; }
+      }
+    }
+  }
+
+  // planted belt around the built campus. The lawn stops at the desert in a hard
+  // line; a double row of trees on the built-area hull makes that edge read as a
+  // planted boundary instead of mown grass giving up.
+  const hullPts = [];
+  for (const b of builds) for (const q of b.p) hullPts.push(q);
+  hullPts.sort((a, c) => a[0] - c[0] || a[1] - c[1]);
+  const cross = (o, a, c) => (a[0] - o[0]) * (c[1] - o[1]) - (a[1] - o[1]) * (c[0] - o[0]);
+  const lower = [], upper = [];
+  for (const q of hullPts) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop();
+    lower.push(q);
+  }
+  for (let i = hullPts.length - 1; i >= 0; i--) {
+    const q = hullPts[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop();
+    upper.push(q);
+  }
+  const hull = lower.slice(0, -1).concat(upper.slice(0, -1));
+  if (hull.length > 2) {
+    let hx = 0, hz = 0;
+    for (const q of hull) { hx += q[0]; hz += q[1]; }
+    hx /= hull.length; hz /= hull.length;
+    for (let i = 0; i < hull.length; i++) {
+      const a = hull[i], c = hull[(i + 1) % hull.length];
+      const ex = c[0] - a[0], ez = c[1] - a[1];
+      const L = Math.hypot(ex, ez);
+      if (L < 4) continue;
+      const nx = ez / L, nz = -ex / L;
+      // outward normal: whichever way points away from the campus centre
+      const mx = (a[0] + c[0]) / 2 - hx, mz = (a[1] + c[1]) / 2 - hz;
+      const sgn = nx * mx + nz * mz > 0 ? 1 : -1;
+      let k = i;
+      for (let t = 4; t < L; t += 11) {
+        k++;
+        for (const off of [7, 15]) {
+          const px = a[0] + (ex / L) * t + nx * sgn * off;
+          const pz = a[1] + (ez / L) * t + nz * sgn * off;
+          if (okSpot(px, pz) && !nearWalk(px, pz)) roadTrees.push([px, pz, (k * 1.7 + off) % 6.283]);
+        }
+      }
+    }
+  }
+
+  if (roadTrees.length) {
+    const trunkG = new THREE.CylinderGeometry(0.16, 0.24, 3.4, 6); trunkG.translate(0, 1.7, 0);
+    const crownG = new THREE.IcosahedronGeometry(2.1, 0);
+    const trunkM = new THREE.MeshStandardMaterial({ color: 0x6b5138, roughness: 1 });
+    const crownM = new THREE.MeshStandardMaterial({ color: 0x4a7a34, roughness: 1, flatShading: true });
+    const trunks = new THREE.InstancedMesh(trunkG, trunkM, roadTrees.length);
+    const crowns = new THREE.InstancedMesh(crownG, crownM, roadTrees.length);
+    crowns.castShadow = true;
+    const m4 = new THREE.Matrix4(), col = new THREE.Color();
+    roadTrees.forEach(([x, z, rot], i) => {
+      const sc = 0.85 + ((i * 31) % 13) / 24;
+      m4.makeRotationY(rot); m4.setPosition(x, 0, z); m4.scale(new THREE.Vector3(sc, sc, sc));
+      trunks.setMatrixAt(i, m4);
+      const m2 = new THREE.Matrix4().makeRotationY(rot);
+      m2.setPosition(x, 3.5 * sc, z);
+      m2.scale(new THREE.Vector3(sc * 0.95, sc * 0.92, sc * 0.95));
+      crowns.setMatrixAt(i, m2);
+      col.setHSL(0.235 + ((i * 11) % 9) / 100, 0.42, 0.22 + ((i * 23) % 9) / 70);
+      crowns.setColorAt(i, col);
+    });
+    scene.add(trunks); scene.add(crowns);
+  }
+
+  if (palmSpots.length) {
+    // date palms down the avenue: a tall tapered trunk and six drooping fronds
+    const trunkG = new THREE.CylinderGeometry(0.15, 0.26, 9.2, 7); trunkG.translate(0, 4.6, 0);
+    const fronds = [];
+    for (let f = 0; f < 8; f++) {
+      const a = (f / 8) * Math.PI * 2;
+      const g = new THREE.BoxGeometry(0.26, 0.07, 3.2);
+      g.translate(0, 0, 1.6);
+      g.rotateX(-0.62);
+      g.rotateY(a);
+      g.translate(0, 9.0, 0);
+      fronds.push(g);
+    }
+    for (let f = 0; f < 5; f++) {
+      const a = (f / 5) * Math.PI * 2 + 0.6;
+      const g = new THREE.BoxGeometry(0.22, 0.06, 2.0);
+      g.translate(0, 0, 1.0);
+      g.rotateX(-0.12);
+      g.rotateY(a);
+      g.translate(0, 9.15, 0);
+      fronds.push(g);
+    }
+    const knobG = new THREE.SphereGeometry(0.4, 7, 5); knobG.translate(0, 9.0, 0);
+    fronds.push(knobG);
+    const crownG = mergeGeos(fronds);
+    const trunkM = new THREE.MeshStandardMaterial({ color: 0x8d7a5a, roughness: 1 });
+    const frondM = new THREE.MeshStandardMaterial({ color: 0x4e7f38, roughness: 0.95, flatShading: true });
+    const trunks = new THREE.InstancedMesh(trunkG, trunkM, palmSpots.length);
+    const crowns = new THREE.InstancedMesh(crownG, frondM, palmSpots.length);
+    crowns.castShadow = true;
+    const m4 = new THREE.Matrix4();
+    palmSpots.forEach(([x, z, rot], i) => {
+      const sc = 0.9 + ((i * 17) % 7) / 30;
+      m4.makeRotationY(rot); m4.setPosition(x, 0, z); m4.scale(new THREE.Vector3(sc, sc, sc));
+      trunks.setMatrixAt(i, m4);
+      crowns.setMatrixAt(i, m4);
+    });
+    scene.add(trunks); scene.add(crowns);
+  }
+
+  window.__walkFurniture = { trees: treeSpots.length + roadTrees.length, benches: benchSpots.length, lamps: lampSpots.length, palms: palmSpots.length };
 
   window.__paths = made;
   window.__walks = walks;
