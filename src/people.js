@@ -2,9 +2,29 @@ import * as THREE from 'three';
 
 // Modelled campus people: body, head, two legs, two arms. They walk between
 // points on campus, keep out of buildings, and scatter when a car comes near.
+//
+// Every walker used to be eleven separate meshes: 78 people were 858 draw calls, more
+// than half of what the frame was doing, for 650 triangles each. All eleven parts are
+// now one InstancedMesh per part (eleven draw calls in total) with per-instance colour
+// and a matrix written each frame from the same walk cycle.
 const SKIN = [0xd7a77b, 0xc08a5e, 0xe6bb95, 0xa9744a, 0xf0c9a6];
 const SHIRT = [0xdfe3ea, 0x8c2f39, 0x2f6b5f, 0xe8e2d4, 0x5a6a8f, 0xb0752f, 0x1f8fae, 0x9c4a8a, 0xf0f0f2, 0x394a6b];
 const PANTS = [0x232a3a, 0x1a1a1e, 0x33405c, 0x3a3a3a];
+const HAIR = 0x1a1410;
+
+const PART_DEFS = [
+  { n: 'torso', geo: () => new THREE.BoxGeometry(0.42, 0.6, 0.24), slot: 'shirt', pos: [0, 1.18, 0] },
+  { n: 'hips', geo: () => new THREE.BoxGeometry(0.38, 0.16, 0.22), slot: 'pants', pos: [0, 0.86, 0] },
+  { n: 'neck', geo: () => new THREE.CylinderGeometry(0.07, 0.07, 0.1, 6), slot: 'skin', pos: [0, 1.53, 0] },
+  { n: 'head', geo: () => new THREE.SphereGeometry(0.135, 12, 10), slot: 'skin', pos: [0, 1.66, 0], scl: [0.92, 1.06, 1] },
+  { n: 'hair', geo: () => new THREE.SphereGeometry(0.14, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), slot: 'hair', pos: [0, 1.68, 0] },
+  { n: 'legL', geo: () => new THREE.BoxGeometry(0.15, 0.8, 0.17), slot: 'pants', pivot: [-0.11, 0.82, 0], off: [0, -0.4, 0], limb: 'legL' },
+  { n: 'legR', geo: () => new THREE.BoxGeometry(0.15, 0.8, 0.17), slot: 'pants', pivot: [0.11, 0.82, 0], off: [0, -0.4, 0], limb: 'legR' },
+  { n: 'armL', geo: () => new THREE.BoxGeometry(0.11, 0.6, 0.13), slot: 'shirt', pivot: [-0.26, 1.44, 0], off: [0, -0.3, 0], limb: 'armL' },
+  { n: 'armR', geo: () => new THREE.BoxGeometry(0.11, 0.6, 0.13), slot: 'shirt', pivot: [0.26, 1.44, 0], off: [0, -0.3, 0], limb: 'armR' },
+  { n: 'handL', geo: () => new THREE.SphereGeometry(0.055, 8, 6), slot: 'skin', pivot: [-0.26, 1.44, 0], off: [0, -0.62, 0], limb: 'armL' },
+  { n: 'handR', geo: () => new THREE.SphereGeometry(0.055, 8, 6), slot: 'skin', pivot: [0.26, 1.44, 0], off: [0, -0.62, 0], limb: 'armR' },
+];
 
 function inPoly(x, z, poly) {
   let ins = false;
@@ -23,44 +43,39 @@ function segHitsPoly(ax, az, bx, bz, poly) {
   return false;
 }
 
-function makePerson(rnd) {
-  const g = new THREE.Group();
-  const skin = new THREE.MeshStandardMaterial({ color: SKIN[(rnd() * SKIN.length) | 0], roughness: 0.85 });
-  const shirt = new THREE.MeshStandardMaterial({ color: SHIRT[(rnd() * SHIRT.length) | 0], roughness: 0.9 });
-  const pants = new THREE.MeshStandardMaterial({ color: PANTS[(rnd() * PANTS.length) | 0], roughness: 0.95 });
-  const h = 1.62 + rnd() * 0.22;          // height
-  const scale = h / 1.72;
-
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.6, 0.24), shirt);
-  torso.position.y = 1.18; g.add(torso);
-  const hips = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 0.22), pants);
-  hips.position.y = 0.86; g.add(hips);
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 6), skin);
-  neck.position.y = 1.53; g.add(neck);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 12, 10), skin);
-  head.position.y = 1.66; head.scale.set(0.92, 1.06, 1); g.add(head);
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
-    new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 1 }));
-  hair.position.y = 1.68; g.add(hair);
-
-  const legs = [], arms = [];
-  for (const sx of [-0.11, 0.11]) {
-    const pivot = new THREE.Group(); pivot.position.set(sx, 0.82, 0);
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.8, 0.17), pants);
-    leg.position.y = -0.4; pivot.add(leg);
-    g.add(pivot); legs.push(pivot);
+function buildParts(scene, n) {
+  // one shared material: the per-instance colour carries skin, shirt and trousers
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0 });
+  const parts = [];
+  for (const d of PART_DEFS) {
+    const im = new THREE.InstancedMesh(d.geo(), mat, Math.max(n, 1));
+    im.frustumCulled = false;              // instance matrices are written each frame
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    im.count = n;
+    scene.add(im);
+    const local = new THREE.Matrix4();
+    if (!d.limb) {
+      local.compose(
+        new THREE.Vector3(d.pos[0], d.pos[1], d.pos[2]),
+        new THREE.Quaternion(),
+        new THREE.Vector3(d.scl ? d.scl[0] : 1, d.scl ? d.scl[1] : 1, d.scl ? d.scl[2] : 1),
+      );
+    }
+    parts.push({ def: d, im, local });
   }
-  for (const sx of [-0.26, 0.26]) {
-    const pivot = new THREE.Group(); pivot.position.set(sx, 1.44, 0);
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.6, 0.13), shirt);
-    arm.position.y = -0.3; pivot.add(arm);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), skin);
-    hand.position.y = -0.62; pivot.add(hand);
-    g.add(pivot); arms.push(pivot);
-  }
-  g.scale.setScalar(scale);
-  return { group: g, legs, arms };
+  return parts;
 }
+
+// scratch matrices, reused every frame
+const _root = new THREE.Matrix4();
+const _m = new THREE.Matrix4();
+const _piv = new THREE.Matrix4();
+const _rot = new THREE.Matrix4();
+const _off = new THREE.Matrix4();
+const _pos = new THREE.Vector3();
+const _quat = new THREE.Quaternion();
+const _scl = new THREE.Vector3();
+const YAXIS = new THREE.Vector3(0, 1, 0);
 
 export function createPeople(scene, opts) {
   const campus = opts.campus || [];
@@ -113,18 +128,34 @@ export function createPeople(scene, opts) {
     }
     if (!p0) p0 = freePoint(i % 5 !== 4);
     if (!p0) continue;
-    const person = makePerson(rnd);
-    person.x = p0[0]; person.z = p0[1];
-    person.heading = rnd() * Math.PI * 2;
-    person.phase = rnd() * 10;
-    person.speed = 1.15 + rnd() * 0.45;
-    person.target = null;
-    person.panic = 0;
-    person.group.position.set(person.x, 0, person.z);
-    person.group.rotation.y = person.heading;
-    scene.add(person.group);
-    people.push(person);
+    const h = 1.62 + rnd() * 0.22;          // height
+    people.push({
+      x: p0[0], z: p0[1],
+      heading: rnd() * Math.PI * 2,
+      phase: rnd() * 10,
+      speed: 1.15 + rnd() * 0.45,
+      scale: h / 1.72,
+      target: null,
+      panic: 0,
+      col: {
+        skin: SKIN[(rnd() * SKIN.length) | 0],
+        shirt: SHIRT[(rnd() * SHIRT.length) | 0],
+        pants: PANTS[(rnd() * PANTS.length) | 0],
+        hair: HAIR,
+      },
+    });
   }
+
+  const parts = buildParts(scene, people.length);
+  const c = new THREE.Color();
+  for (const part of parts) {
+    for (let i = 0; i < people.length; i++) {
+      c.setHex(people[i].col[part.def.slot]);
+      part.im.setColorAt(i, c);
+    }
+    if (part.im.instanceColor) part.im.instanceColor.needsUpdate = true;
+  }
+
   // give everyone a first target through the same picker, so a share of them are
   // heading along the paved walks from the first second instead of drifting
   for (const person of people) retarget(person);
@@ -163,8 +194,30 @@ export function createPeople(scene, opts) {
     p.target = [p.x, p.z];
   }
 
+  function writePose(i, p, legSwing, armL, armR) {
+    _quat.setFromAxisAngle(YAXIS, p.heading);
+    _pos.set(p.x, 0, p.z);
+    _scl.setScalar(p.scale);
+    _root.compose(_pos, _quat, _scl);
+    for (const part of parts) {
+      const d = part.def;
+      if (d.limb) {
+        const ang = d.limb === 'legL' ? legSwing
+          : d.limb === 'legR' ? -legSwing
+            : d.limb === 'armL' ? armL : armR;
+        _piv.makeTranslation(d.pivot[0], d.pivot[1], d.pivot[2]);
+        _rot.makeRotationX(ang);
+        _off.makeTranslation(d.off[0], d.off[1], d.off[2]);
+        part.local.multiplyMatrices(_piv, _rot).multiply(_off);
+      }
+      _m.multiplyMatrices(_root, part.local);
+      part.im.setMatrixAt(i, _m);
+    }
+  }
+
   function update(dt, threats) {
-    for (const p of people) {
+    for (let pi = 0; pi < people.length; pi++) {
+      const p = people[pi];
       let near = null, nd = Infinity;
       for (const t of threats) {
         const d = Math.hypot(t.x - p.x, t.z - p.z);
@@ -204,17 +257,21 @@ export function createPeople(scene, opts) {
 
       p.phase += dt * (p.panic > 0 ? 12 : 6.5) * (speed / 1.4);
       const swing = Math.sin(p.phase) * (p.panic > 0 ? 0.85 : 0.5);
-      p.legs[0].rotation.x = swing; p.legs[1].rotation.x = -swing;
+      let armL, armR;
       if (p.panic > 0) {
-        p.arms[0].rotation.x = -2.2 + Math.sin(p.phase) * 0.25;
-        p.arms[1].rotation.x = -2.2 - Math.sin(p.phase) * 0.25;
+        armL = -2.2 + Math.sin(p.phase) * 0.25;
+        armR = -2.2 - Math.sin(p.phase) * 0.25;
       } else {
-        p.arms[0].rotation.x = -swing * 0.8; p.arms[1].rotation.x = swing * 0.8;
+        armL = -swing * 0.8; armR = swing * 0.8;
       }
-      p.group.position.set(p.x, 0, p.z);
-      p.group.rotation.y = p.heading;
+      writePose(pi, p, swing, armL, armR);
     }
+    for (const part of parts) part.im.instanceMatrix.needsUpdate = true;
   }
 
-  return { update, get count() { return people.length; }, people };
+  // keep the first frame correct even before update() has run
+  for (let i = 0; i < people.length; i++) writePose(i, people[i], 0, 0, 0);
+  for (const part of parts) part.im.instanceMatrix.needsUpdate = true;
+
+  return { update, get count() { return people.length; }, people, parts };
 }

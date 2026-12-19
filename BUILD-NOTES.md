@@ -766,3 +766,15 @@ clearance of all four portal legs, not just the centre node, so the 17 m frame c
 pillars inside a facade.
 Verified from the gate (portal legible at 200 m through the trees) and from 40 m in front of it (solid frame,
 beam, ground ring); 0 page errors.
+
+## Pedestrians in eleven draw calls instead of 858 (19 Dec, evening)
+The 78 campus walkers were eleven meshes each - torso, hips, neck, head, hair, two legs, two arms,
+two hands - which is 858 draw calls for 650 triangles a person, more than half of everything the frame
+was submitting. Each part is now one InstancedMesh over all 78 people (eleven draw calls in total), with
+the skin/shirt/trouser colour carried per instance and a matrix written each frame from the same walk
+cycle. Limbs still swing independently: the matrix is person root x pivot x rotation x part offset.
+Scene mesh count 2409 -> 1562. Verified: 78 people, first person's torso matrix lands on their own
+position, leg and arm matrices differ from each other and change between frames (phase 2.19 -> 3.12),
+a close-up shows the same bodies with correct colours and proportions, 0 page errors.
+The point of this is the phone: fewer submissions per frame is headroom the quality governor can spend
+on resolution instead of dropping it.
