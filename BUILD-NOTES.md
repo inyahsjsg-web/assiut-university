@@ -736,3 +736,12 @@ outline. Checked up close at (161, -57) and from the air: the grid of piers and 
 1454 trees and 80 buildings unchanged, 0 page errors.
 The 16 stay on the generic path for one reason only now: their outlines are concave and splitting them
 would put two overlapping bars on an L or a U, which reads worse than following the real outline.
+
+## Desert scrub (19 Dec, afternoon)
+Outside the campus polygon the ground was a bare sheet of sand, which from the chase camera at the campus
+edge read as an empty void rather than desert. paths.js now scatters about 1500 dry scrub bushes and 500
+stones across the sand: deterministic pseudo-random positions, skipped anywhere inside the campus polygon
+or within 5 m of a road, two instanced meshes with per-instance scale and tone. No collision, nothing to
+drive into - it is horizon dressing only.
+Checked from outside the east edge at 900x520 and from the air: the sand now has vegetation and stones
+instead of a blank plane, 0 page errors.

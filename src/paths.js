@@ -477,7 +477,66 @@ export function addPaths(scene, data) {
     scene.add(trunks); scene.add(crowns);
   }
 
-  window.__walkFurniture = { trees: treeSpots.length + roadTrees.length, benches: benchSpots.length, lamps: lampSpots.length, palms: palmSpots.length };
+  // ---- desert scrub -------------------------------------------------------
+  // Outside the campus polygon the ground is bare sand, which reads as an empty sheet
+  // from the chase camera near the edge. Dry scrub and stones give it some texture
+  // without pretending anything is built out there.
+  const scrubSpots = [], rockSpots = [];
+  {
+    let hx = 0, hz = 0;
+    for (const q of hull.length ? hull : [[0, 0]]) { hx += q[0]; hz += q[1]; }
+    hx /= Math.max(1, hull.length); hz /= Math.max(1, hull.length);
+    let seed = 987654321;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    for (let i = 0; i < 12000 && scrubSpots.length + rockSpots.length < 2000; i++) {
+      const px = hx + (rnd() - 0.5) * 1500, pz = hz + (rnd() - 0.5) * 1100;
+      if (data.campus && data.campus.length > 5 && pointInPoly(px, pz, data.campus)) continue;
+      let near = false;
+      for (const r of roads) {
+        const rp = r.p;
+        for (let j = 0; j < rp.length - 1 && !near; j++) {
+          const [x1, z1] = rp[j], [x2, z2] = rp[j + 1];
+          const vx = x2 - x1, vz = z2 - z1;
+          const L2 = vx * vx + vz * vz;
+          let u = L2 > 1e-6 ? ((px - x1) * vx + (pz - z1) * vz) / L2 : 0;
+          u = Math.max(0, Math.min(1, u));
+          if (Math.hypot(x1 + vx * u - px, z1 + vz * u - pz) < (r.w || 3) / 2 + 5) near = true;
+        }
+        if (near) break;
+      }
+      if (near) continue;
+      if (rnd() < 0.74) scrubSpots.push([px, pz, rnd() * 6.283, 0.9 + rnd() * 1.6]);
+      else rockSpots.push([px, pz, rnd() * 6.283, 0.6 + rnd() * 1.2]);
+    }
+  }
+  if (scrubSpots.length) {
+    const g = new THREE.IcosahedronGeometry(0.95, 0);
+    const m = new THREE.MeshStandardMaterial({ color: 0x6d7343, roughness: 1, flatShading: true });
+    const im = new THREE.InstancedMesh(g, m, scrubSpots.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
+    scrubSpots.forEach(([x, z, rot, sc], i) => {
+      e.set(0, rot, 0); q.setFromEuler(e);
+      m4.compose(new THREE.Vector3(x, 0.35 * sc, z), q, new THREE.Vector3(sc, sc * 0.6, sc));
+      im.setMatrixAt(i, m4);
+      col.setHSL(0.19 + ((i * 13) % 7) / 120, 0.28, 0.24 + ((i * 7) % 5) / 50);
+      im.setColorAt(i, col);
+    });
+    scene.add(im);
+  }
+  if (rockSpots.length) {
+    const g = new THREE.DodecahedronGeometry(0.8, 0);
+    const m = new THREE.MeshStandardMaterial({ color: 0x9a8e79, roughness: 1, flatShading: true });
+    const im = new THREE.InstancedMesh(g, m, rockSpots.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+    rockSpots.forEach(([x, z, rot, sc], i) => {
+      e.set(0, rot, 0); q.setFromEuler(e);
+      m4.compose(new THREE.Vector3(x, 0.22 * sc, z), q, new THREE.Vector3(sc, sc * 0.55, sc * 0.9));
+      im.setMatrixAt(i, m4);
+    });
+    scene.add(im);
+  }
+
+  window.__walkFurniture = { trees: treeSpots.length + roadTrees.length, benches: benchSpots.length, lamps: lampSpots.length, palms: palmSpots.length, scrub: scrubSpots.length, rocks: rockSpots.length };
 
   window.__paths = made;
   window.__walks = walks;
