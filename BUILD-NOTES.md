@@ -778,3 +778,15 @@ position, leg and arm matrices differ from each other and change between frames 
 a close-up shows the same bodies with correct colours and proportions, 0 page errors.
 The point of this is the phone: fewer submissions per frame is headroom the quality governor can spend
 on resolution instead of dropping it.
+
+## Being caught is no longer a dead end (19 Dec, evening)
+Driving the loop by script turned up a real fault: when the security cars caught the taxi, the screen went
+full red with "تم القبض عليك" and there was nothing to press. The only way on was reloading the page. The
+red screen is now a card with one button, "حاول تاني": it clears the damage, stops the car, and starts the
+same chase again from where the taxi is standing (chase.retry keeps the level; chase.restart still sends
+you back to level 1 for the win card). Chasers respawn at their normal distance, so the retry is fair.
+Verified by script at 844x390: caught -> card with the button visible -> press -> state back to 'chase',
+level still 1, damage 0, nearest chaser 112 m, badge "مستوى 1", 0 page errors. Screenshot of the card
+checked for layout and RTL text.
+The same script run also confirmed the level-1 loop end to end: hold gas, steer at the marker, escape
+distance falls 206 -> 7 and the state turns 'escaped'.

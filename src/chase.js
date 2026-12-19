@@ -344,6 +344,9 @@ export function createChase(scene, roads, opts = {}) {
     get finalLevel() { return FINAL; },
     // a fresh run: back to the first chase, from wherever the taxi is standing
     restart(px, pz, heading) { level = 0; startChase(px, pz, heading); },
+    // caught: the same chase again from where the taxi is standing, so the player is
+    // never left on the red screen with nothing to press
+    retry(px, pz, heading) { if (level > 0) level--; startChase(px, pz, heading); },
     finish() { state = 'finished'; timer = 0; if (markerMesh) markerMesh.visible = false; },
   };
 }

@@ -255,6 +255,20 @@ if (winGo) winGo.addEventListener('click', () => {
   if (chase) chase.restart(window.__st ? window.__st.x : AVENUE_X, window.__st ? window.__st.z : 30, window.__st ? window.__st.heading : 0);
 });
 window.__chaseFinish = () => { if (chase) chase.finish(); };
+// being caught used to leave the player on a full-screen red overlay with no way out but
+// reloading the page. The card's button puts the same chase back on with a straight car.
+const caughtEl0 = document.getElementById('caught');
+const caughtGo = document.getElementById('caughtGo');
+function retryLevel() {
+  const st = window.__st;
+  if (caughtEl0) caughtEl0.classList.remove('show');
+  if (carRef && carRef.state) {
+    carRef.state.dmg = 0; carRef.state.broken = false; carRef.state.crash = 0; carRef.state.speed = 0;
+  }
+  if (chase && st) chase.retry(st.x, st.z, st.heading);
+}
+if (caughtGo) caughtGo.addEventListener('click', retryLevel);
+window.__retryLevel = retryLevel;
 // a new chase is a new level: say so for two seconds, because otherwise the only sign
 // that it got harder is that you lose. Level 1 is left out - the mission line already
 // says what to do, and the banner would land under the loading card.
