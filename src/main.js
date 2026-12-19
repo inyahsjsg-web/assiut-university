@@ -243,6 +243,17 @@ let people = null;
 let lastState = 'chase';
 const missionEl = document.getElementById('mtitle');
 const badgeEl = document.getElementById('badge');
+// the run has an end: escape the last chase and the game says so instead of rolling
+// into an identical seventh chase
+const winEl = document.getElementById('win');
+const winGo = document.getElementById('winGo');
+if (winGo) winGo.addEventListener('click', () => {
+  winEl.classList.remove('show');
+  winShown = false;
+  lastLevel = 0;
+  if (chase) chase.restart(window.__st ? window.__st.x : AVENUE_X, window.__st ? window.__st.z : 30, window.__st ? window.__st.heading : 0);
+});
+window.__chaseFinish = () => { if (chase) chase.finish(); };
 // a new chase is a new level: say so for two seconds, because otherwise the only sign
 // that it got harder is that you lose. Level 1 is left out - the mission line already
 // says what to do, and the banner would land under the loading card.
@@ -724,7 +735,7 @@ function offRoadDist(x, z) {
   }
   return best;
 }
-let lastHit = false, smokeAcc = 0, lastPlayer = null, lastLevel = 0;
+let lastHit = false, smokeAcc = 0, lastPlayer = null, lastLevel = 0, winShown = false;
 function emit(pool, x, y, z, count, spread, up) {
   for (let k = 0; k < count; k++) {
     const i = pool.head = (pool.head + 1) % pool.n;
@@ -908,6 +919,15 @@ function animate() {
         distEl.textContent = '+' + (250 + info.level * 150) + ' دولار';
       }
       lastState = info.state;
+    }
+    if (info.state === 'finished' && !winShown) {
+      winShown = true;
+      const money = document.getElementById('money');
+      document.getElementById('winMoney').textContent = money ? money.textContent : '';
+      document.getElementById('win').classList.add('show');
+      if (lvlEl) lvlEl.classList.remove('show');
+      if (badgeEl) badgeEl.textContent = 'جامعة أسيوط · خلصت';
+      audio.chime();
     }
     const caught = info.state === 'caught';
     caughtEl.classList.toggle('show', caught);

@@ -68,6 +68,16 @@
   #lvlUp.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
   #lvlN{font-size:20px;font-weight:800;letter-spacing:.5px}
   #lvlNote{font-size:12px;color:#9fe3b6}
+  #win{position:fixed;inset:0;z-index:14;display:none;align-items:center;justify-content:center;
+    background:#04120bd0;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  #win.show{display:flex}
+  #winCard{width:min(84vw,330px);text-align:center;background:#0c1a12f7;border:1px solid #35e07a66;
+    border-radius:18px;padding:20px 18px 16px;color:#eafff2;box-shadow:0 14px 44px #000a}
+  #winCard h2{margin:0 0 6px;font-size:20px;font-weight:800}
+  #winSub{font-size:13px;color:#a9c6b6;line-height:1.5}
+  #winMoney{margin:10px 0 4px;font-size:26px;font-weight:800;color:#9fe3b6;font-variant-numeric:tabular-nums}
+  #winGo{margin-top:8px;width:100%;padding:13px;border-radius:13px;border:0;font-family:inherit;
+    font-size:16px;font-weight:800;background:#2f9e58;color:#fff}
   /* first-run card: the three things a new player has to know, shown once */
   #intro{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
     background:#070a0ecc;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
@@ -128,6 +138,7 @@
 <div id="mission"><div id="mtitle">اهرب من الأمن</div><div id="mdist"><span id="mArrow"></span><span id="mText">—</span></div></div>
 <div id="crashFlash"></div>
 <div id="caught">تم القبض عليك</div>
+<div id="win"><div id="winCard"><h2>خلصت المطاردات</h2><div id="winSub">هربت من ست مطاردات في جامعة أسيوط</div><div id="winMoney">$0</div><button id="winGo">العب تاني</button></div></div>
 <div id="lvlUp"><b id="lvlN">المستوى 2</b><span id="lvlNote">دوريتين</span></div>
 <div id="intro" class="off"><div id="introCard">
   <h2>إزاي تلعب</h2>

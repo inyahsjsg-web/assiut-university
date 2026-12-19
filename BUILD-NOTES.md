@@ -715,3 +715,13 @@ loading screen. Visibility is driven by a deadline compared every frame rather t
 slow phone cannot leave the card stuck on screen.
 Verified: badge follows the chase level; the card renders with the right text and fades after the window
 (a screenshot of the painted card at 844x390); 0 page errors.
+
+## The run has an ending (19 Dec, late morning)
+Escaping used to roll straight into the next chase forever, so the game had no finish line. chase.js now
+carries FINAL = 6: escaping the sixth chase sets state 'finished' instead of 'escaped', the chasers stop and
+the escape marker is hidden, and main.js shows a card over a blurred scene with the money earned and a
+"العب تاني" button. The button calls chase.restart(x, z, heading), which puts the level back to 1 from
+wherever the taxi is standing and clears the badge. window.__chaseFinish() exists so the card can be
+checked without playing six chases.
+Verified at 844x390: card shows with the money and the badge reads "جامعة أسيوط · خلصت"; pressing the
+button hides the card, returns the state to 'chase' and the badge to "مستوى 1"; 0 page errors.

@@ -141,7 +141,8 @@ export function createChase(scene, roads, opts = {}) {
   let marker = null;
   let markerMesh = null;
   let level = 0;
-  let state = 'chase';       // chase | caught | escaped
+  const FINAL = opts.levels || 6;   // the last chase: escaping it ends the run
+  let state = 'chase';       // chase | caught | escaped | finished
   let timer = 0;
   let escapedFor = 0;
 
@@ -316,15 +317,27 @@ export function createChase(scene, roads, opts = {}) {
         let near = false;
         for (const c of cars) if (Math.hypot(c.x - player.x, c.z - player.z) < gap) near = true;
         if (dm < 16 && !near) escapedFor += dt; else escapedFor = Math.max(0, escapedFor - dt * 2);
-        if (escapedFor > dwell) { state = 'escaped'; timer = 0; if (markerMesh) markerMesh.visible = false; }
+        if (escapedFor > dwell) {
+          state = level >= FINAL ? 'finished' : 'escaped';
+          timer = 0;
+          if (markerMesh) markerMesh.visible = false;
+        }
       }
     } else {
       timer += dt;
-      if (timer > 2.2) startChase(player.x, player.z, player.heading);
+      if (timer > 2.2 && level < FINAL) startChase(player.x, player.z, player.heading);
     }
     return { state, level, marker, cars: cars.map(c => [c.x, c.z]), dbg: cars.map(c => [Math.round(c.x), Math.round(c.z), +c.speed.toFixed(1), +c.heading.toFixed(2), c.path ? c.path.length : -1, c.pi, c.path && c.path[c.pi] ? [Math.round(c.path[c.pi][0]), Math.round(c.path[c.pi][1])] : null]) };
   }
 
   startChase(startPos[0], startPos[1], 0);
-  return { update, get level() { return level; }, get state() { return state; } };
+  return {
+    update,
+    get level() { return level; },
+    get state() { return state; },
+    get finalLevel() { return FINAL; },
+    // a fresh run: back to the first chase, from wherever the taxi is standing
+    restart(px, pz, heading) { level = 0; startChase(px, pz, heading); },
+    finish() { state = 'finished'; timer = 0; if (markerMesh) markerMesh.visible = false; },
+  };
 }
