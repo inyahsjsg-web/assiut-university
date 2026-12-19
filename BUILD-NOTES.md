@@ -790,3 +790,18 @@ level still 1, damage 0, nearest chaser 112 m, badge "مستوى 1", 0 page erro
 checked for layout and RTL text.
 The same script run also confirmed the level-1 loop end to end: hold gas, steer at the marker, escape
 distance falls 206 -> 7 and the state turns 'escaped'.
+
+## The chase loop, driven end to end by script (19 Dec, evening)
+The controls and the escape/caught paths were only ever tested a piece at a time, so the whole loop was
+driven with a script at 844x390 (hold gas, steer at the marker) against the local build:
+- level 1 to escape: escape distance falls 206 -> 7 m, state turns 'escaped', the mission line reads
+  "هربت! مطاردة أصعب", and 2.2 s later the next chase starts with the badge on "مستوى 2", the level card
+  up and the marker re-picked 219 m out. Money carries over ($400 after the first escape).
+- caught: the cars do close when the taxi crashes (dmg 0.31 -> 0.63, speed killed, chasers at 1 m) and the
+  run stops at 'caught'. The retry card now puts the same chase back on.
+- a steering script that drives straight at the marker across the lawns gets caught about two runs in
+  three, because it hits trees and walls and loses its speed; along the avenue it escapes. That is the
+  intended tension, but it says the lawns near the avenue are dense enough to punish a blind line - worth
+  remembering when the chase difficulty is tuned further.
+window.__setMarker(x, z) was added for these tests (chase.setMarkerForTest): it drops the escape marker at a
+chosen point so the escape path can be driven in a few seconds instead of hoping the picked node is close.

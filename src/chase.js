@@ -348,5 +348,8 @@ export function createChase(scene, roads, opts = {}) {
     // never left on the red screen with nothing to press
     retry(px, pz, heading) { if (level > 0) level--; startChase(px, pz, heading); },
     finish() { state = 'finished'; timer = 0; if (markerMesh) markerMesh.visible = false; },
+    // debug only: drop the escape marker at a chosen point so the escape -> next chase
+    // path can be driven in a test instead of hoping the picked node is reachable
+    setMarkerForTest(x, z) { setMarker([x, z]); },
   };
 }
