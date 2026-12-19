@@ -650,3 +650,9 @@ rotY is the negated OBB angle: local X maps to (cos r, -sin r) in (x, z), valida
 existing entries before use. Checked by raycasting down at all 13 centroids: a roof at y = 11.0 m in
 every case, so no footprint is left empty. window.__THREE is exposed for that kind of check.
 Remaining generic: 30, all concave outlines that need splitting into wings first.
+
+## 14 more bespoke fronts (19 Dec, early)
+The near-rectangle blocks (OBB fill 0.93 and up) are converted the same way: 14 entries appended to
+rectBlocks in main.js and their centroids to MODELLED_C in world.js. Raycast check: a roof at 11-11.9 m
+at all 14 centroids. Remaining generic: 16, all with fill 0.5-0.86, i.e. concave outlines that need
+splitting into two wings along the long axis before they can take a banded front.
