@@ -745,3 +745,14 @@ or within 5 m of a road, two instanced meshes with per-instance scale and tone. 
 drive into - it is horizon dressing only.
 Checked from outside the east edge at 900x520 and from the air: the sand now has vegetation and stones
 instead of a blank plane, 0 page errors.
+
+## Traffic on the street (19 Dec, evening)
+The street outside the gate had shopfronts, parked cars and pedestrians but nothing moving, so the first
+thing the player sees was a still photograph. src/traffic.js runs eight saloons both ways in two lanes
+(z 36.3 and 43.7), wrapping at x -290 and 290, at 9-13 m/s with per-car cruise speed. They brake to a stop
+when the player is in their lane ahead within 22 m and slow when the player is crossing in front, which is
+what keeps them from driving through the taxi; they are scenery, not obstacles, and they never chase.
+Scenery (street, traffic) now updates before the free-camera branch as well, so a still frame shows them
+where they actually are.
+Verified: eight cars, positions advancing between samples, speeds 9.1-12.6 m/s, a car visible crossing the
+street in front of the gate, 0 page errors.

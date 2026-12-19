@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { loadTextures, TEX } from './tex.js';
 import { buildWorld, AVENUE_X } from './world.js';
 import { addPaths } from './paths.js';
+import { buildTraffic } from './traffic.js';
 import { createAudio } from './audio.js';
 import { buildGate, GATE_BOXES } from './gate.js';
 import { buildStreet } from './street.js';
@@ -237,7 +238,7 @@ window.addEventListener('keyup', e => {
 
 let carRef = null;
 let chase = null;
-let street = null;
+let street = null, traffic = null;
 let parked = null;
 let people = null;
 let lastState = 'chase';
@@ -591,6 +592,7 @@ async function start() {
   window.__bumps = bumps;
   const bpolys = data.buildings.map(b => b.p).filter(p => p && p.length > 2);
   street = buildStreet(scene, data);
+  traffic = buildTraffic(scene, { z: 40, from: -290, to: 290 });
   parked = buildParkedCars(scene, { x: AVENUE_X });
   const gateBoxes = GATE_BOXES.map(b => [b[0] + AVENUE_X, b[1], b[2] + AVENUE_X, b[3]]);
   const streetBoxes = (street.footprints || []).concat(parked.boxes, gateBoxes);
@@ -844,6 +846,10 @@ function animate() {
     window.__offRoad = offRoad; window.__dust = dustPuff.life.filter(v => v > 0).length;
     window.__offRoadAt = offRoadDist;
   }
+  // scenery keeps moving in the free camera too, so a still frame shows traffic and
+  // pedestrians where they actually are rather than frozen at their start positions
+  if (street) street.update(dt);
+  if (traffic) { traffic.update(dt, st); window.__traffic = traffic; }
   if (freeCam) {
     camera.position.set(freeCam[0], freeCam[1], freeCam[2]);
     camera.lookAt(freeCam[3], freeCam[4], freeCam[5]);
@@ -876,7 +882,6 @@ function animate() {
   const dmgFill = document.getElementById('dmgFill');
   if (dmgFill) dmgFill.style.width = Math.round((st.dmg || 0) * 100) + '%';
   let info = null;
-  if (street) street.update(dt);
   if (chase) {
     info = chase.update(dt, st);
     window.__chaseInfo = info; window.__st = st; window.__scene = scene;
