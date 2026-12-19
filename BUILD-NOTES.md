@@ -676,3 +676,12 @@ side to side (skipped where a building, another road or a footpath is within rea
 the convex hull of the built area, two rows deep, so the lawn stops at a treeline instead of at the sand.
 The avenue gets date palms (tapered trunk, eight drooping fronds plus five upright ones) on both lawns,
 9 m tall, so the gate drive has a real allee. 1454 trees, 13 palms, all instanced: four draw calls.
+
+## Off-road dust and a compass chevron (19 Dec, morning)
+Two things a phone player could not read before. Driving onto the lawns now throws a pale dust cloud
+behind the wheels (the car's distance to the nearest kerb is measured against every road segment, so the
+emission follows the real road edges), and the particle pools use a soft round canvas sprite instead of
+hard squares. Next to the escape distance there is a chevron that rotates with the bearing to the marker
+relative to the car, so the target is readable when it is behind you and off screen. The landscape mirror
+moved down 8 px so the taller mission line clears its frame. Verified at 844x390: 16 live dust particles
+at 77 km/h with the off-road flag forced on, chevron rotating, 0 page errors.

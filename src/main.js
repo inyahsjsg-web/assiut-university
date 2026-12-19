@@ -48,7 +48,7 @@ const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerH
 const mirrorCam = new THREE.PerspectiveCamera(48, 3, 0.4, 4000);
 // a rear-view mirror, not a second window: a narrow strip at the top edge, one sixth
 // of the screen wide, centred under the mission line
-const MIR_LAND = { x: 0.4165, w: 0.167, top: 58, h: 46 };
+const MIR_LAND = { x: 0.4165, w: 0.167, top: 66, h: 46 };
 // portrait: the top row already holds the badge and the money/minimap column, so the
 // mission line drops to 34 px and the mirror sits under it, centred, a little larger
 const MIR_PORT = { x: 0.39, w: 0.22, top: 92, h: 56 };
@@ -229,7 +229,8 @@ let parked = null;
 let people = null;
 let lastState = 'chase';
 const missionEl = document.getElementById('mtitle');
-const distEl = document.getElementById('mdist');
+const distEl = document.getElementById('mText');
+const arrowEl = document.getElementById('mArrow');
 const caughtEl = document.getElementById('caught');
 
 
@@ -643,6 +644,23 @@ let frame = 0;
 const camPos = new THREE.Vector3(0, 4.6, 44);
 const lookAt = new THREE.Vector3(0, 1.5, 20);
 
+// a soft round sprite for the point pools: without a map every particle is a hard
+// square, which reads as paper scraps rather than dust or smoke
+const softDot = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.45, 'rgba(255,255,255,0.72)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.needsUpdate = true;
+  return t;
+})();
+
 // impact sparks and breakdown smoke, two small recycled point pools
 function makePool(n, color, size, grav) {
   const pos = new Float32Array(n * 3).fill(-9999);
@@ -650,7 +668,7 @@ function makePool(n, color, size, grav) {
   const life = new Float32Array(n);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const mat = new THREE.PointsMaterial({ color, size, transparent: true, opacity: 0,
+  const mat = new THREE.PointsMaterial({ color, size, map: softDot, transparent: true, opacity: 0,
     depthWrite: false, sizeAttenuation: true });
   const pts = new THREE.Points(geo, mat);
   pts.frustumCulled = false;
@@ -660,6 +678,23 @@ function makePool(n, color, size, grav) {
 const sparks = makePool(80, 0xffc06a, 0.30, -16);
 const smokePuff = makePool(70, 0x9c9c9c, 0.85, 1.3);
 smokePuff.base = 0.5;
+const dustPuff = makePool(90, 0xd8c49c, 1.15, 1.1);
+dustPuff.base = 0.38;
+let dustAcc = 0, offRoad = false, roadSegs = null;
+// how far the car is from the nearest kerb: negative means on the tarmac
+function offRoadDist(x, z) {
+  let best = Infinity;
+  for (const s of roadSegs) {
+    const [x1, z1, x2, z2, hw] = s;
+    const vx = x2 - x1, vz = z2 - z1;
+    const L2 = vx * vx + vz * vz;
+    let u = L2 > 1e-6 ? ((x - x1) * vx + (z - z1) * vz) / L2 : 0;
+    u = u < 0 ? 0 : u > 1 ? 1 : u;
+    const d = Math.hypot(x1 + vx * u - x, z1 + vz * u - z) - hw;
+    if (d < best) best = d;
+  }
+  return best;
+}
 let lastHit = false, smokeAcc = 0, lastPlayer = null;
 function emit(pool, x, y, z, count, spread, up) {
   for (let k = 0; k < count; k++) {
@@ -738,8 +773,35 @@ function animate() {
     } else {
       smokeAcc = Math.min(smokeAcc, 0);
     }
-    stepPool(sparks, dt); stepPool(smokePuff, dt);
+    // off-road: the lawns throw up a pale dust cloud behind the wheels, which is
+    // also the only cue that says "you are not on the road" without a pop-up
+    if (!roadSegs && window.__roads) {
+      roadSegs = [];
+      for (const r of window.__roads) {
+        for (let i = 0; i < r.p.length - 1; i++) {
+          const [x1, z1] = r.p[i], [x2, z2] = r.p[i + 1];
+          roadSegs.push([x1, z1, x2, z2, (r.w || 3) / 2]);
+        }
+      }
+    }
+    if (roadSegs && (frame & 3) === 0) offRoad = offRoadDist(st.x, st.z) > 0.7 || qs.get('dust') === '1';
+    const spdAbs = Math.abs(st.speed || 0);
+    if (offRoad && spdAbs > 4 && !st.air) {
+      dustAcc += dt * Math.min(34, spdAbs * 1.5);
+      while (dustAcc >= 1) {
+        const side = Math.random() < 0.5 ? -1 : 1;
+        emit(dustPuff, st.x - hx * 1.4 + hz * side * 0.9, 0.22 + (st.y || 0), st.z - hz * 1.4 - hx * side * 0.9, 1, 1.7, 1.0);
+        dustAcc -= 1;
+      }
+    } else dustAcc = 0;
+    if ((st.land || 0) > 0.3) {
+      emit(dustPuff, st.x, 0.2, st.z, 6, 3.2, 0.8);
+      st.land = 0;
+    }
+    stepPool(sparks, dt); stepPool(smokePuff, dt); stepPool(dustPuff, dt);
     window.__parts = [sparks.life.filter(v => v > 0).length, smokePuff.life.filter(v => v > 0).length, +smokeAcc.toFixed(2), +dt.toFixed(3)];
+    window.__offRoad = offRoad; window.__dust = dustPuff.life.filter(v => v > 0).length;
+    window.__offRoadAt = offRoadDist;
   }
   if (freeCam) {
     camera.position.set(freeCam[0], freeCam[1], freeCam[2]);
@@ -781,6 +843,14 @@ function animate() {
     if (info.marker) {
       const d = Math.hypot(info.marker[0] - st.x, info.marker[1] - st.z);
       distEl.textContent = Math.round(d) + ' م للهروب';
+      // a compass chevron next to the distance: up is straight ahead, so the target
+      // is readable even when it is behind the car and off the screen
+      if (arrowEl) {
+        let rel = Math.atan2(info.marker[0] - st.x, -(info.marker[1] - st.z)) - st.heading;
+        while (rel > Math.PI) rel -= Math.PI * 2;
+        while (rel < -Math.PI) rel += Math.PI * 2;
+        arrowEl.style.transform = 'rotate(' + Math.round(rel * 57.2958) + 'deg)';
+      }
     }
     // a security car on your bumper costs bodywork, not just distance
     if (info.state === 'chase') {
