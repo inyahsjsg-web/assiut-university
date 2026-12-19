@@ -848,3 +848,12 @@ outline would have wedged the taxi at the gate and left the desert reachable any
 Verified by script: the taxi placed 119 m from the nearest road at (400,-400) is now chased in a straight
 line - nearest chaser 628 m -> 447 m, moving along the line to the player - with 0 page errors.
 window.__place(x, z, heading) was added for these tests: it drops the taxi at a chosen point with no speed.
+
+## The whole run, six chases, driven by script (20 Dec, night)
+Every level was escaped in turn by dropping the marker on the taxi (window.__setMarker) and letting the
+escape fire: level 1 (1 car) $400, level 2 (2) $950, level 3 (3) $1650, level 4 (4) $2500, level 5 (5)
+$3500, level 6 (5) -> state 'finished', the win card up with $3500 and the badge on "خلصت". Pressing
+"العب تاني" hides the card and puts the run back to level 1 with the badge on "مستوى 1" and the marker
+re-picked, all within a second, 0 page errors.
+So the escalation is real (a car per level up to five, then the cut-off and the wider escape gap do the
+rest), the money adds up, and neither end of the run is a dead end.
