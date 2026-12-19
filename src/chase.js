@@ -147,7 +147,9 @@ export function createChase(scene, roads, opts = {}) {
   let escapedFor = 0;
 
   const markerMat = new THREE.MeshBasicMaterial({ color: 0x35e07a, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
-  const beamMat = new THREE.MeshBasicMaterial({ color: 0x35e07a, transparent: true, opacity: 0.13, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+  // the beam used to be additive, which turned it white against the sky and read as a glitch from
+  // across campus; solid green with soft edges reads as a beacon at any distance
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0x18c46a, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
 
   // the escape marker is always put in front of the player: a target 50 degrees off
   // the bonnet reads as "turn around, drive into the boundary wall", especially at the
@@ -162,6 +164,10 @@ export function createChase(scene, roads, opts = {}) {
       if (!g.wide[i]) continue;
       if (d < minD || !onCampus(x, z)) continue;
       if (bverts.length && clearance(x, z) < 15) continue;
+      // the portal is 17 m wide: keep its four legs out of the walls too, or it ends up
+      // half buried in a facade with its pillars inside the building
+      if (bverts.length && (clearance(x - 8, z - 8) < 9 || clearance(x + 8, z - 8) < 9 ||
+                            clearance(x - 8, z + 8) < 9 || clearance(x + 8, z + 8) < 9)) continue;
       const err = Math.abs(d - want);
       if (err < anyErr) { anyErr = err; anyBest = [x, z]; }
       let diff = Math.atan2(x - fromX, -(z - fromZ)) - (heading || 0);
@@ -179,10 +185,10 @@ export function createChase(scene, roads, opts = {}) {
       markerMesh = new THREE.Group();
       const ring = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 0.3, 24, 1, true), markerMat);
       ring.position.y = 0.15; markerMesh.add(ring);
-      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.4, 26, 12, 1, true), beamMat);
-      beam.position.y = 13; markerMesh.add(beam);
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.5, 22, 12, 1, true), beamMat);
+      beam.position.y = 11; markerMesh.add(beam);
       // a square portal so the exit is obvious from the road
-      const portalMat = new THREE.MeshStandardMaterial({ color: 0x1d7a4a, emissive: 0x2fbf74, emissiveIntensity: 0.8, roughness: 0.5 });
+      const portalMat = new THREE.MeshStandardMaterial({ color: 0x12603a, emissive: 0x25c878, emissiveIntensity: 0.45, roughness: 0.55 });
       for (const [px, pz] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]) {
         const pil = new THREE.Mesh(new THREE.BoxGeometry(1.0, 9.5, 1.0), portalMat);
         pil.position.set(px, 4.75, pz); pil.castShadow = true; markerMesh.add(pil);

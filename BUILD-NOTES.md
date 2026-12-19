@@ -756,3 +756,13 @@ Scenery (street, traffic) now updates before the free-camera branch as well, so 
 where they actually are.
 Verified: eight cars, positions advancing between samples, speeds 9.1-12.6 m/s, a car visible crossing the
 street in front of the gate, 0 page errors.
+
+## The escape portal reads as a portal (19 Dec, evening)
+From the gate the escape marker was a pale washed-out streak against the sky: its beam used additive
+blending, which over a bright sky turns white, so at 200 m it looked like a rendering glitch rather than a
+target. The beam is now solid 0x18c46a at 0.42 opacity, 22 m tall and slightly tapered, and the portal
+frame is darker with less emissive so it reads as built rather than glowing. pickMarker also now checks the
+clearance of all four portal legs, not just the centre node, so the 17 m frame cannot be picked with two
+pillars inside a facade.
+Verified from the gate (portal legible at 200 m through the trees) and from 40 m in front of it (solid frame,
+beam, ground ring); 0 page errors.
