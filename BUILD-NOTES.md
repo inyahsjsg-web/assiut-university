@@ -663,3 +663,8 @@ wings along the long axis, and two overlapping bars on a concave footprint read 
 treatment, which already follows the exact outline with recessed glass, reveal jambs, sills and mullions.
 Bespoke coverage is now 64 of 80 buildings (71 including the named faculties); the remaining 16 keep
 real openings and only lack the pier-and-band rhythm.
+
+## Speed lens (19 Dec, early)
+The chase camera opens from 62 to 70 degrees as the car reaches top speed (measured 62 at rest, 67 at
+93 km/h) and closes again when it slows, plus a 3 cm shake while the nitro is on. It is the cheapest way
+to make speed readable on a phone screen; the handling is untouched.

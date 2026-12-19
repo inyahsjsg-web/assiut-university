@@ -756,6 +756,17 @@ function animate() {
   camera.position.copy(camPos);
   lookAt.lerp(new THREE.Vector3(st.x + fx * 7 * camBack, 1.7 + (st.y || 0) * 0.25, st.z + fz * 7 * camBack), Math.min(1, dt * 6));
   camera.lookAt(lookAt);
+  // the lens opens a little with speed: it reads as speed on a phone screen without
+  // touching the handling, and it closes again the moment the car slows
+  {
+    const spd = Math.abs(st.speed || 0);
+    const fovT = 62 + Math.min(1, spd / 38) * 8;
+    if (Math.abs(camera.fov - fovT) > 0.02) {
+      camera.fov += (fovT - camera.fov) * Math.min(1, dt * 2.5);
+      camera.updateProjectionMatrix();
+    }
+    if (st.boosting) camera.position.y += Math.sin(performance.now() * 0.045) * 0.035;
+  }
   sun.target.position.set(st.x, 0, st.z);
   sun.position.set(st.x - 140, 170, st.z + 110);
   document.getElementById('speed').textContent = Math.round(Math.abs(st.speed) * 3.6);
