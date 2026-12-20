@@ -875,3 +875,10 @@ chase camera they read as a plain black wedge in the road, so a player never kne
 slope now carries three yellow chevrons on a transparent plane laid on the slope surface (canvas texture,
 one per ramp, no new material per frame). Verified from the driver's seat at 93 km/h and from a low side
 camera: the chevrons sit flat on the slope and point up it, 0 page errors.
+
+## The tilt switch says when it cannot work (20 Dec, morning)
+Turning on tilt steering asks the phone for motion permission (iOS needs an explicit yes). If the phone
+said no, or has no sensor, the button simply did nothing, which reads as a broken button. It now says
+"الإمالة مش متاحة" for two seconds and goes back to "تحكم: لمس". Verified with the permission stubbed to
+denied (message shows, tilt stays off, text returns) and with it allowed (button toggles to "تحكم: إمالة",
+the steering circle dims to 0.18, tapping again restores it), 0 page errors.

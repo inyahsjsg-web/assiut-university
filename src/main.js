@@ -208,7 +208,11 @@ async function tiltAllowed() {
 if (tiltBtn) {
   tiltBtn.addEventListener('click', async () => {
     if (input.tilt) { setTilt(false); return; }
-    if (await tiltAllowed()) setTilt(true);
+    if (await tiltAllowed()) { setTilt(true); return; }
+    // no sensor, or the phone said no: say so instead of leaving a button that does nothing
+    const was = tiltBtn.textContent;
+    tiltBtn.textContent = 'الإمالة مش متاحة';
+    setTimeout(() => { if (!input.tilt) tiltBtn.textContent = was; }, 2200);
   });
   try { if (localStorage.getItem('assiutTilt') === '1') setTilt(true); } catch (_) {}
 }
