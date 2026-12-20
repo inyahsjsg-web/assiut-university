@@ -897,3 +897,16 @@ tarmac: driving out of the gate and turning round showed a row of buildings in a
 forecourt now (304 m by 20.6 m, one box, plus a kerb at the road edge), so the shops sit on a pavement with
 the parked cars on it. Verified from two angles on the street: pavement, kerb, parked cars and the signs
 read as a street, 0 page errors.
+
+## Chase tuning: level 1 is a teaching chase (20 Dec, evening)
+Two numbers were working against a first-time player. The level-1 car topped out at 26.6 m/s against the
+taxi's 26, so even a clean run was a losing race unless nitro was spent, and the spawn ring (55-120 m) put
+the cars where they could never threaten. Now:
+- chaser top speed is 25.4 + min(level-1, 4) * 2.2: level 1 sits just under the taxi, so a clean run wins
+  on gas alone; level 2 is 27.6, level 3 29.8, level 4 32, level 5+ 34.2 against the taxi's 26 and its
+  40 m/s nitro, so from level 2 the boost is the way out.
+- the spawn ring tightens with the level (59-105 m at level 1 down to 44-70 m at level 6).
+Verified by script at 844x390: level 1 and level 2 both escaped on gas alone (nearest chaser 45 m and 88 m
+at the ring), and a stationary taxi is caught in 4.1 s of sim at level 1 - stopping is still fatal.
+Worth knowing: chasers follow the road graph and the player cuts straight across, so on a clean line they
+lose ground whatever their top speed; the pressure comes when the player crashes or slows.

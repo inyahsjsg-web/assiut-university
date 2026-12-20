@@ -211,11 +211,13 @@ export function createChase(scene, roads, opts = {}) {
     for (const c of cars) scene.remove(c.group);
     cars.length = 0;
     const fx = Math.sin(heading), fz = -Math.cos(heading);
+    const spawnMin = Math.max(38, 62 - level * 3), spawnMax = Math.max(64, 112 - level * 7);
     const cands = [];
     for (let i = 0; i < g.nodes.length; i += 2) {
       const [x, z] = g.nodes[i];
       const d = Math.hypot(x - px, z - pz);
-      if (d < 55 || d > 120) continue;
+      // the ring they spawn in tightens with the level, so later chases start closer
+      if (d < spawnMin || d > spawnMax) continue;
       const dot = ((x - px) * fx + (z - pz) * fz) / d;
       cands.push([x, z, dot + Math.random() * 0.4]);
     }
@@ -297,7 +299,10 @@ export function createChase(scene, roads, opts = {}) {
         // player who spends nitro can always break away. Past level 4 the pressure comes
         // from more cars, the cut-off car and the wider escape gap, not from raw speed -
         // an uncapped ramp made level 5+ a pure loss for anyone without perfect lines.
-        let maxS = 26.6 + Math.min(Math.max(0, level - 1), 3) * 1.2;
+        // level 1 is the teaching chase: the single car tops out just under the taxi's
+        // 26 m/s, so a clean run wins without nitro and only a crash lets it close. From
+        // level 2 the cars are faster than the player and nitro becomes the way out.
+        let maxS = 25.4 + Math.min(Math.max(0, level - 1), 4) * 2.2;
         if (pd > 45) maxS += Math.min(14, (pd - 45) * 0.3);
         if (player.speed > 30) maxS += 2.5;   // nitro does not shake them for free
         if (level >= 2 && pd < 20) maxS += 2.0;  // a car on your bumper pushes harder
