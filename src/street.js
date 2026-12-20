@@ -115,6 +115,18 @@ export function buildStreet(scene, data) {
     { ax: 52, az: 46, bx: 210, bz: 46, face: 1, start: 5 },
   ];
 
+  // the row south of the road sat on bare sand with nothing between it and the tarmac:
+  // a paved forecourt and a kerb, so the shops read as a street rather than boxes in a field
+  {
+    const pave = new THREE.MeshStandardMaterial({ color: 0xb6afa1, roughness: 0.97 });
+    const fore = new THREE.Mesh(new THREE.BoxGeometry(304, 0.1, 20.6), pave);
+    fore.position.set(0, 0.05, 57.9);
+    fore.receiveShadow = true; root.add(fore);
+    const kerbM = new THREE.MeshStandardMaterial({ color: 0xdad5c8, roughness: 0.9 });
+    const kerb = new THREE.Mesh(new THREE.BoxGeometry(304, 0.24, 0.7), kerbM);
+    kerb.position.set(0, 0.12, 47.6); kerb.receiveShadow = true; root.add(kerb);
+  }
+
   for (const row of rows) {
     const along = row.face === -1 ? 'x' : 'z';
     const len = along === 'x' ? row.bx - row.ax : row.bz - row.az;

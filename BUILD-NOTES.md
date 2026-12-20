@@ -890,3 +890,10 @@ and a parked car overlapped its base. It is now on the avenue at z=-100, 30 m pa
 50 m before the next ramp, so the run from the gate reads: bump, jump, jump. The street is clear.
 Verified from the street (no ramp, traffic and parked cars untouched) and from the driver's seat on the
 avenue (chevrons on the new ramp), 0 page errors.
+
+## The shop row had no pavement (20 Dec, evening)
+South of the street the twelve shopfronts stood on bare sand, with nothing between their doors and the
+tarmac: driving out of the gate and turning round showed a row of buildings in a field. There is a paved
+forecourt now (304 m by 20.6 m, one box, plus a kerb at the road edge), so the shops sit on a pavement with
+the parked cars on it. Verified from two angles on the street: pavement, kerb, parked cars and the signs
+read as a street, 0 page errors.
