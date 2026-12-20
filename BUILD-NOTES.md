@@ -867,3 +867,11 @@ So of the 80 footprints: 60 bespoke (56 matched by centroid, 4 by name) and 20 u
 generic treatment. The four the Dec 18 checkpoint names are done; the remainder are unnamed blocks, which
 is why they were left generic. Anyone re-counting should check the name set first or they will think
 Medicine and Dentistry are unbuilt.
+
+## Jump ramps are painted (20 Dec, morning)
+The four ramps worked - measured on the avenue ramp at z=-150: the car rides the slope (y 0.04 -> 0.43 ->
+0.82 -> 1.21), leaves the lip, peaks at 2.88 m and lands about 24 m further on at 26 m/s - but from the
+chase camera they read as a plain black wedge in the road, so a player never knew to aim for one. Each
+slope now carries three yellow chevrons on a transparent plane laid on the slope surface (canvas texture,
+one per ramp, no new material per frame). Verified from the driver's seat at 93 km/h and from a low side
+camera: the chevrons sit flat on the slope and point up it, 0 page errors.

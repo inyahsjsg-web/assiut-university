@@ -346,6 +346,28 @@ function makeRamp(r) {
   const lip = new THREE.Mesh(new THREE.BoxGeometry(r.w, 0.16, 0.5), paint);
   lip.position.set(0, h - 0.08, -r.d / 2 + 0.25);
   g.add(lip);
+  // painted chevrons on the slope: from the chase camera a bare black wedge is easy to
+  // miss, and a ramp nobody sees is a ramp nobody jumps
+  {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 192;
+    const g2 = c.getContext('2d');
+    g2.strokeStyle = '#f2c53d';
+    g2.lineWidth = 15;
+    g2.lineCap = 'round';
+    for (const y0 of [40, 96, 152]) {
+      g2.beginPath();
+      g2.moveTo(20, y0 + 20); g2.lineTo(64, y0 - 10); g2.lineTo(108, y0 + 20);
+      g2.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const decal = new THREE.Mesh(new THREE.PlaneGeometry(r.w * 0.74, L * 0.82),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.9, depthWrite: false }));
+    decal.rotation.x = -Math.PI / 2 + a;
+    decal.position.set(0, h / 2 + 0.17 * Math.cos(a), 0.17 * Math.sin(a));
+    g.add(decal);
+  }
   g.position.set(r.x, 0.16, r.z);
   g.rotation.y = r.rot;
   return g;
