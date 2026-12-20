@@ -882,3 +882,11 @@ said no, or has no sensor, the button simply did nothing, which reads as a broke
 "الإمالة مش متاحة" for two seconds and goes back to "تحكم: لمس". Verified with the permission stubbed to
 denied (message shows, tilt stays off, text returns) and with it allowed (button toggles to "تحكم: إمالة",
 the steering circle dims to 0.18, tapping again restores it), 0 page errors.
+
+## The ramp that sat in the traffic lane (20 Dec, midday)
+One of the four ramps was placed at (-70, 40), which is the street outside the gate - the same street the
+traffic drives down - so the eight saloons ran straight through it (they are scenery and do not collide),
+and a parked car overlapped its base. It is now on the avenue at z=-100, 30 m past the first speed bump and
+50 m before the next ramp, so the run from the gate reads: bump, jump, jump. The street is clear.
+Verified from the street (no ramp, traffic and parked cars untouched) and from the driver's seat on the
+avenue (chevrons on the new ramp), 0 page errors.
