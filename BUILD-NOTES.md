@@ -950,3 +950,19 @@ appear in the skyline. About 1000 instances, one draw call.
 Verified: from the avenue the far end now closes with a city horizon instead of empty ground, from the
 east cluster the wall has houses behind it, 0 page errors. This is background only: nothing out there is
 modelled or driveable, and the game area is still the campus.
+
+## Measured cost, and the next optimisation (21 Dec, morning)
+Reading renderer.info right after one render of the main scene (not after the mirror pass, which resets the
+counters to its own single call):
+  avenue, landscape 844x390 @2x: 896k triangles, 1129 draw calls
+  avenue, portrait  390x844 @2x: 817k triangles, 971 draw calls
+  east cluster view:             763k triangles, 677 draw calls
+0 page errors in every case, and ?q=low turns the shadow map off as intended.
+Triangles are fine. Draw calls are the risk on a mid-range phone: 1227 meshes sit directly under building
+and prop groups, and the same material is reused by dozens of them (79 meshes share one stone tone, 78
+another). The fix is a static-batch pass that merges opaque static meshes per material, keyed by a ~250 m
+spatial cell so frustum culling still works, run after the world is built and before traffic, parked cars,
+the taxi and the chasers are added. Not done yet: it touches every static mesh, so it needs its own run
+with a before/after capture at both viewports.
+The frame-time governor already drops pixel ratio and then shadows when the phone cannot hold ~34 fps, so a
+slow phone degrades rather than freezing; it does nothing about draw calls.
