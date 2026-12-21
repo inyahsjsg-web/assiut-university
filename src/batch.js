@@ -21,11 +21,31 @@ function matSig(m) {
 }
 
 export function batchStatic(scene, cell = CELL) {
+  return batchRoot(scene, cell, []);
+}
+
+// A vehicle is a group of ~30 meshes that moves as one object, so its static parts can be
+// merged inside the group. Everything that is animated on its own (wheels, steering pivots,
+// the light bar, the damage dents, the headlamps whose material is swapped) is passed in
+// `exclude` and left alone.
+export function batchGroup(root, exclude = []) {
+  return batchRoot(root, 1e6, exclude);
+}
+
+function batchRoot(root, cell, exclude) {
+  const skip = new Set();
+  for (const o of exclude) if (o && o.traverse) o.traverse(x => skip.add(x));
+  const inv = new THREE.Matrix4();
+  root.updateWorldMatrix(true, true);
+  inv.copy(root.matrixWorld).invert();
+  const rel = new THREE.Matrix4();
+
   const buckets = new Map();
   const victims = [];
   const v = new THREE.Vector3();
   const list = [];
-  scene.traverse(o => {
+  root.traverse(o => {
+    if (skip.has(o)) return;
     if (o.isMesh && !o.isInstancedMesh && o.geometry && o.material && !Array.isArray(o.material)) list.push(o);
   });
   for (const m of list) {
@@ -42,7 +62,8 @@ export function batchStatic(scene, cell = CELL) {
     const key = matSig(mat) + '|' + Math.floor(v.x / cell) + ',' + Math.floor(v.z / cell) + '|' + names;
     let b = buckets.get(key);
     if (!b) { b = { mat, geoms: [], cast: false, receive: false, names }; buckets.set(key, b); }
-    b.geoms.push({ mesh: m, g, matrix: m.matrixWorld.clone(), indexed: !!g.index, count: g.attributes.position.count });
+    rel.copy(inv).multiply(m.matrixWorld);
+    b.geoms.push({ mesh: m, g, matrix: rel.clone(), indexed: !!g.index, count: g.attributes.position.count });
     if (m.castShadow) b.cast = true;
     if (m.receiveShadow) b.receive = true;
     victims.push(m);
@@ -101,7 +122,7 @@ export function batchStatic(scene, cell = CELL) {
     merged.castShadow = b.cast;
     merged.receiveShadow = b.receive;
     merged.matrixAutoUpdate = false;
-    scene.add(merged);
+    root.add(merged);
     made++;
     for (const e of b.geoms) { if (e.mesh.parent) e.mesh.parent.remove(e.mesh); }
   }

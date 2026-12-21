@@ -986,3 +986,16 @@ same share a merged mesh. That only took the buckets from 314 to 277, because mo
 are the ones added after the pass: the taxi, the chasers and the traffic cars are ~750 meshes of their own.
 Next lever, if the phone still struggles: merge each vehicle's static parts (body, lights, mirrors - not the
 wheels) inside its own group, which is safe because a car moves as one object.
+
+## Vehicles merged inside their own groups (21 Dec, afternoon)
+The taxi, the eight traffic saloons and the chasers were still ~750 separate meshes each frame, because they
+are added after the static pass. A car moves as one object, so its static parts can merge inside its group
+(batchGroup in src/batch.js). Everything animated on its own is passed in as an exclusion: wheels and
+steering pivots (they spin and turn), the damage dents (they appear one by one), the headlamps (their
+material is swapped when they die) and the chaser light bar (it flashes).
+Draw calls: avenue landscape 672 -> 545, portrait 638 -> 502, east cluster 553 -> 417. Opaque meshes on the
+whole scene 750 -> 581.
+Verified: taxi and traffic look unchanged with wheels, roof sign and windows in place; dents still appear
+(9 dent meshes, 7 visible at damage 1.0); 0 page errors at both viewports.
+Test note for future scripts: the input object is { gas, brake, left, right, nitro, steerAxis, tilt }.
+Setting __input.steer does nothing; drive the wheel with __input.steerAxis = 1 / -1.

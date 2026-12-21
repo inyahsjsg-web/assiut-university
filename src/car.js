@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { buildTaxi } from './carmodel.js';
+import { batchGroup } from './batch.js';
 
 export function buildCar(scene, opts = {}) {
   const ramps = opts.ramps || [];
@@ -56,6 +57,10 @@ export function buildCar(scene, opts = {}) {
     });
   }
   const deadLamp = new THREE.MeshStandardMaterial({ color: 0x3a3a34, roughness: 0.8 });
+  // the shell is ~30 meshes that all move with the car, so they merge into a few; the
+  // wheels spin, the steering pivots turn, the dents appear one by one and the headlamps
+  // swap material, so all of those stay separate
+  batchGroup(car, [...wheels, ...steerPivots, ...dents, ...headlamps]);
   scene.add(car);
 
   const st0 = opts.start || [0, 30];

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { buildSaloon } from './carmodel.js';
+import { batchGroup } from './batch.js';
 
 // Traffic on the street outside the gate. Eight saloons running both ways in two lanes,
 // wrapping at the ends of the street. They are scenery, not obstacles: they slow and stop
@@ -23,6 +24,7 @@ export function buildTraffic(scene, opts = {}) {
       const body = buildSaloon({ paint, accent: 0x24242a, length: 4.2, width: 1.7, rough: 0.34 });
       const g = body.group;
       g.rotation.y = lane.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+      batchGroup(g, body.wheels);
       scene.add(g);
       cars.push({
         g, wheels: body.wheels,

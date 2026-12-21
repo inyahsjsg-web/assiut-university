@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { batchGroup } from './batch.js';
 import { buildPoliceCar } from './carmodel.js';
 
 function buildGraph(roads) {
@@ -108,6 +109,8 @@ function makeSecurityCar(scene) {
   const shell = buildPoliceCar();
   const g = shell.group;
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  // the light bar flashes and the wheels spin, so both stay out of the merge
+  batchGroup(g, [shell.lightBar, ...(shell.wheels || [])].filter(Boolean));
   scene.add(g);
   return { group: g, bar: shell.lightBar, wheels: shell.wheels };
 }
