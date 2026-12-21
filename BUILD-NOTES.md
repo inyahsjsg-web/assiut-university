@@ -980,3 +980,9 @@ Verified after batching: same view from the east cluster and the avenue, windows
 city ring all intact; driving, collisions (speed 20 into the law block drops to 0.5 and damage 0.34) and the
 chase all still work; 0 page errors at both viewports and at ?q=low.
 Note: renderer.info counts the shadow pass too, so the main-pass call count is lower than these figures.
+Follow-up: the batcher keys buckets by a material signature (type, colour, emissive, map, roughness,
+metalness, side, flat shading, vertex colours) rather than the material object, so two blocks that look the
+same share a merged mesh. That only took the buckets from 314 to 277, because most of the remaining meshes
+are the ones added after the pass: the taxi, the chasers and the traffic cars are ~750 meshes of their own.
+Next lever, if the phone still struggles: merge each vehicle's static parts (body, lights, mirrors - not the
+wheels) inside its own group, which is safe because a car moves as one object.

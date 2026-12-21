@@ -11,6 +11,15 @@ import * as THREE from 'three';
 // not change.
 const CELL = 250;
 
+// two materials that look the same can share a merged mesh: the signature carries every
+// property that changes the pixels, so nothing visually distinct is folded together
+function matSig(m) {
+  const c = m.color ? m.color.getHexString() : '-';
+  const e = m.emissive ? m.emissive.getHexString() : '-';
+  return [m.type, c, e, m.map ? m.map.uuid : '-', m.roughness, m.metalness,
+    m.side, m.flatShading ? 1 : 0, m.vertexColors ? 1 : 0, m.envMapIntensity].join('/');
+}
+
 export function batchStatic(scene, cell = CELL) {
   const buckets = new Map();
   const victims = [];
@@ -30,7 +39,7 @@ export function batchStatic(scene, cell = CELL) {
     v.setFromMatrixPosition(m.matrixWorld);
     const names = Object.keys(attrs).filter(n => n === 'position' || n === 'normal' || n === 'uv').sort().join(',');
     if (!names.includes('position')) continue;
-    const key = mat.uuid + '|' + Math.floor(v.x / cell) + ',' + Math.floor(v.z / cell) + '|' + names;
+    const key = matSig(mat) + '|' + Math.floor(v.x / cell) + ',' + Math.floor(v.z / cell) + '|' + names;
     let b = buckets.get(key);
     if (!b) { b = { mat, geoms: [], cast: false, receive: false, names }; buckets.set(key, b); }
     b.geoms.push({ mesh: m, g, matrix: m.matrixWorld.clone(), indexed: !!g.index, count: g.attributes.position.count });
