@@ -781,6 +781,27 @@ function offRoadDist(x, z) {
   }
   return best;
 }
+// skid marks: a ring buffer of dark quads dropped under the rear wheels when the taxi is
+// turning hard on tarmac. They cost one draw call and give the chase camera the line the
+// car just took, which is the cheapest way to make a corner feel fast.
+const SKID_N = 220;
+const skidGeo = new THREE.PlaneGeometry(0.32, 1.05);
+skidGeo.rotateX(-Math.PI / 2);
+const skidMesh = new THREE.InstancedMesh(skidGeo,
+  new THREE.MeshBasicMaterial({ color: 0x121209, transparent: true, opacity: 0.5, depthWrite: false }), SKID_N);
+skidMesh.frustumCulled = false;
+skidMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+{
+  const zero = new THREE.Matrix4().makeScale(0, 0, 0);
+  for (let i = 0; i < SKID_N; i++) skidMesh.setMatrixAt(i, zero);
+  skidMesh.instanceMatrix.needsUpdate = true;
+}
+scene.add(skidMesh);
+let skidHead = 0, skidAcc = 0;
+const _skidM = new THREE.Matrix4(), _skidQ = new THREE.Quaternion(),
+  _skidP = new THREE.Vector3(), _skidS = new THREE.Vector3(1, 1, 1),
+  _skidAxis = new THREE.Vector3(0, 1, 0);
+
 let lastHit = false, smokeAcc = 0, lastPlayer = null, lastLevel = 0, winShown = false;
 function emit(pool, x, y, z, count, spread, up) {
   for (let k = 0; k < count; k++) {
@@ -881,6 +902,23 @@ function animate() {
         dustAcc -= 1;
       }
     } else dustAcc = 0;
+    // hard cornering on tarmac leaves two dark marks behind
+    if (!offRoad && !st.air && Math.abs(st.steer || 0) > 0.55 && Math.abs(st.speed || 0) > 12) {
+      skidAcc += dt;
+      if (skidAcc > 0.035) {
+        skidAcc = 0;
+        const shx = Math.sin(st.heading), shz = -Math.cos(st.heading);
+        const srx = Math.cos(st.heading), srz = Math.sin(st.heading);
+        _skidQ.setFromAxisAngle(_skidAxis, st.heading);
+        for (const side of [-1, 1]) {
+          _skidP.set(st.x - shx * 1.25 + srx * side * 0.72, 0.175, st.z - shz * 1.25 + srz * side * 0.72);
+          _skidM.compose(_skidP, _skidQ, _skidS);
+          skidMesh.setMatrixAt(skidHead, _skidM);
+          skidHead = (skidHead + 1) % SKID_N;
+        }
+        skidMesh.instanceMatrix.needsUpdate = true;
+      }
+    } else skidAcc = 0;
     if ((st.land || 0) > 0.3) {
       emit(dustPuff, st.x, 0.2, st.z, 6, 3.2, 0.8);
       st.land = 0;

@@ -920,3 +920,13 @@ than a one-off. With a touch/mobile viewport at 390x844:
 - hold the gas button: input.gas true and the speed rises; release: input.gas false. Hold the brake button:
   input.brake true and the speed falls to 0.
 0 page errors on both passes.
+
+## Skid marks under the rear wheels (21 Dec, night)
+Nothing on the road recorded where the car had been, so a hard corner looked the same as a gentle one from
+the chase camera. A ring buffer of 220 dark quads (one InstancedMesh, one draw call) drops two marks under
+the rear wheels every 35 ms of sim while the taxi is turning hard on tarmac (steer past 0.55, above
+12 m/s, wheels down, not on grass). The oldest mark is overwritten, so there is no fade to schedule.
+Note for anyone placing decals on the road: the tarmac surface is at y = 0.16, not y = 0, so marks have to
+sit at 0.175 or they are buried under the road.
+Verified: instances are written while cornering (6 non-zero matrices after a second of hard turning), the
+marks render as dark patches on the avenue from above, 0 page errors.
