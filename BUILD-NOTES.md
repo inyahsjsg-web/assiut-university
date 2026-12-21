@@ -1008,3 +1008,8 @@ wheel went from straight to full lock in about 2 cm of thumb travel and there wa
 line. The span is now 28% of the screen width (110-260 px, so 110 px at 390) with an 8 px dead zone, and the
 remaining travel is rescaled so full lock is still reachable.
 Measured after the change: 4 px -> 0, 40 px -> 0.31, 110 px -> 1.00, release -> 0.
+
+## Engineering gets its name band (21 Dec, night)
+facultyBlock now takes the same optional `name` as bandBlock and puts the plate over the entrance canopy,
+so the oldest faculty carries its name like Law, Dentistry and Medicine do. Rendered as canvas text on a
+plane, gold on cream, 9.6 x 1.2 m at 3.55 m; the Arabic shapes correctly in the capture.

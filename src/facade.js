@@ -85,7 +85,7 @@ function roofPlant(w, d, H, seed, stoneG, plantG, darkG) {
 export function facultyBlock(opts) {
   const {
     w = 60, d = 20, floors = 4, floorH = 3.6, groundH = 4.4, bay = 3.4,
-    wallTh = 0.5, stone, glass, trim, base, roof,
+    wallTh = 0.5, stone, glass, trim, base, roof, name,
   } = opts;
   const H = groundH + (floors - 1) * floorH;
   const stoneG = [], glassG = [], trimG = [], baseG = [], roofG = [];
@@ -171,6 +171,24 @@ export function facultyBlock(opts) {
   mk(roofG, roof || trim);
   roofPlant(w, d, H, Math.round(w * 3 + H * 7), stoneG, plantG, darkG);
   mk(stoneG, stone); mk(plantG, PLANT_MAT); mk(darkG, DARK_MAT);
+  // name band over the entrance, same treatment as the banded blocks, so the oldest
+  // faculty carries its name like the newer ones do
+  if (name) {
+    const cv = document.createElement('canvas');
+    cv.width = 1024; cv.height = 128;
+    const c = cv.getContext('2d');
+    c.fillStyle = '#efe8d8'; c.fillRect(0, 0, 1024, 128);
+    c.fillStyle = '#8a6a1f';
+    c.font = 'bold 74px "Noto Naskh Arabic", "Amiri", serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(name, 512, 68);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.anisotropy = 4;
+    const plateM = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.2),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+    plateM.position.set(0, 3.55, d / 2 + 0.62);
+    grp.add(plateM);
+  }
   return grp;
 }
 

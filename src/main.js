@@ -416,7 +416,7 @@ async function start() {
   const trimM = new THREE.MeshStandardMaterial({ color: 0xe8dfcc, roughness: 0.9 });
   const baseM = new THREE.MeshStandardMaterial({ color: 0xa89d8b, roughness: 0.95 });
   const brickM = new THREE.MeshStandardMaterial({ color: 0x8d4a3a, roughness: 0.95 });
-  const eng = facultyBlock({ w: 64, d: 22, floors: 4, stone: stoneEng, glass: glassM, trim: trimM, base: baseM, roof: trimM });
+  const eng = facultyBlock({ w: 64, d: 22, floors: 4, name: 'كلية الهندسة', stone: stoneEng, glass: glassM, trim: trimM, base: baseM, roof: trimM });
   eng.position.set(-381, 0, -83);
   eng.rotation.y = 0.05;
   scene.add(eng);
