@@ -910,3 +910,13 @@ Verified by script at 844x390: level 1 and level 2 both escaped on gas alone (ne
 at the ring), and a stationary taxi is caught in 4.1 s of sim at level 1 - stopping is still fatal.
 Worth knowing: chasers follow the road graph and the player cuts straight across, so on a clean line they
 lose ground whatever their top speed; the pressure comes when the player crashes or slows.
+
+## The controls, measured again (21 Dec, night)
+The 18 Dec rebuild was the answer to "التحكم وحش جدا مش عارف اجرب", so it is worth a standing check rather
+than a one-off. With a touch/mobile viewport at 390x844:
+- drag 60 px right from the middle of the left half: steerAxis goes 0 -> 0.75 (proportional to the drag),
+  the heading moves 0 -> 0.201 (right), and on release steerAxis returns to 0. Nothing has to be hit
+  precisely: the whole left half is the pad.
+- hold the gas button: input.gas true and the speed rises; release: input.gas false. Hold the brake button:
+  input.brake true and the speed falls to 0.
+0 page errors on both passes.
