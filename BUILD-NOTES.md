@@ -966,3 +966,17 @@ the taxi and the chasers are added. Not done yet: it touches every static mesh, 
 with a before/after capture at both viewports.
 The frame-time governor already drops pixel ratio and then shadows when the phone cannot hold ~34 fps, so a
 slow phone degrades rather than freezing; it does nothing about draw calls.
+
+## Static batching (21 Dec, morning)
+The campus was ~1200 separate meshes that share a handful of materials, so the renderer paid a draw call
+for every piece of trim. src/batch.js now merges opaque static meshes into one geometry per material per
+250 m cell, run right after the street is built and before traffic, parked cars, the taxi and the chasers
+are added (so nothing that moves is touched). Transparent meshes are left alone, so does anything with a
+multi-material, and a bucket of one is skipped.
+Result on the avenue: draw calls 1129 -> ~660 landscape and 971 -> 664 portrait, east cluster 677 -> 517,
+with ~800 fewer objects for the per-frame matrix and culling work. Triangles are unchanged within a few
+percent (a merged cell draws whole when any of it is on screen).
+Verified after batching: same view from the east cluster and the avenue, windows, shadows, grass and the
+city ring all intact; driving, collisions (speed 20 into the law block drops to 0.5 and damage 0.34) and the
+chase all still work; 0 page errors at both viewports and at ?q=low.
+Note: renderer.info counts the shadow pass too, so the main-pass call count is lower than these figures.

@@ -10,6 +10,7 @@ import { buildCar } from './car.js';
 import { facultyBlock, bandBlock } from './facade.js';
 import { buildParkedCars } from './parkcars.js';
 import { createChase } from './chase.js';
+import { batchStatic } from './batch.js';
 import { createPeople } from './people.js';
 
 const canvas = document.getElementById('c');
@@ -636,6 +637,10 @@ async function start() {
   window.__bumps = bumps;
   const bpolys = data.buildings.map(b => b.p).filter(p => p && p.length > 2);
   street = buildStreet(scene, data);
+  // fold every static mesh into one geometry per material per cell, before the moving
+  // things are added: the campus is ~1200 small meshes and the draw calls were the cost
+  const batch = batchStatic(scene);
+  window.__batch = batch;
   traffic = buildTraffic(scene, { z: 40, from: -290, to: 290 });
   parked = buildParkedCars(scene, { x: AVENUE_X });
   const gateBoxes = GATE_BOXES.map(b => [b[0] + AVENUE_X, b[1], b[2] + AVENUE_X, b[3]]);
