@@ -364,7 +364,8 @@ before the player escapes level 1, and the drive from the gate to the marker is 
 - Verified: pageerror 0, ground at (tr1) the west cluster, (tr2) the blocks by the gate, (tr3) the east compound.
 
 ## Next, in order
-1. Ground beyond the campus polygon reads as bare sand; give it a paving/dust tone and a boundary wall run.
+1. DONE 21 Dec: boundary wall was already in; the bare sand beyond it now has a ring of city blocks
+   (see "The city outside the wall"), so the ground outside the campus reads as a built-up edge.
 2. Modelled facades for the largest remaining generic buildings (sort data/campus.json by footprint area).
    Started 17 Dec: the 30 largest generic buildings plus everything lining the avenue now have punched
    windows (recessed glass, reveal jambs, projecting sill with underside, mullion) instead of bands, and
