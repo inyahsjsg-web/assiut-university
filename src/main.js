@@ -147,14 +147,20 @@ if (zone) {
     e.preventDefault();
     steerId = e.pointerId;
     steerX0 = e.clientX;
-    steerSpan = Math.max(80, Math.min(240, window.innerWidth * 0.2));
+    // full lock used to need an 80 px drag, which on a 390 px phone is barely a thumb
+    // roll: the car went from straight to full lock with no room to hold a gentle line.
+    // A wider span plus a small dead zone gives the thumb something to steer against.
+    steerSpan = Math.max(110, Math.min(260, window.innerWidth * 0.28));
     try { zone.setPointerCapture(e.pointerId); } catch (_) {}
     knob.style.transform = 'translateX(0px)';
     if (hint) hint.style.opacity = '0';
   });
   zone.addEventListener('pointermove', e => {
     if (e.pointerId !== steerId) return;
-    const a = Math.max(-1, Math.min(1, (e.clientX - steerX0) / steerSpan));
+    const dx = e.clientX - steerX0;
+    const DEAD = 8;
+    const a = Math.abs(dx) <= DEAD ? 0
+      : Math.max(-1, Math.min(1, Math.sign(dx) * (Math.abs(dx) - DEAD) / (steerSpan - DEAD)));
     input.steerAxis = a;
     knob.style.transform = 'translateX(' + (a * 46).toFixed(1) + 'px)';
   });

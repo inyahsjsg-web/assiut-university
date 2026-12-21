@@ -999,3 +999,12 @@ Verified: taxi and traffic look unchanged with wheels, roof sign and windows in 
 (9 dent meshes, 7 visible at damage 1.0); 0 page errors at both viewports.
 Test note for future scripts: the input object is { gas, brake, left, right, nitro, steerAxis, tilt }.
 Setting __input.steer does nothing; drive the wheel with __input.steerAxis = 1 / -1.
+
+## Steering span and dead zone (21 Dec, night)
+Verified the real touch path at 390x844 with CDP touch events instead of the debug object: the gas pill sets
+and clears the throttle, the nitro button sets and clears the boost, and dragging in the left half moves the
+knob and writes steerAxis. What that turned up: full lock needed only an 80 px drag on a 390 px phone, so the
+wheel went from straight to full lock in about 2 cm of thumb travel and there was no way to hold a gentle
+line. The span is now 28% of the screen width (110-260 px, so 110 px at 390) with an 8 px dead zone, and the
+remaining travel is rescaled so full lock is still reachable.
+Measured after the change: 4 px -> 0, 40 px -> 0.31, 110 px -> 1.00, release -> 0.
