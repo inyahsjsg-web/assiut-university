@@ -373,7 +373,10 @@ export function buildWorld(scene, data, TEX) {
   // every building of any size gets punched windows with reveals and sills; only the
   // smallest sheds keep the cheaper flat openings, where a reveal would never be seen
   const areas = data.buildings.map(b => Math.abs(signedArea(b.p)));
-  const detailed = new Set(areas.map((a, i) => [a, i]).filter(x => x[0] >= 140).map(x => x[1]));
+  // every block gets the same window treatment: the 140 m2 cut-off left the smallest
+  // blocks with flat bay windows and no string course, which showed as soon as the chase
+  // camera passed a service building next to a faculty
+  const detailed = new Set(areas.map((a, i) => [a, i]).map(x => x[1]));
   // anything lining the avenue gets the same treatment, it is what the player sees most
   data.buildings.forEach((b, i) => {
     const cx = b.p.reduce((s2, q) => s2 + q[0], 0) / b.p.length;

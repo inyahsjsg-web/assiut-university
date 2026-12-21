@@ -930,3 +930,11 @@ Note for anyone placing decals on the road: the tarmac surface is at y = 0.16, n
 sit at 0.175 or they are buried under the road.
 Verified: instances are written while cornering (6 non-zero matrices after a second of hard turning), the
 marks render as dark patches on the avenue from above, 0 page errors.
+
+## Every block gets the recessed-window front (21 Dec, morning)
+The generic builder had two grades of window: recessed glass with reveal jambs, a projecting sill with an
+underside, a head and a mullion, plus a string course at every floor line, for buildings over 140 m2 and
+anything lining the avenue; and flat bay windows with a plain sill for everything smaller. Driving past a
+small service block next to a faculty made the gap obvious, so the cut-off is gone and every footprint gets
+the detailed front. Cost is a few thousand triangles; 0 page errors, and the east cluster (162,-57 /
+241,-86 / 308,-104) now shows the same recessed windows and floor lines as the faculties.
