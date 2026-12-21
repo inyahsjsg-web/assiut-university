@@ -1013,3 +1013,9 @@ Measured after the change: 4 px -> 0, 40 px -> 0.31, 110 px -> 1.00, release -> 
 facultyBlock now takes the same optional `name` as bandBlock and puts the plate over the entrance canopy,
 so the oldest faculty carries its name like Law, Dentistry and Medicine do. Rendered as canvas text on a
 plane, gold on cream, 9.6 x 1.2 m at 3.55 m; the Arabic shapes correctly in the capture.
+
+## City blocks may not stand inside the wall (21 Dec, night)
+The ring test rejected points closer than 24 m to the boundary, but a point deep inside the campus is far
+from every edge, so a handful of city blocks were built on the campus lawn around the athletics track.
+Points inside the campus polygon are now rejected outright. The track now sits in a clean field with the
+city correctly beyond the boundary.

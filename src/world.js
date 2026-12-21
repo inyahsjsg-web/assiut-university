@@ -231,6 +231,9 @@ export function buildWorld(scene, data, TEX) {
       const a = rnd() * 6.283;
       const r = 40 + Math.pow(rnd(), 0.62) * 780;
       const x = hx + Math.cos(a) * r * 1.22, z = hz + Math.sin(a) * r * 0.92;
+      // inside the campus the distance to the boundary can be large, which let a few
+      // city blocks stand on the campus lawn; nothing may be built inside the wall
+      if (pointInPoly(x, z, poly)) continue;
       const dp = distToPoly(x, z);
       if (dp < 24 || dp > 560) continue;
       if (nearRoad(x, z)) continue;
