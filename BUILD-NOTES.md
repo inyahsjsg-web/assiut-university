@@ -938,3 +938,14 @@ anything lining the avenue; and flat bay windows with a plain sill for everythin
 small service block next to a faculty made the gap obvious, so the cut-off is gone and every footprint gets
 the detailed front. Cost is a few thousand triangles; 0 page errors, and the east cluster (162,-57 /
 241,-86 / 308,-104) now shows the same recessed windows and floor lines as the faculties.
+
+## The city outside the wall (21 Dec, morning)
+Beyond the boundary wall there was only sand, so from the chase camera the campus looked like it stood
+alone in open desert. Assiut is built up to the wall, so there is now a ring of low plastered blocks just
+outside the campus boundary (24-560 m out, kept clear of the roads that leave the campus), one instanced
+mesh of boxes, no shadows, eight sand and brick tones, in the fog haze. Height scales with the distance
+from the wall, so the blocks behind the wall read as two- and three-storey houses and the taller ones only
+appear in the skyline. About 1000 instances, one draw call.
+Verified: from the avenue the far end now closes with a city horizon instead of empty ground, from the
+east cluster the wall has houses behind it, 0 page errors. This is background only: nothing out there is
+modelled or driveable, and the game area is still the campus.

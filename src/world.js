@@ -184,6 +184,82 @@ export function buildWorld(scene, data, TEX) {
     }
   }
 
+  // the city around the campus. Assiut is built up to the university wall on three sides,
+  // and with nothing but sand out there the chase camera read the campus as standing in
+  // open desert. Low plastered blocks in a ring just outside the boundary, one instanced
+  // mesh with no shadows, hazed by the scene fog.
+  if (data.campus && data.campus.length > 5) {
+    const poly = data.campus;
+    const distToPoly = (x, z) => {
+      let best = Infinity;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const ax = poly[j][0], az = poly[j][1], bx = poly[i][0], bz = poly[i][1];
+        const dx = bx - ax, dz = bz - az;
+        const l2 = dx * dx + dz * dz || 1;
+        let t = ((x - ax) * dx + (z - az) * dz) / l2;
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const px = ax + dx * t - x, pz = az + dz * t - z;
+        const d = px * px + pz * pz;
+        if (d < best) best = d;
+      }
+      return Math.sqrt(best);
+    };
+    const roadLines = [];
+    for (const r of data.roads) {
+      for (let i = 0; i < r.p.length - 1; i++) {
+        roadLines.push([r.p[i][0], r.p[i][1], r.p[i + 1][0], r.p[i + 1][1], (r.w || 5) / 2 + 8]);
+      }
+    }
+    const nearRoad = (x, z) => {
+      for (const l of roadLines) {
+        const dx = l[2] - l[0], dz = l[3] - l[1];
+        const l2 = dx * dx + dz * dz || 1;
+        let t = ((x - l[0]) * dx + (z - l[1]) * dz) / l2;
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const px = l[0] + dx * t - x, pz = l[1] + dz * t - z;
+        if (px * px + pz * pz < l[4] * l[4]) return true;
+      }
+      return false;
+    };
+    let hx = 0, hz = 0;
+    for (const q of poly) { hx += q[0]; hz += q[1]; }
+    hx /= poly.length; hz /= poly.length;
+    let seed = 24681357;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    const spots = [];
+    for (let i = 0; i < 30000 && spots.length < 1000; i++) {
+      const a = rnd() * 6.283;
+      const r = 40 + Math.pow(rnd(), 0.62) * 780;
+      const x = hx + Math.cos(a) * r * 1.22, z = hz + Math.sin(a) * r * 0.92;
+      const dp = distToPoly(x, z);
+      if (dp < 24 || dp > 560) continue;
+      if (nearRoad(x, z)) continue;
+      // height grows with the distance from the wall: the blocks that stand right behind
+      // it are the two- and three-storey shops and houses, and the taller blocks are the
+      // ones far enough away that they only read as a skyline
+      const k = Math.min(1, 0.30 + dp / 320);
+      const h = (8 + rnd() * 17) * k;
+      spots.push([x, z, rnd() * 6.283, h, 8 + rnd() * 13, 4.5 + rnd() * 12]);
+    }
+    if (spots.length) {
+      const boxG = new THREE.BoxGeometry(1, 1, 1);
+      const boxM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+      const city = new THREE.InstancedMesh(boxG, boxM, spots.length);
+      const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), col = new THREE.Color();
+      const e4 = new THREE.Euler();
+      spots.forEach(([x, z, rot, h, w, d], i) => {
+        e4.set(0, rot, 0); q4.setFromEuler(e4);
+        m4.compose(new THREE.Vector3(x, h / 2, z), q4, new THREE.Vector3(w, h, d));
+        city.setMatrixAt(i, m4);
+        const t = (i * 7) % 8;
+        col.setHex([0xd9cbaa, 0xcfbf9e, 0xc6b696, 0xbfb49b, 0xd2c6ae, 0xc0a894, 0xb9a48c, 0xcdbb9c][t]);
+        city.setColorAt(i, col);
+      });
+      city.instanceMatrix.needsUpdate = true;
+      scene.add(city);
+    }
+  }
+
   if (data.campus && data.campus.length > 5) {
     const campusMat = new THREE.MeshStandardMaterial({ map: TEX.grass || null, color: 0xffffff, vertexColors: true, roughness: 1, side: THREE.DoubleSide });
     const cm = polyMesh(data.campus, 0.12, campusMat);
