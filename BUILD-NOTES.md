@@ -1042,3 +1042,18 @@ the bar centres in main.js: 5 sit within 0-6.4 m of a bar centre, 16 have no bar
 close ones were shot from street level (dup_before_1/2): one clean banded block, no stacked shell, no
 z-fighting. So the shells are not duplicated, the near matches are just neighbouring buildings. No code
 change; the generic treatment stays until the remaining footprints get their own bars.
+
+## Real models instead of primitives (Dec 22 evening)
+He called the whole game "عبط" and the look is the complaint: primitives read as a toy no
+matter how they are lit. The taxi and the security cars are now real glTF models (CC0,
+CREDITS.md): a saloon with creases, raked screens, a proper boot and four separate wheels,
+and a black-and-white police car with a red-and-blue roof bar. The taxi keeps its roof sign
+and gets the black-and-white checker band along both sides.
+
+The glTF cars bake their wheels into world space, so a wheel has no pivot of its own: each
+wheel mesh is re-centred on its own bounding box and hung off a pivot group, which is what
+lets the wheels spin and the front pair steer. Loading is one await at the start of start();
+if an asset fails the old hand-built saloon is still there as the fallback.
+
+The rear-view mirror was reading as a stray photo in portrait because it had no frame: it
+now has a chrome ring, a dark inner bezel and a top highlight.

@@ -12,6 +12,7 @@ import { buildParkedCars } from './parkcars.js';
 import { createChase } from './chase.js';
 import { batchStatic } from './batch.js';
 import { createPeople } from './people.js';
+import { loadAssets } from './assets.js';
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -386,6 +387,7 @@ function makeRamp(r) {
 }
 
 async function start() {
+  await loadAssets();
   await loadTextures();
   const data = await fetch('data/campus.json').then(r => r.json());
   const paths = await fetch('data/paths.json').then(r => r.json());
@@ -1124,5 +1126,5 @@ window.addEventListener('resize', () => {
 
 start().catch(e => {
   document.getElementById('load').textContent = 'خطأ: ' + e.message;
-  console.error(e);
+  console.error(e && e.stack || e);
 });

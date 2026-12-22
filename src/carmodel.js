@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getAsset, prepVehicle } from './assets.js';
 
 // A modelled saloon shell: side profile with real wheel arches, extruded across
 // the width, plus raked screens, side glass, sills, bumpers and lights.
@@ -243,11 +244,79 @@ export function buildSaloon(opts = {}) {
   return { group: g, wheels, steer, roofSign, lightBar };
 }
 
+// ---------------------------------------------------------------------------
+// the modelled cars
+//
+// The hand-built saloon below is kept as the fallback, but the taxi and the security
+// cars are now real glTF models (CC0, see CREDITS.md): a body with creases, raked
+// screens, a proper boot and bonnet, and four separate wheels. The taxi keeps its
+// roof sign and the black-and-white checker band; the police car keeps its livery and
+// gets a flashing bar built out of its own blue light meshes.
+
+function dressTaxi(v) {
+  const g = v.group;
+  const s = v.size;
+  const baseY = v.model.position.y;
+  const halfW = s.x / 2;
+  const tex = checkerTexture();
+  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, metalness: 0.1 });
+  for (const sx of [-1, 1]) {
+    const band = new THREE.Mesh(new THREE.PlaneGeometry(s.z * 0.80, 0.14), mat);
+    band.position.set(sx * (halfW + 0.014), baseY + 0.60, 0);
+    band.rotation.y = sx * Math.PI / 2;
+    g.add(band);
+  }
+  const topY = baseY + s.y;
+  const signMat = new THREE.MeshStandardMaterial({ color: 0xf2c53d, emissive: 0x6a4a00, emissiveIntensity: 0.9, roughness: 0.5 });
+  const faceMat = new THREE.MeshStandardMaterial({ map: textTexture('تاكسي', '#f2c53d', '#20201c', 512, 160, 96),
+    emissive: 0x6a4a00, emissiveIntensity: 0.55, roughness: 0.5 });
+  const roofSign = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.20, 0.30),
+    [signMat, signMat, signMat, signMat, faceMat, faceMat]);
+  roofSign.position.set(0, topY + 0.10, 0.15);
+  roofSign.castShadow = true;
+  g.add(roofSign);
+  return roofSign;
+}
+
+function buildTaxiAsset(gltf) {
+  const v = prepVehicle(gltf, { body: 0xf2efe6, bodyMaterial: 'Blue', length: 4.15, roughness: 0.42, metalness: 0.10 });
+  const roofSign = dressTaxi(v);
+  return { group: v.group, wheels: v.wheels, steer: v.steer, roofSign, lightBar: null, asset: true };
+}
+
+function buildPoliceAsset(gltf) {
+  const v = prepVehicle(gltf, { length: 4.45 });
+  // the model carries its own blue roof lens; the bar is a red twin beside it, both
+  // pulsed by the chase code, which is what made the old hand-built bar read at speed
+  const bar = new THREE.Group();
+  const lenses = [];
+  v.model.traverse(o => { if (o.isMesh && o.material && o.material.name === 'BlueLights') lenses.push(o); });
+  v.model.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(v.model);
+  const mid = box.getCenter(new THREE.Vector3());
+  v.model.worldToLocal(mid);
+  const h = box.max.y - box.min.y;
+  for (const [sx, col] of [[-1, 0xff2b3d], [1, 0x2f6bff]]) {
+    const lens = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.11, 0.20),
+      new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.7, roughness: 0.3 }));
+    lens.position.set(mid.x + sx * 0.17, mid.y + h * 0.5 - 0.20, mid.z);
+    lens.castShadow = true;
+    bar.add(lens);
+  }
+  for (const l of lenses) l.visible = false;   // the new bar replaces the baked lens
+  v.model.add(bar);
+  return { group: v.group, wheels: v.wheels, steer: v.steer, roofSign: null, lightBar: bar, asset: true };
+}
+
 export function buildTaxi() {
+  const a = getAsset('taxi');
+  if (a) return buildTaxiAsset(a);
   return buildSaloon({ paint: 0xf0ede4, accent: 0x232326, roofSign: 'تاكسي', checker: true, length: 4.1, width: 1.66 });
 }
 
 export function buildPoliceCar() {
+  const a = getAsset('police');
+  if (a) return buildPoliceAsset(a);
   return buildSaloon({
     paint: 0x1b2a49, accent: 0x101014, lightBar: true, big: true,
     length: 4.5, width: 1.82, doorPanel: 0xe8e8e8, doorText: 'شرطة', rough: 0.36,
