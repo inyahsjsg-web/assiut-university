@@ -248,6 +248,7 @@ window.addEventListener('keyup', e => {
 });
 
 let carRef = null;
+let nitroFlames = null;
 let chase = null;
 let street = null, traffic = null;
 let parked = null;
@@ -675,6 +676,28 @@ async function start() {
     return false;
   };
   carRef = buildCar(scene, { ramps, bumps, blocked, start: [AVENUE_X, 30] });
+  // nitro flame: two short additive cones under the rear bumper, so the boost is visible
+  // from the chase camera and not only in the speed readout
+  {
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0x6fd0ff, transparent: true, opacity: 0.8,
+      blending: THREE.AdditiveBlending, depthWrite: false });
+    const flameCore = new THREE.MeshBasicMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.9,
+      blending: THREE.AdditiveBlending, depthWrite: false });
+    nitroFlames = new THREE.Group();
+    for (const s of [-1, 1]) {
+      const f = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.9, 8, 1, true), flameMat);
+      f.rotation.x = Math.PI / 2;
+      f.position.set(s * 0.33, 0.5, 2.75);
+      nitroFlames.add(f);
+      // a short white core so the flame still reads when the chase camera is 12 m back
+      const core = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.9, 8, 1, true), flameCore);
+      core.rotation.x = Math.PI / 2;
+      core.position.set(s * 0.33, 0.5, 2.25);
+      nitroFlames.add(core);
+    }
+    nitroFlames.visible = false;
+    carRef.car.add(nitroFlames);
+  }
   chase = createChase(scene, data.roads, { start: [AVENUE_X, 30], campus: data.campus, buildings: data.buildings });
   people = createPeople(scene, { campus: data.campus, buildings: data.buildings, walks: walkNet, count: 78, focus: [AVENUE_X, 30],
     extra: [[-150, 62.4, 150, 67.6], [54, 40.4, 208, 45.6], [-24, 45, -8, 66]] });
@@ -977,6 +1000,13 @@ function animate() {
       camera.updateProjectionMatrix();
     }
     if (st.boosting) camera.position.y += Math.sin(performance.now() * 0.045) * 0.035;
+    if (nitroFlames) {
+      nitroFlames.visible = !!st.boosting;
+      if (st.boosting) {
+        const fl = 0.85 + Math.random() * 0.35;
+        nitroFlames.children.forEach((f, i) => { f.scale.set(1, i % 2 ? 1 : fl, 1); });
+      }
+    }
   }
   sun.target.position.set(st.x, 0, st.z);
   sun.position.set(st.x - 140, 170, st.z + 110);

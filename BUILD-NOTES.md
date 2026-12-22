@@ -1026,3 +1026,11 @@ above 8 m/s without the throttle now lays the same two marks behind the rear whe
 at 14 m/s, which almost never triggered because the brakes shed speed faster than the 35 ms spawn interval).
 Verified by counting non-zero instance matrices: 0 before, 2 after a brake from 24 m/s in the headless run
 (few frames at 1-2 fps; a phone at frame rate lays a continuous line), and 2 more after a hard turn.
+
+## Nitro flame (22 Dec, morning)
+The boost was only visible in the speed readout and a small camera shake. Two additive cones now sit under
+the rear bumper (1.9 m long, plus a short white core so it still reads when the chase camera is 12 m back)
+and flicker while boosting. In the car group's local frame the model is turned 180 degrees, so the rear is
++Z there.
+Verified at 126 km/h in portrait: both flames visible under the rear bumper and the nitro ring draining.
+Note: the flame toggle lives in the chase-camera block, so a ?cam= free camera skips it in tests.
