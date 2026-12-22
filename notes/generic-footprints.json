@@ -1,0 +1,194 @@
+{
+ "note": "min-area rects (metres, world x/z, rot radians) for the 21 footprints still on the generic modelled treatment. hasBarNearby=true means a bespoke bar centre already sits within 6.4 m, so the shell is visually covered and must not get a second bar.",
+ "rects": [
+  {
+   "cx": -39,
+   "cz": -600.1,
+   "w": 44.9,
+   "d": 43.4,
+   "rot": 0.21,
+   "area": 1173,
+   "hasBarNearby": false
+  },
+  {
+   "cx": -415.8,
+   "cz": 63.7,
+   "w": 35.4,
+   "d": 38,
+   "rot": -0.257,
+   "area": 1128,
+   "hasBarNearby": false
+  },
+  {
+   "cx": -488.8,
+   "cz": 110.5,
+   "w": 35.8,
+   "d": 31.4,
+   "rot": 2.938,
+   "area": 1121,
+   "hasBarNearby": true
+  },
+  {
+   "cx": 308.4,
+   "cz": -104.3,
+   "w": 64.7,
+   "d": 30.4,
+   "rot": -0.312,
+   "area": 1069,
+   "hasBarNearby": false
+  },
+  {
+   "cx": 241.4,
+   "cz": -86.4,
+   "w": 65.3,
+   "d": 31.7,
+   "rot": 2.827,
+   "area": 1038,
+   "hasBarNearby": false
+  },
+  {
+   "cx": -97.1,
+   "cz": -562.8,
+   "w": 41.4,
+   "d": 39.9,
+   "rot": 0.224,
+   "area": 1027,
+   "hasBarNearby": false
+  },
+  {
+   "cx": 161.6,
+   "cz": -57.3,
+   "w": 65.7,
+   "d": 28.5,
+   "rot": -0.283,
+   "area": 1003,
+   "hasBarNearby": false
+  },
+  {
+   "cx": 21.3,
+   "cz": -619.9,
+   "w": 40.3,
+   "d": 40.7,
+   "rot": 0.204,
+   "area": 998,
+   "hasBarNearby": false
+  },
+  {
+   "cx": 253.5,
+   "cz": -371.9,
+   "w": 50,
+   "d": 23.1,
+   "rot": 1.177,
+   "area": 849,
+   "hasBarNearby": false
+  },
+  {
+   "cx": -1151.2,
+   "cz": -206.2,
+   "w": 33.3,
+   "d": 33.2,
+   "rot": -2.394,
+   "area": 721,
+   "hasBarNearby": false
+  },
+  {
+   "cx": -1302.4,
+   "cz": -222.2,
+   "w": 34.1,
+   "d": 32.5,
+   "rot": 0.742,
+   "area": 709,
+   "hasBarNearby": false
+  },
+  {
+   "cx": -1206.7,
+   "cz": -186,
+   "w": 33,
+   "d": 32.4,
+   "rot": -0.83,
+   "area": 701,
+   "hasBarNearby": false
+  },
+  {
+   "cx": -1261.6,
+   "cz": -184.4,
+   "w": 32.6,
+   "d": 32.5,
+   "rot": -0.876,
+   "area": 662,
+   "hasBarNearby": false
+  },
+  {
+   "cx": -875.8,
+   "cz": -206.5,
+   "w": 29.4,
+   "d": 23.2,
+   "rot": -0.226,
+   "area": 637,
+   "hasBarNearby": true
+  },
+  {
+   "cx": -103.1,
+   "cz": -605.8,
+   "w": 42.9,
+   "d": 12.4,
+   "rot": 2.852,
+   "area": 530,
+   "hasBarNearby": true
+  },
+  {
+   "cx": -770.3,
+   "cz": -393.5,
+   "w": 41.6,
+   "d": 10.2,
+   "rot": -0.313,
+   "area": 425,
+   "hasBarNearby": true
+  },
+  {
+   "cx": -231.8,
+   "cz": -431,
+   "w": 64.7,
+   "d": 5.9,
+   "rot": 2.869,
+   "area": 375,
+   "hasBarNearby": true
+  },
+  {
+   "cx": 205.2,
+   "cz": -123.8,
+   "w": 14.6,
+   "d": 14.9,
+   "rot": 3.014,
+   "area": 174,
+   "hasBarNearby": false
+  },
+  {
+   "cx": -1126.2,
+   "cz": -56.9,
+   "w": 14.1,
+   "d": 12.2,
+   "rot": -0.355,
+   "area": 171,
+   "hasBarNearby": false
+  },
+  {
+   "cx": -1105.6,
+   "cz": -30.3,
+   "w": 13,
+   "d": 10.8,
+   "rot": -0.367,
+   "area": 140,
+   "hasBarNearby": false
+  },
+  {
+   "cx": -1115.5,
+   "cz": -43.7,
+   "w": 18.5,
+   "d": 4.7,
+   "rot": 2.797,
+   "area": 86,
+   "hasBarNearby": false
+  }
+ ]
+}
