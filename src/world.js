@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getAsset, palmTemplate } from './assets.js';
 import { mergeGeoms } from './facade.js';
 
 class Acc {
@@ -781,22 +782,38 @@ export function buildWorld(scene, data, TEX) {
   });
   scene.add(trunks); scene.add(leaves);
 
+  // the date palms along the avenue are a real modelled palm now (CC0, CREDITS.md):
+  // a tapered ringed trunk and drooping fronds, one instanced mesh for the whole row,
+  // so the whole avenue still costs a single draw call
   if (palms.length) {
-    const pTrunks = new THREE.InstancedMesh(palmTrunkG, palmTrunkM, palms.length);
-    const pCrowns = new THREE.InstancedMesh(crownG, crownM, palms.length);
-    pCrowns.castShadow = true;
-    palms.forEach(([x, z], i) => {
-      const s = 0.8 + Math.random() * 0.45;
-      const rot = Math.random() * Math.PI * 2;
-      const mm = new THREE.Matrix4();
-      mm.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot),
-        new THREE.Vector3(s, s, s));
-      pTrunks.setMatrixAt(i, mm);
-      pCrowns.setMatrixAt(i, mm);
-      col.setHSL(0.24 + Math.random() * 0.06, 0.42 + Math.random() * 0.15, 0.22 + Math.random() * 0.1);
-      pCrowns.setColorAt(i, col);
-    });
-    scene.add(pTrunks); scene.add(pCrowns);
+    const tpl = getAsset('palm') ? palmTemplate(getAsset('palm')) : null;
+    if (tpl) {
+      const real = new THREE.InstancedMesh(tpl.geo, tpl.mat, palms.length);
+      real.castShadow = true; real.receiveShadow = true;
+      const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+      palms.forEach(([x, z], i) => {
+        const h = 7.6 + Math.random() * 3.4;          // the avenue palms are 8-11 m tall
+        const s = h / tpl.height;
+        q.setFromAxisAngle(up, Math.random() * Math.PI * 2);
+        const mm = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(s, s, s));
+        real.setMatrixAt(i, mm);
+      });
+      scene.add(real);
+    } else {
+      const pTrunks = new THREE.InstancedMesh(palmTrunkG, palmTrunkM, palms.length);
+      const pCrowns = new THREE.InstancedMesh(crownG, crownM, palms.length);
+      pCrowns.castShadow = true;
+      palms.forEach(([x, z], i) => {
+        const s = 0.8 + Math.random() * 0.45;
+        const rot = Math.random() * Math.PI * 2;
+        const mm = new THREE.Matrix4();
+        mm.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot),
+          new THREE.Vector3(s, s, s));
+        pTrunks.setMatrixAt(i, mm);
+        pCrowns.setMatrixAt(i, mm);
+      });
+      scene.add(pTrunks); scene.add(pCrowns);
+    }
   }
   // street furniture: lamp posts down the avenue, benches on the lawns
   const lampParts = [];

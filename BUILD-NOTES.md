@@ -1057,3 +1057,10 @@ if an asset fails the old hand-built saloon is still there as the fallback.
 
 The rear-view mirror was reading as a stray photo in portrait because it had no frame: it
 now has a chrome ring, a dark inner bezel and a top highlight.
+
+## Real palms on the avenue (Dec 22 night)
+The avenue palms were a cylinder trunk with box fronds, which at phone size read as spikes.
+They are now the CC0 modelled palm (assets/palm.glb, CREDITS.md): a ringed tapered trunk with
+drooping fronds, merged to one geometry and drawn as a single InstancedMesh over the whole
+row, so the avenue is still one draw call. Heights run 7.6-11 m with a random rotation per
+tree. The old trunk-and-crown instanced pair stays as the fallback when the asset is missing.
