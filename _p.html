@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#9aa0a8}</style>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+const W=900,H=460;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H);
+r.outputColorSpace=THREE.SRGBColorSpace; r.toneMapping=THREE.ACESFilmicToneMapping; document.body.appendChild(r.domElement);
+const sc=new THREE.Scene(); sc.background=new THREE.Color(0x9aa0a8);
+sc.add(new THREE.HemisphereLight(0xffffff,0x777777,1.4));
+const d=new THREE.DirectionalLight(0xffffff,2.0); d.position.set(3,6,4); sc.add(d);
+const cam=new THREE.PerspectiveCamera(35,W/H,0.02,100);
+const g=await new GLTFLoader().loadAsync('assets/person.glb');
+const o=g.scene; sc.add(o);
+const clip=g.animations.find(a=>/walk/i.test(a.name))||g.animations[0];
+const mx=new THREE.AnimationMixer(o); mx.clipAction(clip).play(); mx.update(0.4);
+o.updateMatrixWorld(true);
+const box=new THREE.Box3(); o.traverse(n=>{ if(n.isBone) box.expandByPoint(n.getWorldPosition(new THREE.Vector3())); });
+const s=box.getSize(new THREE.Vector3()), c=box.getCenter(new THREE.Vector3());
+const k=1.7/s.y; o.scale.setScalar(k); o.position.set(-c.x*k, -box.min.y*k, -c.z*k);
+cam.position.set(0.9,1.4,3.2); cam.lookAt(0,0.95,0);
+sc.add(new THREE.GridHelper(6,6,0x666666,0x888888));
+window.__info=JSON.stringify({clip:clip.name,rawH:+s.y.toFixed(2),scale:+k.toFixed(3)});
+r.render(sc,cam); window.__done=true;
+</script></body></html>

@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { clone as skClone } from '../vendor/SkeletonUtils.js';
+import { getAsset } from './assets.js';
 
 // Modelled campus people: body, head, two legs, two arms. They walk between
 // points on campus, keep out of buildings, and scatter when a car comes near.
@@ -77,6 +79,65 @@ const _quat = new THREE.Quaternion();
 const _scl = new THREE.Vector3();
 const YAXIS = new THREE.Vector3(0, 1, 0);
 
+
+// ---------------------------------------------------------------------------
+// Real figures
+//
+// The box-and-sphere walkers below were the cheap version: at phone size they read as
+// cardboard. When the CC0 rigged person (assets/person.glb, CREDITS.md) is loaded, every
+// walker is a clone of it with its own animation mixer, walking on the same paths and
+// running when a car comes near. The instanced boxes stay as the fallback.
+
+function buildFigures(scene, people, rnd) {
+  const gltf = getAsset('person');
+  if (!gltf) return null;
+  const clip = (re) => gltf.animations.find(a => re.test(a.name));
+  const walk = clip(/walk/i), run = clip(/run/i);
+  if (!walk) return null;
+  const figs = [];
+  for (const p of people) {
+    const o = skClone(gltf.scene);
+    const tint = 0.88 + rnd() * 0.2;
+    o.traverse(n => {
+      if (!n.isMesh) return;
+      n.castShadow = true; n.receiveShadow = true; n.frustumCulled = false;
+      n.material = n.material.clone();
+      n.material.color.multiplyScalar(tint);
+      n.material.metalness = 0;
+      n.material.roughness = 0.85;
+    });
+    // the model is 5.1 units tall in its own space, feet at the origin, facing +Z
+    o.scale.setScalar(0.333 * p.scale);
+    o.rotation.y = Math.PI;
+    const wrap = new THREE.Group();
+    wrap.add(o);
+    scene.add(wrap);
+    const mx = new THREE.AnimationMixer(o);
+    const aWalk = mx.clipAction(walk);
+    aWalk.play();
+    let aRun = null;
+    if (run) { aRun = mx.clipAction(run); aRun.play(); aRun.setEffectiveWeight(0); }
+    figs.push({ p, wrap, mx, aWalk, aRun });
+  }
+  return {
+    figs,
+    update(dt) {
+      for (const f of figs) {
+        const p = f.p;
+        f.wrap.position.set(p.x, 0, p.z);
+        f.wrap.rotation.y = p.heading;
+        const panic = p.panic > 0;
+        if (f.aRun) {
+          f.aWalk.setEffectiveWeight(panic ? 0 : 1);
+          f.aRun.setEffectiveWeight(panic ? 1 : 0);
+        }
+        f.mx.timeScale = panic ? 1.25 : Math.max(0.65, p.speed / 1.35);
+        f.mx.update(dt);
+      }
+    },
+  };
+}
+
 export function createPeople(scene, opts) {
   const campus = opts.campus || [];
   const buildings = (opts.buildings || []).map(b => b.p).filter(p => p && p.length > 2);
@@ -146,7 +207,8 @@ export function createPeople(scene, opts) {
     });
   }
 
-  const parts = buildParts(scene, people.length);
+  const figures = buildFigures(scene, people, rnd);
+  const parts = figures ? [] : buildParts(scene, people.length);
   const c = new THREE.Color();
   for (const part of parts) {
     for (let i = 0; i < people.length; i++) {
@@ -264,14 +326,18 @@ export function createPeople(scene, opts) {
       } else {
         armL = -swing * 0.8; armR = swing * 0.8;
       }
-      writePose(pi, p, swing, armL, armR);
+      if (!figures) writePose(pi, p, swing, armL, armR);
     }
-    for (const part of parts) part.im.instanceMatrix.needsUpdate = true;
+    if (figures) figures.update(dt);
+    else for (const part of parts) part.im.instanceMatrix.needsUpdate = true;
   }
 
   // keep the first frame correct even before update() has run
-  for (let i = 0; i < people.length; i++) writePose(i, people[i], 0, 0, 0);
-  for (const part of parts) part.im.instanceMatrix.needsUpdate = true;
+  if (figures) figures.update(0);
+  else {
+    for (let i = 0; i < people.length; i++) writePose(i, people[i], 0, 0, 0);
+    for (const part of parts) part.im.instanceMatrix.needsUpdate = true;
+  }
 
-  return { update, get count() { return people.length; }, people, parts };
+  return { update, get count() { return people.length; }, people, parts, figures: !!figures };
 }

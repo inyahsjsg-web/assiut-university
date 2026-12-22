@@ -1064,3 +1064,14 @@ They are now the CC0 modelled palm (assets/palm.glb, CREDITS.md): a ringed taper
 drooping fronds, merged to one geometry and drawn as a single InstancedMesh over the whole
 row, so the avenue is still one draw call. Heights run 7.6-11 m with a random rotation per
 tree. The old trunk-and-crown instanced pair stays as the fallback when the asset is missing.
+
+## Real walking people (Dec 22 night)
+The campus crowd was eleven instanced boxes per person: cheap, and at phone size it read as
+cardboard. Every walker is now a clone of the CC0 rigged woman (assets/person.glb, CREDITS.md),
+skinned, with her own animation mixer on the walking clip, crossfading to the running clip
+when a car comes near and time-scaled by her walking speed. The crowd is 56 instead of 78 to
+stay inside the phone budget: 635 visible meshes in the avenue view, 56 of them skinned
+people. Each figure's material is tinted slightly per person so the row is not one clone.
+
+Same paths, same scatter, same target picking as before; the instanced boxes stay as the
+fallback when the asset is missing.
