@@ -913,8 +913,11 @@ function animate() {
         dustAcc -= 1;
       }
     } else dustAcc = 0;
-    // hard cornering on tarmac leaves two dark marks behind
-    if (!offRoad && !st.air && Math.abs(st.steer || 0) > 0.55 && Math.abs(st.speed || 0) > 12) {
+    // hard cornering on tarmac leaves two dark marks behind, and so does standing on the
+    // brakes from speed: the wheels lock and the car leaves a straight pair of marks
+    const hardBrake = input.brake && !input.gas && Math.abs(st.speed || 0) > 8;
+    const hardTurn = Math.abs(st.steer || 0) > 0.55 && Math.abs(st.speed || 0) > 12;
+    if (!offRoad && !st.air && (hardTurn || hardBrake)) {
       skidAcc += dt;
       if (skidAcc > 0.035) {
         skidAcc = 0;

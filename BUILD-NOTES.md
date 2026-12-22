@@ -1019,3 +1019,10 @@ The ring test rejected points closer than 24 m to the boundary, but a point deep
 from every edge, so a handful of city blocks were built on the campus lawn around the athletics track.
 Points inside the campus polygon are now rejected outright. The track now sits in a clean field with the
 city correctly beyond the boundary.
+
+## Skid marks under braking (22 Dec, morning)
+The marks only appeared when cornering hard, so standing on the brakes from speed left nothing. Braking
+above 8 m/s without the throttle now lays the same two marks behind the rear wheels (the threshold started
+at 14 m/s, which almost never triggered because the brakes shed speed faster than the 35 ms spawn interval).
+Verified by counting non-zero instance matrices: 0 before, 2 after a brake from 24 m/s in the headless run
+(few frames at 1-2 fps; a phone at frame rate lays a continuous line), and 2 more after a hard turn.
