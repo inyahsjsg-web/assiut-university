@@ -1034,3 +1034,11 @@ and flicker while boosting. In the car group's local frame the model is turned 1
 +Z there.
 Verified at 126 km/h in portrait: both flames visible under the rear bumper and the nitro ring draining.
 Note: the flame toggle lives in the chase-camera block, so a ?cam= free camera skips it in tests.
+
+## Duplicate-bar check (Dec 22)
+21 of 80 footprints still use the generic modelled treatment. I suspected those generic shells were being
+drawn twice, with a bespoke bar from the wing lists on top. Min-area rects for all 21 were matched against
+the bar centres in main.js: 5 sit within 0-6.4 m of a bar centre, 16 have no bar within 24-160 m. Two of the
+close ones were shot from street level (dup_before_1/2): one clean banded block, no stacked shell, no
+z-fighting. So the shells are not duplicated, the near matches are just neighbouring buildings. No code
+change; the generic treatment stays until the remaining footprints get their own bars.
