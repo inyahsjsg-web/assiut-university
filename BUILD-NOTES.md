@@ -1075,3 +1075,11 @@ people. Each figure's material is tinted slightly per person so the row is not o
 
 Same paths, same scatter, same target picking as before; the instanced boxes stay as the
 fallback when the asset is missing.
+
+## Sun and shadows (Dec 22 night)
+The campus was lit evenly from everywhere: a 0.85 hemisphere at the same weight as the sun,
+so nothing cast a readable shadow and every surface sat at one tone. The sun is now lower
+(about 30 degrees) and stronger, the hemisphere fill is down to 0.58 with a warm ground
+bounce and a cool sky-side fill light, exposure is 1.03 and the shadow map is 2048 with a
+0.6 normal bias over a tighter 190 m box around the car. Palms, arches, people and the taxi
+now throw long shadows across the avenue, which is what gives the frame depth.

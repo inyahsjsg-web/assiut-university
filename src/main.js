@@ -42,11 +42,11 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 1.03;
 
 const scene = new THREE.Scene();
 applyQuality();
-scene.fog = new THREE.Fog(0xdcd3bf, 340, 1700);
+scene.fog = new THREE.Fog(0xdcd2bd, 300, 1600);
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 4000);
 // rear-view mirror: a second pass into a strip at the top, so the car chasing you is visible
 const mirrorCam = new THREE.PerspectiveCamera(48, 3, 0.4, 4000);
@@ -93,15 +93,22 @@ const skyMat = new THREE.ShaderMaterial({
 });
 scene.add(new THREE.Mesh(skyGeo, skyMat));
 
-const hemi = new THREE.HemisphereLight(0xcfe0ff, 0xb39a74, 0.85);
+// light: one sun low enough to throw long shadows across the avenue, a much smaller
+// hemisphere fill than before (it used to wash every surface to the same tone, which is
+// what made the whole campus look flat), and a cool bounce from the sky side
+const hemi = new THREE.HemisphereLight(0xbcd4f2, 0xb08b60, 0.58);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff0d6, 2.5);
-sun.position.set(-140, 170, 110);
+const fill = new THREE.DirectionalLight(0xa8c4e8, 0.28);
+fill.position.set(120, 70, -110);
+scene.add(fill);
+const sun = new THREE.DirectionalLight(0xfff2d8, 3.2);
+sun.position.set(-150, 105, 120);
 sun.castShadow = true;
-sun.shadow.mapSize.set(1536, 1536);
+sun.shadow.mapSize.set(2048, 2048);
 const sc = sun.shadow.camera;
-sc.left = -110; sc.right = 110; sc.top = 110; sc.bottom = -110; sc.near = 1; sc.far = 600;
-sun.shadow.bias = -0.0006;
+sc.left = -95; sc.right = 95; sc.top = 95; sc.bottom = -95; sc.near = 1; sc.far = 600;
+sun.shadow.bias = -0.0005;
+sun.shadow.normalBias = 0.6;
 scene.add(sun);
 scene.add(sun.target);
 
@@ -1011,7 +1018,7 @@ function animate() {
     }
   }
   sun.target.position.set(st.x, 0, st.z);
-  sun.position.set(st.x - 140, 170, st.z + 110);
+  sun.position.set(st.x - 150, 105, st.z + 120);
   document.getElementById('speed').textContent = Math.round(Math.abs(st.speed) * 3.6);
   const dmgFill = document.getElementById('dmgFill');
   if (dmgFill) dmgFill.style.width = Math.round((st.dmg || 0) * 100) + '%';
