@@ -712,7 +712,7 @@ export function buildWorld(scene, data, TEX) {
   let tries = 0;
   // scatter over the whole campus polygon, not just the east half, so the far
   // faculties read as a planted campus instead of a lawn with a few trees
-  while (spots.length < 900 && tries < 9000) {
+  while (spots.length < 340 && tries < 9000) {
     tries++;
     const x = -1340 + Math.random() * 1800, z = -650 + Math.random() * 920;
     if (Math.abs(x) < 26 && z < 70 && z > -120) continue;
@@ -766,21 +766,37 @@ export function buildWorld(scene, data, TEX) {
     (i % 3 === 1 ? palms : round).push(sp);
   });
 
-  const trunks = new THREE.InstancedMesh(trunkG, trunkM, round.length);
-  const leaves = new THREE.InstancedMesh(leafG, leafM, round.length);
-  leaves.castShadow = true;
+  // broadleaf trees: the CC0 model (assets/tree.glb, CREDITS.md) instead of an
+  // icosahedron on a stick, drawn as one InstancedMesh over the whole campus
+  const treeTpl = getAsset('tree') ? palmTemplate(getAsset('tree')) : null;
   const m4 = new THREE.Matrix4(), col = new THREE.Color();
-  round.forEach(([x, z], i) => {
-    const s = 0.75 + Math.random() * 0.55;
-    m4.makeTranslation(x, 1.6 * s, z); m4.scale(new THREE.Vector3(s, s, s));
-    trunks.setMatrixAt(i, m4);
-    const m2 = new THREE.Matrix4().makeTranslation(x, (3.1 + Math.random() * 0.5) * s, z);
-    m2.scale(new THREE.Vector3(s * (0.9 + Math.random() * 0.25), s * (0.8 + Math.random() * 0.3), s * (0.9 + Math.random() * 0.25)));
-    leaves.setMatrixAt(i, m2);
-    col.setHSL(0.25 + Math.random() * 0.07, 0.33 + Math.random() * 0.18, 0.24 + Math.random() * 0.12);
-    leaves.setColorAt(i, col);
-  });
-  scene.add(trunks); scene.add(leaves);
+  if (treeTpl) {
+    const trees = new THREE.InstancedMesh(treeTpl.geo, treeTpl.mat, round.length);
+    trees.castShadow = true; trees.receiveShadow = true;
+    round.forEach(([x, z], i) => {
+      const s = (4.4 + Math.random() * 2.6) / treeTpl.height;
+      m4.compose(new THREE.Vector3(x, 0, z),
+        new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * Math.PI * 2),
+        new THREE.Vector3(s, s, s));
+      trees.setMatrixAt(i, m4);
+    });
+    scene.add(trees);
+  } else {
+    const trunks = new THREE.InstancedMesh(trunkG, trunkM, round.length);
+    const leaves = new THREE.InstancedMesh(leafG, leafM, round.length);
+    leaves.castShadow = true;
+    round.forEach(([x, z], i) => {
+      const s = 0.75 + Math.random() * 0.55;
+      m4.makeTranslation(x, 1.6 * s, z); m4.scale(new THREE.Vector3(s, s, s));
+      trunks.setMatrixAt(i, m4);
+      const m2 = new THREE.Matrix4().makeTranslation(x, (3.1 + Math.random() * 0.5) * s, z);
+      m2.scale(new THREE.Vector3(s * (0.9 + Math.random() * 0.25), s * (0.8 + Math.random() * 0.3), s * (0.9 + Math.random() * 0.25)));
+      leaves.setMatrixAt(i, m2);
+      col.setHSL(0.25 + Math.random() * 0.07, 0.33 + Math.random() * 0.18, 0.24 + Math.random() * 0.12);
+      leaves.setColorAt(i, col);
+    });
+    scene.add(trunks); scene.add(leaves);
+  }
 
   // the date palms along the avenue are a real modelled palm now (CC0, CREDITS.md):
   // a tapered ringed trunk and drooping fronds, one instanced mesh for the whole row,

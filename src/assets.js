@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
+import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 
 // Real modelled assets instead of primitives. Everything here is CC0 (public domain),
 // see CREDITS.md: vehicles, the date palm and the walking person come from Quaternius
@@ -11,6 +12,7 @@ const FILES = {
   police: 'assets/vehicle_police.glb',
   palm: 'assets/palm.glb',
   person: 'assets/person.glb',
+  tree: 'assets/tree.glb',
 };
 
 const GLB = {};
@@ -115,17 +117,46 @@ export function prepVehicle(gltf, opts = {}) {
 // the palm: one mesh, one texture, so every palm in the campus is one instanced draw
 
 export function palmTemplate(gltf) {
+  return templateFromGLTF(gltf);
+}
+
+// One geometry plus its materials for an InstancedMesh. A glTF mesh with several
+// primitives (a tree is a brown trunk and green leaves) arrives as several meshes, so
+// they are merged with groups and the material array is kept: taking only the first
+// mesh is what turned the first pass at the trees into bare trunks.
+export function templateFromGLTF(gltf) {
   const root = gltf.scene;
   root.updateMatrixWorld(true);
-  let src = null;
-  root.traverse(o => { if (!src && o.isMesh) src = o; });
-  if (!src) return null;
-  const geo = src.geometry.clone();
-  geo.applyMatrix4(src.matrixWorld);
+  const geos = [], mats = [];
+  root.traverse(o => {
+    if (!o.isMesh || !o.geometry) return;
+    const g = o.geometry.clone();
+    g.applyMatrix4(o.matrixWorld);
+    if (!g.attributes.uv) {
+      const n = g.attributes.position.count;
+      g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+    }
+    if (!g.attributes.normal) g.computeVertexNormals();
+    geos.push(g);
+    const m = Array.isArray(o.material) ? o.material[0] : o.material;
+    mats.push(m.clone());
+  });
+  if (!geos.length) return null;
+  for (const m of mats) {
+    m.roughness = 0.9;
+    m.metalness = 0;
+    m.side = THREE.DoubleSide;          // leaf cards and fronds are single planes
+    m.shadowSide = THREE.DoubleSide;
+  }
+  const geo = mergeGeometries(geos, true);
+  if (!geo) return null;
   geo.computeVertexNormals();
-  const mat = src.material.clone();
-  mat.roughness = 0.9; mat.metalness = 0;
   const box = new THREE.Box3().setFromBufferAttribute(geo.attributes.position);
   const size = box.getSize(new THREE.Vector3());
-  return { geo, mat, height: size.y, width: Math.max(size.x, size.z) };
+  return {
+    geo,
+    mat: mats.length === 1 ? mats[0] : mats,
+    height: size.y,
+    width: Math.max(size.x, size.z),
+  };
 }

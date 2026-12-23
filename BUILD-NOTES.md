@@ -1094,3 +1094,15 @@ reads is the window depth and the plinth line.
 The asphalt was 26 jagged polylines, which is why the road looked like pen scribbles. It is
 now aggregate speckle, straight-edged resurfacing patches, long tar seams and a handful of
 hairline cracks, so the road reads as a surface instead of a doodle.
+
+## Real broadleaf trees (Dec 23 morning)
+The campus trees were an icosahedron on a stick. They are now the CC0 broadleaf model
+(assets/tree.glb, CREDITS.md), one InstancedMesh over the whole campus, 4.4-7 m tall with a
+random rotation, and the scatter is 340 trees instead of 900 so the triangle count stays
+sane (the model is 1,810 triangles against the 32 of the blob it replaced).
+
+One bug worth remembering: a glTF tree arrives as several primitives (brown trunk, green
+leaves) and my first template took only the first mesh, which is why the first pass rendered
+bare trunks. templateFromGLTF() now merges every primitive with groups and keeps the
+material array, and it also sets both sides of the leaf cards so a canopy is not a black hole
+from underneath. The palm goes through the same function.
