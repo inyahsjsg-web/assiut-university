@@ -50,6 +50,49 @@ function mergeGeos(list) {
   return out;
 }
 
+// A park or roadside tree crown was a single icosahedron, which reads as one dark
+// faceted lump the moment you are close to it. A ring of smaller leaf clumps around
+// the crown breaks the silhouette from any angle. One instanced mesh for the whole
+// scatter, so this costs a draw call and no per-tree geometry.
+function addCrownClumps(scene, list) {
+  if (!list.length) return;
+  const g = new THREE.IcosahedronGeometry(1, 0);
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true, vertexColors: false });
+  const im = new THREE.InstancedMesh(g, m, list.length);
+  im.frustumCulled = false;   // instances are everywhere; the origin-sphere test would cull them
+  im.castShadow = false; im.receiveShadow = true;
+  const mm = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
+  list.forEach((p, i) => {
+    q.setFromAxisAngle(up, p.rot);
+    mm.compose(new THREE.Vector3(p.x, p.y, p.z), q, new THREE.Vector3(p.s, p.s * 0.92, p.s));
+    im.setMatrixAt(i, mm);
+    im.setColorAt(i, c.setHSL(p.hue, p.sat, p.lit));
+  });
+  scene.add(im);
+}
+
+function crownClumpList(spots, cyFn, rFn, scFn, hueFn, satFn, litFn, per) {
+  const out = [];
+  let seed = 0x2c1b93;
+  const rr = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  spots.forEach((sp, i) => {
+    const x = sp[0], z = sp[1], cy = cyFn(i), r = rFn(i), sc = scFn(i);
+    for (let k = 0; k < per; k++) {
+      const a = (k / per) * Math.PI * 2 + rr() * 0.8;
+      const rad = r * (0.62 + rr() * 0.42);
+      out.push({
+        x: x + Math.cos(a) * rad,
+        y: cy + (rr() - 0.35) * r * 0.75,
+        z: z + Math.sin(a) * rad,
+        s: r * (0.34 + rr() * 0.20),
+        rot: rr() * Math.PI * 2,
+        hue: hueFn(i), sat: satFn(i), lit: litFn(i) + (rr() - 0.5) * 0.05,
+      });
+    }
+  });
+  return out;
+}
+
 export function addPaths(scene, data) {
   const roads = data.roads || [];
   const builds = (data.buildings || []).filter(b => b.p && b.p.length > 2);
@@ -283,6 +326,13 @@ export function addPaths(scene, data) {
       crowns.setColorAt(i, col);
     });
     scene.add(trunks); scene.add(crowns);
+    addCrownClumps(scene, crownClumpList(treeSpots,
+      (i) => 3.1 * (0.8 + ((i * 37) % 11) / 22),
+      (i) => 1.7 * (0.8 + ((i * 37) % 11) / 22),
+      () => 1,
+      (i) => 0.24 + ((i * 13) % 7) / 90,
+      () => 0.4,
+      (i) => 0.26 + ((i * 29) % 9) / 60, 7));
   }
 
   if (benchSpots.length) {
@@ -435,6 +485,13 @@ export function addPaths(scene, data) {
       crowns.setColorAt(i, col);
     });
     scene.add(trunks); scene.add(crowns);
+    addCrownClumps(scene, crownClumpList(roadTrees,
+      (i) => 3.5 * (0.85 + ((i * 31) % 13) / 24),
+      (i) => 2.0 * (0.85 + ((i * 31) % 13) / 24),
+      () => 1,
+      (i) => 0.235 + ((i * 11) % 9) / 100,
+      () => 0.42,
+      (i) => 0.24 + ((i * 23) % 9) / 70, 7));
   }
 
   if (palmSpots.length) {

@@ -129,15 +129,21 @@ export const AVENUE_X = -16;
 // These are invisible casters - a horizontal card per palm whose alpha is a scatter of
 // leaf clumps, so the shadow map gets holes in it while the camera sees nothing at all
 // (colorWrite and depthWrite off, castShadow on).
-function dappleMap() {
+let _dappleCoarse = null, _dappleFine = null;
+function dappleMap(fine) {
+  if (fine ? _dappleFine : _dappleCoarse) return fine ? _dappleFine : _dappleCoarse;
   const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, s, s);
   // elongated clumps rather than round spots: a frond throws a long thin shadow, and
   // round dots read as polka dots on the asphalt
-  for (let i = 0; i < 190; i++) {
+  // the fine map is for palms, whose crowns are smaller than a broadleaf's: more and
+  // smaller clumps, so the shade under a palm is speckled light, not a few fat holes
+  const n = fine ? 340 : 190;
+  for (let i = 0; i < n; i++) {
     const x = Math.random() * s, y = Math.random() * s;
-    const rx = 9 + Math.random() * 26, ry = 3 + Math.random() * 8;
+    const rx = fine ? 5 + Math.random() * 12 : 9 + Math.random() * 26;
+    const ry = fine ? 2 + Math.random() * 4 : 3 + Math.random() * 8;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(Math.random() * Math.PI);
@@ -152,15 +158,16 @@ function dappleMap() {
   }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (fine) _dappleFine = t; else _dappleCoarse = t;
   return t;
 }
 
-function addDapple(scene, spots) {
+function addDapple(scene, spots, fine) {
   if (!spots.length) return null;
   const g = new THREE.PlaneGeometry(1, 1);
   g.rotateX(-Math.PI / 2);
   const m = new THREE.MeshBasicMaterial({
-    color: 0xffffff, alphaMap: dappleMap(), alphaTest: 0.5,
+    color: 0xffffff, alphaMap: dappleMap(fine), alphaTest: 0.5,
     colorWrite: false, depthWrite: false, side: THREE.DoubleSide,
   });
   const im = new THREE.InstancedMesh(g, m, spots.length);
@@ -905,6 +912,7 @@ export function buildWorld(scene, data, TEX) {
       treeTpl.geo.userData.leafy = true;
     }
     const trees = new THREE.InstancedMesh(treeTpl.geo, treeTpl.mat, round.length);
+    trees.frustumCulled = false;   // same origin-sphere culling trap as the clumps below
     trees.castShadow = true; trees.receiveShadow = true;
     const treeDapple = [], clumpSpots = [];
     // local seeded stream so adding clumps does not shift the rest of the campus scatter
@@ -928,12 +936,13 @@ export function buildWorld(scene, data, TEX) {
       // a single dark lump. Break the silhouette itself with a ring of smaller leaf
       // clumps riding on the crown, all in one instanced mesh for the whole campus.
       const cy = h * 0.72, cr = h * 0.60 * wide;
-      for (let k = 0; k < 6; k++) {
-        const a = (k / 6) * Math.PI * 2 + crnd() * 0.9;
-        // the clumps have to sit near the crown surface, not inside it, or they are
-        // swallowed by the asset crown and the silhouette never changes
-        const rad = cr * (0.66 + crnd() * 0.36);
-        const cs = cr * (0.24 + crnd() * 0.16);
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2 + crnd() * 0.7;
+        // a clump just inside the crown surface is swallowed by whichever big facet
+        // faces the camera, which is why the close tree still read as one lump head-on;
+        // these sit on or outside the hull so the outline breaks from any angle
+        const rad = cr * (0.88 + crnd() * 0.34);
+        const cs = cr * (0.26 + crnd() * 0.16);
         clumpSpots.push({
           x: x + Math.cos(a) * rad, y: cy + (crnd() - 0.30) * cr * 0.72, z: z + Math.sin(a) * rad,
           s: cs, rot: crnd() * Math.PI * 2, t: 0.80 + crnd() * 0.34,
@@ -950,6 +959,11 @@ export function buildWorld(scene, data, TEX) {
       const clumpG = new THREE.IcosahedronGeometry(1, 0);
       const clumpM = new THREE.MeshStandardMaterial({ color: 0x4d8438, roughness: 1, flatShading: true });
       const clumps = new THREE.InstancedMesh(clumpG, clumpM, clumpSpots.length);
+      // an InstancedMesh culls on its geometry's bounding sphere at the origin, not on
+      // where the instances actually are, so the whole clump layer vanished as soon as
+      // the camera looked away from world origin - which is why the close tree still
+      // read as one lump head-on while the gate view showed clumps
+      clumps.frustumCulled = false;
       clumps.castShadow = false; clumps.receiveShadow = true;
       const cc = new THREE.Color(), cq = new THREE.Quaternion(), caxis = new THREE.Vector3(0, 1, 0);
       clumpSpots.forEach((c, i) => {
@@ -1012,13 +1026,15 @@ export function buildWorld(scene, data, TEX) {
         const mm = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(s, s, s));
         real.setMatrixAt(i, mm);
         // the crown stops casting the solid blob; the dapple card casts the broken one
-        dapple.push({ x, y: h * 0.86, z, r: 7.2, h });
+        // the shade card was a fixed 7.2 m for every palm, so a short palm threw a crown
+        // wider than the tree casting it; scale it to the crown the palm actually has
+        dapple.push({ x, y: h * 0.86, z, r: h * 0.78 * (0.94 + rnd() * 0.12), h });
         // every palm the same green is what made the row look stamped
         const t = 0.84 + rnd() * 0.24;  // drawn either way, so the scatter stays identical
         if (!flatLook) real.setColorAt(i, tint.setRGB(t * 0.96, t, t * 0.9));
       });
       scene.add(real);
-      if (!flatLook) { real.castShadow = false; addDapple(scene, dapple); }
+      if (!flatLook) { real.castShadow = false; addDapple(scene, dapple, true); }
     } else {
       const pTrunks = new THREE.InstancedMesh(palmTrunkG, palmTrunkM, palms.length);
       const pCrowns = new THREE.InstancedMesh(crownG, crownM, palms.length);
