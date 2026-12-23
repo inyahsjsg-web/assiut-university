@@ -1270,3 +1270,6 @@ The walks and plazas were one flat beige slab with no surface at all, which is w
 
 ## Windows stop repeating (Dec 23, evening)
 Each building picked one glass tone and every opening in every bay used it, which is what made a 100 m block read as a stamped grid. Each opening now takes a hashed tone from the building's own: most close to it, about a fifth darker as if the blinds are down, a few brighter as if catching the sky. Deterministic, so before/after frames stay comparable.
+
+## Escape beam falloff (Dec 23, night)
+The escape portal beam was a flat translucent slab: seen edge-on through the palms it read as a rendering glitch rather than a beacon. It now carries a vertical alpha gradient, soft at the top and at the ground. Same column, same height, same position, same trigger; only the falloff changed.

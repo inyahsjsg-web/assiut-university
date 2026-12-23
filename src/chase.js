@@ -152,7 +152,26 @@ export function createChase(scene, roads, opts = {}) {
   const markerMat = new THREE.MeshBasicMaterial({ color: 0x35e07a, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
   // the beam used to be additive, which turned it white against the sky and read as a glitch from
   // across campus; solid green with soft edges reads as a beacon at any distance
-  const beamMat = new THREE.MeshBasicMaterial({ color: 0x18c46a, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
+  // a flat translucent slab seen edge-on read as a rendering glitch, so the beam fades
+  // out towards its top and softens at the ground. Same column, same height, same place:
+  // only the falloff changed.
+  const beamFalloff = () => {
+    const h = 128, c = document.createElement('canvas');
+    c.width = 8; c.height = h;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0.0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.30, 'rgba(255,255,255,0.45)');
+    g.addColorStop(0.75, 'rgba(255,255,255,0.92)');
+    g.addColorStop(1.0, 'rgba(255,255,255,0.30)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 8, h);
+    return new THREE.CanvasTexture(c);
+  };
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: 0x18c46a, transparent: true, opacity: 0.55, alphaMap: beamFalloff(),
+    side: THREE.DoubleSide, depthWrite: false,
+  });
 
   // the escape marker is always put in front of the player: a target 50 degrees off
   // the bonnet reads as "turn around, drive into the boundary wall", especially at the
