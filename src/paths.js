@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TEX } from './tex.js';
 
 // Campus footpaths: every building gets a paved walk from its front door to the
 // nearest road, so the ground between the blocks reads as a campus instead of
@@ -246,7 +247,18 @@ export function addPaths(scene, data) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xbdb6a6, roughness: 0.98 }));
+  // the walks were one flat beige slab with no surface at all, which is what made the
+  // plazas read as untextured geometry; a paving texture over the metres-scale UVs the
+  // quads already carry gives them joints and wear
+  const pave = TEX.tile ? TEX.tile.clone() : null;
+  if (pave) {
+    pave.wrapS = pave.wrapT = THREE.RepeatWrapping;
+    pave.repeat.set(2.4, 2.4);
+    pave.needsUpdate = true;
+  }
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
+    map: pave, color: pave ? 0xd8d2c4 : 0xbdb6a6, roughness: 0.98,
+  }));
   m.receiveShadow = true;
   scene.add(m);
 

@@ -1264,3 +1264,6 @@ The asset trunk is modelled with hard stacked rings. A palm stands every few met
 
 ## Paved bays under the verge cars (Dec 23)
 A parked car sitting on lawn reads as a car parked in a field. Each verge car now has a 3.0 x 5.9 m asphalt bay at 0.126, and the cars are lifted to 0.12 to sit on it instead of sinking 12 cm into the campus ground, which is at 0.12.
+
+## Ground surfaces and the trunk tint (Dec 23, evening)
+The walks and plazas were one flat beige slab with no surface at all, which is what made the open areas read as untextured geometry. They now carry a paving texture over the metres-scale UVs the quads already had, at 2.4 repeats. The campus grass UVs are one unit per 8 m, so at repeat 1 the grain was stretched over eight metres; it is now two repeats. Separately, the trunk tint that was cut to 10% in the barrel pass went too flat and read as a bare pole at distance, so it sits at 14% now, between the old heavy band and the flat one.

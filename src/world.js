@@ -383,6 +383,9 @@ export function buildWorld(scene, data, TEX) {
   }
 
   if (data.campus && data.campus.length > 5) {
+    // the campus UVs are one unit per 8 m, so at repeat 1 the grass grain was stretched
+    // over eight metres and the lawn read as flat colour; two repeats halves that
+    if (TEX.grass) { TEX.grass.wrapS = TEX.grass.wrapT = THREE.RepeatWrapping; TEX.grass.repeat.set(2, 2); }
     const campusMat = new THREE.MeshStandardMaterial({ map: TEX.grass || null, color: 0xffffff, vertexColors: true, roughness: 1, side: THREE.DoubleSide });
     const cm = polyMesh(data.campus, 0.12, campusMat);
     const g = cm.geometry;
@@ -1068,10 +1071,11 @@ export function buildWorld(scene, data, TEX) {
         for (let v = 0; v < pos.count; v++) {
           const vy = pos.getY(v);
           const vr = Math.hypot(pos.getX(v), pos.getZ(v));
-          // the ring banding is carried by the geometry; a heavy colour band on top of it
-          // doubled the barrel look, so the trunk tint is now barely a tint
+          // the geometry softening took the barrel look out, but at 10% the trunk went
+          // plain enough to read as a bare pole at distance, so the tint sits between the
+          // old heavy band and the flat one
           const k = vr < 0.9
-            ? 0.90 + 0.10 * (0.5 + 0.5 * Math.sin(vy * 4.2 + 0.4))
+            ? 0.86 + 0.14 * (0.5 + 0.5 * Math.sin(vy * 4.2 + 0.4))
             : 0.84 + 0.16 * (0.5 + 0.5 * Math.sin(vy * 0.8 + vr * 0.6));
           cols[v * 3] = k * 0.99; cols[v * 3 + 1] = k; cols[v * 3 + 2] = k * 0.94;
         }
