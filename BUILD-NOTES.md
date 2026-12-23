@@ -1217,3 +1217,12 @@ about five, so everyone normalised to 8 cm tall and was invisible; the height no
 the skeleton's feet-to-head bone span. And the fourth candidate model ("Animated Human") has
 no clothing material at all, only one baked atlas, so recolouring it just shifts brightness
 and it stood on the lawn as a naked pale mannequin; it is left out of the set.
+
+## Road shadows, first pass (Dec 23)
+The shadow camera covered a 190 m box on a 2048 map, so one shadow texel was 9 cm and every
+palm and tree threw a car-sized blob with a ragged edge; normalBias 0.25 m also lifted the
+shadow off the ground so it stopped touching the trunk that cast it. The box now follows the
+car at 110 m (5 cm per texel), normalBias is 0.06, and the hemisphere fill is up from 0.58 to
+0.80 with the sun down from 3.2 to 2.95 so shade reads as blue-grey instead of black. Palm
+shadows now show frond silhouettes instead of oil stains. Still open: the shade is uniform
+where real palm shade is dappled.

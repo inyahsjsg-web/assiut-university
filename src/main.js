@@ -96,19 +96,24 @@ scene.add(new THREE.Mesh(skyGeo, skyMat));
 // light: one sun low enough to throw long shadows across the avenue, a much smaller
 // hemisphere fill than before (it used to wash every surface to the same tone, which is
 // what made the whole campus look flat), and a cool bounce from the sky side
-const hemi = new THREE.HemisphereLight(0xbcd4f2, 0xb08b60, 0.58);
+const hemi = new THREE.HemisphereLight(0xbcd4f2, 0xb08b60, 0.80);
 scene.add(hemi);
 const fill = new THREE.DirectionalLight(0xa8c4e8, 0.28);
 fill.position.set(120, 70, -110);
 scene.add(fill);
-const sun = new THREE.DirectionalLight(0xfff2d8, 3.2);
+const sun = new THREE.DirectionalLight(0xfff2d8, 2.95);
 sun.position.set(-150, 105, 120);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
+// a 190 m box on a 2048 map is 9 cm per shadow texel: every palm and tree threw a blob
+// the size of a car with a ragged edge, which is what read as oil on the asphalt. The
+// box follows the car, so 110 m is all that is ever on screen; 110/2048 is 5 cm, and the
+// normal bias comes down with it (0.25 m of bias was also lifting shadows off the ground
+// and leaving them detached from the trunks that cast them).
 const sc = sun.shadow.camera;
-sc.left = -95; sc.right = 95; sc.top = 95; sc.bottom = -95; sc.near = 1; sc.far = 600;
-sun.shadow.bias = -0.0005;
-sun.shadow.normalBias = 0.25;
+sc.left = -55; sc.right = 55; sc.top = 55; sc.bottom = -55; sc.near = 1; sc.far = 600;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.06;
 scene.add(sun);
 scene.add(sun.target);
 
