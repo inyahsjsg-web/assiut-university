@@ -1234,3 +1234,12 @@ spots across the whole band - the "visible tiling" on the gate. The arch faces n
 purpose-drawn ashlar texture (stone courses, staggered joints, fine grain) at one tile per
 3 m, so the eye follows masonry instead of a dot pattern. The kiosks, side walls, pillars and
 sign backs keep the plaster: their UVs are 0-1 per face, so the same texture needs repeat 2.
+
+## Palm shade that dapples (Dec 23)
+Resolution was not the whole story: a palm crown is a set of solid frond cards, so its shadow
+is one solid silhouette no matter how fine the shadow map gets. The crown now casts nothing;
+each palm instead carries two invisible casters - a horizontal card at 86% of the palm's
+height whose alpha is a scatter of elongated leaf clumps (colorWrite and depthWrite off,
+castShadow on, alphaTest 0.5 so the shadow map keeps the holes), and a bare cylinder for the
+trunk so the long thin trunk shadow survives. The road now gets broken shade with gaps in it
+instead of a black puddle, from the gate view and from the avenue.

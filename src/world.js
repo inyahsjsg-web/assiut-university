@@ -123,6 +123,71 @@ function isModelled(b) {
 
 export const AVENUE_X = -16;
 
+
+// Palm shade used to be one solid silhouette: a crown of solid frond cards casts a blob,
+// so the road got a black puddle instead of the broken light a palm actually throws.
+// These are invisible casters - a horizontal card per palm whose alpha is a scatter of
+// leaf clumps, so the shadow map gets holes in it while the camera sees nothing at all
+// (colorWrite and depthWrite off, castShadow on).
+function dappleMap() {
+  const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, s, s);
+  // elongated clumps rather than round spots: a frond throws a long thin shadow, and
+  // round dots read as polka dots on the asphalt
+  for (let i = 0; i < 190; i++) {
+    const x = Math.random() * s, y = Math.random() * s;
+    const rx = 9 + Math.random() * 26, ry = 3 + Math.random() * 8;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.random() * Math.PI);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+    g.addColorStop(0, 'rgba(255,255,255,0.95)');
+    g.addColorStop(0.7, 'rgba(255,255,255,0.7)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.scale(1, ry / rx);
+    ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+function addDapple(scene, spots) {
+  if (!spots.length) return null;
+  const g = new THREE.PlaneGeometry(1, 1);
+  g.rotateX(-Math.PI / 2);
+  const m = new THREE.MeshBasicMaterial({
+    color: 0xffffff, alphaMap: dappleMap(), alphaTest: 0.5,
+    colorWrite: false, depthWrite: false, side: THREE.DoubleSide,
+  });
+  const im = new THREE.InstancedMesh(g, m, spots.length);
+  im.castShadow = true; im.frustumCulled = false;
+  const mm = new THREE.Matrix4();
+  spots.forEach((p, i) => {
+    mm.makeScale(p.r, 1, p.r);
+    mm.setPosition(p.x, p.y, p.z);
+    im.setMatrixAt(i, mm);
+  });
+  scene.add(im);
+  // the palm mesh no longer casts at all, so the trunk would stop throwing its long thin
+  // shadow too; a bare cylinder per palm puts that back without the solid crown blob
+  const tg = new THREE.CylinderGeometry(0.22, 0.34, 1, 6);
+  tg.translate(0, 0.5, 0);
+  const tim = new THREE.InstancedMesh(tg, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), spots.length);
+  tim.castShadow = true; tim.frustumCulled = false;
+  const tm = new THREE.Matrix4();
+  spots.forEach((p, i) => {
+    tm.makeScale(1, (p.h || 8) * 0.92, 1);
+    tm.setPosition(p.x, 0, p.z);
+    tim.setMatrixAt(i, tm);
+  });
+  scene.add(tim);
+  return im;
+}
+
 export function buildWorld(scene, data, TEX) {
   // the ground outside the campus is desert: dust, gravel and dry scrub patches,
   // so it reads as ground rather than a flat sheet
@@ -877,6 +942,7 @@ export function buildWorld(scene, data, TEX) {
       }
       const real = new THREE.InstancedMesh(tpl.geo, tpl.mat, palms.length);
       real.castShadow = true; real.receiveShadow = true;
+      const dapple = [];
       const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
       const tint = new THREE.Color();
       palms.forEach(([x, z], i) => {
@@ -885,11 +951,14 @@ export function buildWorld(scene, data, TEX) {
         q.setFromAxisAngle(up, rnd() * Math.PI * 2);
         const mm = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(s, s, s));
         real.setMatrixAt(i, mm);
+        // the crown stops casting the solid blob; the dapple card casts the broken one
+        dapple.push({ x, y: h * 0.86, z, r: 7.2, h });
         // every palm the same green is what made the row look stamped
         const t = 0.84 + rnd() * 0.24;  // drawn either way, so the scatter stays identical
         if (!flatLook) real.setColorAt(i, tint.setRGB(t * 0.96, t, t * 0.9));
       });
       scene.add(real);
+      if (!flatLook) { real.castShadow = false; addDapple(scene, dapple); }
     } else {
       const pTrunks = new THREE.InstancedMesh(palmTrunkG, palmTrunkM, palms.length);
       const pCrowns = new THREE.InstancedMesh(crownG, crownM, palms.length);
