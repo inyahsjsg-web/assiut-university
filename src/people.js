@@ -89,38 +89,79 @@ const YAXIS = new THREE.Vector3(0, 1, 0);
 // walker is a clone of it with its own animation mixer, walking on the same paths and
 // running when a car comes near. The instanced boxes stay as the fallback.
 
+// person2 ("Animated Human") is left out on purpose: its whole body is one baked atlas
+// with no clothing material, so recolouring only shifts brightness and it renders as a
+// naked pale mannequin standing on the lawn. Three models that can be dressed beat four.
+const PERSON_SETS = ['person', 'person3', 'person4'];
+const SHIRTS = [0xb33a3a, 0x2f6b5f, 0x2f4a8f, 0xd8b23a, 0x8c4a9c, 0xdcdcd4, 0x3d7a3d, 0x8a5a2b];
+const TROUSERS = [0x232a3a, 0x1a1a1e, 0x33405c, 0x4a4238];
+
 function buildFigures(scene, people, rnd) {
-  const gltf = getAsset('person');
-  if (!gltf) return null;
-  const clip = (re) => gltf.animations.find(a => re.test(a.name));
-  const walk = clip(/walk/i), run = clip(/run/i);
-  if (!walk) return null;
+  // four CC0 Quaternius humans (CREDITS.md), not one model cloned: a campus of 56 copies
+  // of the same person is what read as an army of toys
+  const sets = [];
+  for (const key of PERSON_SETS) {
+    const gltf = getAsset(key);
+    if (!gltf) continue;
+    const clip = (re) => gltf.animations.find(a => re.test(a.name));
+    const walk = clip(/walk/i), run = clip(/run/i);
+    if (!walk) continue;
+    // Box3.setFromObject on a rigged glTF reads the bind-space mesh boxes, not the posed
+    // figure: on these four models it reported 107 units for a figure that renders about
+    // five, which normalised everyone to 8 cm tall and made them invisible on the road.
+    // The skeleton is what actually spans the body, so measure feet-to-head bone span.
+    const v = new THREE.Vector3();
+    let lo = Infinity, hi = -Infinity;
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse(n => {
+      if (!n.isBone) return;
+      v.setFromMatrixPosition(n.matrixWorld);
+      if (v.y < lo) lo = v.y;
+      if (v.y > hi) hi = v.y;
+    });
+    let h = (hi > lo && hi - lo > 0.01) ? (hi - lo) * 1.06 : 0;   // top bone sits just under the crown
+    if (!h) {
+      const box = new THREE.Box3().setFromObject(gltf.scene);
+      h = Math.max(0.001, box.max.y - box.min.y);
+    }
+    sets.push({ gltf, walk, run, h });
+  }
+  if (!sets.length) return null;
   const figs = [];
   const blob = makeMovingBlobs(scene, people.length, 0.34);
-  for (const p of people) {
-    const o = skClone(gltf.scene);
-    const tint = 0.88 + rnd() * 0.2;
+  people.forEach((p, i) => {
+    const set = sets[i % sets.length];
+    const o = skClone(set.gltf.scene);
+    const shirt = new THREE.Color(SHIRTS[(i * 3 + (i >> 2)) % SHIRTS.length]);
+    const pants = new THREE.Color(TROUSERS[i % TROUSERS.length]);
+    const tint = 0.9 + rnd() * 0.18;
     o.traverse(n => {
       if (!n.isMesh) return;
       n.castShadow = true; n.receiveShadow = true; n.frustumCulled = false;
       n.material = n.material.clone();
-      n.material.color.multiplyScalar(tint);
+      const nm = (n.material.name || '').toLowerCase();
+      // models with split materials get their own clothes; the single-texture one only
+      // gets a brightness shift, because tinting its atlas would recolour the face too
+      if (/pant|trouser|jean|short|skirt|grey/.test(nm)) n.material.color.copy(pants);
+      else if (/shirt|top|cloth|hoodie|jacket|white/.test(nm)) n.material.color.copy(shirt).multiplyScalar(tint);
+      else if (/hair/.test(nm)) n.material.color.multiplyScalar(0.7 + tint * 0.3);
+      else n.material.color.multiplyScalar(tint);
       n.material.metalness = 0;
       n.material.roughness = 0.85;
     });
-    // the model is 5.1 units tall in its own space, feet at the origin, facing +Z
-    o.scale.setScalar(0.333 * p.scale);
+    // normalised to 1.72 m so four differently-scaled models stand the same height
+    o.scale.setScalar((1.72 / set.h) * p.scale);
     o.rotation.y = Math.PI;
     const wrap = new THREE.Group();
     wrap.add(o);
     scene.add(wrap);
     const mx = new THREE.AnimationMixer(o);
-    const aWalk = mx.clipAction(walk);
+    const aWalk = mx.clipAction(set.walk);
     aWalk.play();
     let aRun = null;
-    if (run) { aRun = mx.clipAction(run); aRun.play(); aRun.setEffectiveWeight(0); }
+    if (set.run) { aRun = mx.clipAction(set.run); aRun.play(); aRun.setEffectiveWeight(0); }
     figs.push({ p, wrap, mx, aWalk, aRun });
-  }
+  });
   return {
     figs,
     update(dt) {

@@ -951,6 +951,7 @@ function stepPool(pool, dt) {
 
 const qs = new URLSearchParams(location.search);
 const freeCam = qs.get('cam') ? qs.get('cam').split(',').map(Number) : null;
+window.__freeCam = freeCam;
 const backCam = qs.get('back') === '1';
 const TSCALE = +(qs.get('ts') || 1);
 let qAcc = 0, qN = 0, qCooldown = 3;

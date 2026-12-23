@@ -1203,3 +1203,17 @@ against the people list: blob centres and person positions match to the centimet
 
 The asphalt mottle from the previous pass was too strong and read as wet patches; it is down
 to about a third of the strength.
+
+## Three rigged people instead of one (Dec 23)
+Every walker was a clone of the same rigged woman, so 56 people read as an army of one toy.
+The campus now draws from three CC0 Quaternius humans (CREDITS.md), assigned round-robin,
+each with its own walk and run clip and its own shirt and trouser colour taken from a
+palette: red, teal, mustard, navy, cream. Skinned meshes, real walk cycles, panic run when a
+car comes near, one soft blob under each pair of feet.
+
+Two things this pass had to fix. Box3.setFromObject on a rigged glTF reads the bind-space
+mesh boxes rather than the posed figure and reported 107 units for a model that renders
+about five, so everyone normalised to 8 cm tall and was invisible; the height now comes from
+the skeleton's feet-to-head bone span. And the fourth candidate model ("Animated Human") has
+no clothing material at all, only one baked atlas, so recolouring it just shifts brightness
+and it stood on the lawn as a naked pale mannequin; it is left out of the set.
