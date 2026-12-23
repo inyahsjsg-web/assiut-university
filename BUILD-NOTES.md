@@ -1174,3 +1174,22 @@ case 4.6 m at 3.4 m, with the taxi and the ground ahead both clear.
 A respawn or a teleport used to ease the lens across the campus from wherever it was; a gap
 over 40 m snaps now. That also makes scripted camera checks honest, because the number read
 back is the settled one.
+
+## Two look changes, and a way to photograph them honestly (Dec 23)
+The scene was rebuilt on every load with fresh random numbers, so two screenshots of the same
+camera never showed the same campus and a before/after pair proved nothing. The scatter is
+seeded now (one 32-bit LCG), and `?flat=1` renders the pre-change look: no plaster map, no
+baked palm shading, no per-instance tint, plain asphalt. The pairs below were shot at the
+same camera with the same seed, flat on one side.
+
+Foliage. The palm geometry gets baked vertex shading: ring bands down the trunk and a lighter
+tip on the fronds, so the trunk is not a smooth tube with painted lines. Palms and trees also
+get a per-instance colour tint, because a row of identical greens is what made them read as
+stamped copies.
+
+Facades and ground. Walls sample their plaster in metres instead of once per face, and the
+plaster has coursing joints with a lit edge, staggered vertical joints and tonal blotches, so
+a 60 m block is not one flat cream. Window panes get a vertical gradient, darker at the sill
+and lighter at the head, with a glassier material, so the openings read as glazing rather
+than rectangles. The asphalt gets low-frequency mottle so the road is not one grey tone from
+ten metres away.

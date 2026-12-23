@@ -2,6 +2,14 @@ import * as THREE from 'three';
 import { getAsset, palmTemplate } from './assets.js';
 import { mergeGeoms } from './facade.js';
 
+// deterministic scatter: the same palms and trees on every load, so a frame from one build
+// can be compared honestly against a frame from another
+let seedState = 0x9e3779b9;
+const rnd = () => { seedState = (seedState * 1664525 + 1013904223) >>> 0; return seedState / 4294967296; };
+// ?flat=1 renders the pre-Dec-23 look (no plaster map, no baked palm shading, no per-instance
+// tint, plain asphalt), which is what makes a before/after pair honest
+const flatLook = typeof location !== 'undefined' && location.search.includes('flat');
+
 class Acc {
   constructor() { this.pos = []; this.nor = []; this.uv = []; this.idx = []; this.col = []; }
   _add(p, n, uv, c) {
@@ -503,6 +511,9 @@ export function buildWorld(scene, data, TEX) {
       const at = (t, off, y) => [p1[0] + ux * t + nx * off, y, p1[1] + uz * t + nz * off];
       const up = [nx, 0, nz];
       const uvq = [[0, 0], [1, 0], [1, 1], [0, 1]];
+      // walls sample their texture in metres, not once per quad: a 60 m face with a
+      // single 0-1 tile was one stretched smear, which is why the plaster never read
+      const wuv = (t0, t1, y0, y1) => [[t0 / 4.4, y0 / 4.4], [t1 / 4.4, y0 / 4.4], [t1 / 4.4, y1 / 4.4], [t0 / 4.4, y1 / 4.4]];
 
       const floors = Math.max(2, Math.round(h / 3.5));
       const fh = h / floors;
@@ -515,7 +526,7 @@ export function buildWorld(scene, data, TEX) {
       const aoTone = [wallTone[0] * 0.58, wallTone[1] * 0.56, wallTone[2] * 0.55];
       const winTone = [wallTone[0] * 0.74, wallTone[1] * 0.72, wallTone[2] * 0.71];
       if (!isDet) {
-        wallAcc.quad(at(0, 0, 0), at(len, 0, 0), at(len, 0, h), at(0, 0, h), up, uvq, wallTone);
+        wallAcc.quad(at(0, 0, 0), at(len, 0, 0), at(len, 0, h), at(0, 0, h), up, wuv(0, len, 0, h), wallTone);
         // per-bay windows between the piers, so no building reads as a glass ribbon
         const winW2 = Math.max(0.9, step - 2.0);
         for (let f = 0; f < floors; f++) {
@@ -544,7 +555,7 @@ export function buildWorld(scene, data, TEX) {
           const wy0 = y0 + (f === 0 ? 1.7 : 1.0);
           const wy1 = Math.min(h - 0.8, wy0 + winH);
           if (wy1 - wy0 < 0.9) {
-            wallAcc.quad(at(0, 0, y0), at(len, 0, y0), at(len, 0, yTop), at(0, 0, yTop), up, uvq, wallTone);
+            wallAcc.quad(at(0, 0, y0), at(len, 0, y0), at(len, 0, yTop), at(0, 0, yTop), up, wuv(0, len, y0, yTop), wallTone);
             continue;
           }
           const spans = [];
@@ -553,14 +564,14 @@ export function buildWorld(scene, data, TEX) {
             spans.push([cx - winW / 2, cx + winW / 2, cx]);
           }
           // wall below the window row, above it, and the piers left between the openings
-          wallAcc.quad(at(0, 0, y0), at(len, 0, y0), at(len, 0, wy0), at(0, 0, wy0), up, uvq, wallTone);
-          wallAcc.quad(at(0, 0, wy1), at(len, 0, wy1), at(len, 0, yTop), at(0, 0, yTop), up, uvq, wallTone);
+          wallAcc.quad(at(0, 0, y0), at(len, 0, y0), at(len, 0, wy0), at(0, 0, wy0), up, wuv(0, len, y0, wy0), wallTone);
+          wallAcc.quad(at(0, 0, wy1), at(len, 0, wy1), at(len, 0, yTop), at(0, 0, yTop), up, wuv(0, len, wy1, yTop), wallTone);
           let cur = 0;
           for (const sp of spans) {
-            if (sp[0] > cur + 0.02) wallAcc.quad(at(cur, 0, wy0), at(sp[0], 0, wy0), at(sp[0], 0, wy1), at(cur, 0, wy1), up, uvq, wallTone);
+            if (sp[0] > cur + 0.02) wallAcc.quad(at(cur, 0, wy0), at(sp[0], 0, wy0), at(sp[0], 0, wy1), at(cur, 0, wy1), up, wuv(cur, sp[0], wy0, wy1), wallTone);
             cur = sp[1];
           }
-          if (cur < len - 0.02) wallAcc.quad(at(cur, 0, wy0), at(len, 0, wy0), at(len, 0, wy1), at(cur, 0, wy1), up, uvq, wallTone);
+          if (cur < len - 0.02) wallAcc.quad(at(cur, 0, wy0), at(len, 0, wy0), at(len, 0, wy1), at(cur, 0, wy1), up, wuv(cur, len, wy0, wy1), wallTone);
           for (const sp of spans) {
             const a0 = sp[0], a1 = sp[1], cx = sp[2];
             glassAcc.quad(at(a0, -deep, wy0), at(a1, -deep, wy0), at(a1, -deep, wy1), at(a0, -deep, wy1), up, uvq, glassTone);
@@ -657,14 +668,23 @@ export function buildWorld(scene, data, TEX) {
         [[0, 0], [1, 0], [1, 1]]);
     }
   }
+  // each pane is four vertices in the order bottom, bottom, top, top, so a vertical
+  // gradient turns a flat rectangle into glass with sky in it
+  for (let q = 0; !flatLook && q < glassAcc.col.length; q += 12) {
+    for (const v of [6, 9]) {
+      glassAcc.col[q + v] = Math.min(1, glassAcc.col[q + v] * 2.0);
+      glassAcc.col[q + v + 1] = Math.min(1, glassAcc.col[q + v + 1] * 2.0);
+      glassAcc.col[q + v + 2] = Math.min(1, glassAcc.col[q + v + 2] * 1.85);
+    }
+  }
   const addMerged = (acc, mat) => {
     if (acc.empty) return;
     const mesh = new THREE.Mesh(acc.geo(), mat);
     mesh.castShadow = true; mesh.receiveShadow = true;
     scene.add(mesh);
   };
-  addMerged(wallAcc, new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.95, metalness: 0 }));
-  addMerged(glassAcc, new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.18, metalness: 0.35, emissive: 0x101820, emissiveIntensity: 0.5 }));
+  addMerged(wallAcc, new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.95, metalness: 0, map: flatLook ? null : (TEX.concrete || null) }));
+  addMerged(glassAcc, new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.1, metalness: 0.55, emissive: 0x101820, emissiveIntensity: 0.35 }));
   addMerged(trimAcc, new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.92, metalness: 0 }));
   if (!roofAcc.empty) {
     const roof = new THREE.Mesh(roofAcc.geo(), new THREE.MeshStandardMaterial({ color: 0x9a958a, roughness: 1 }));
@@ -729,9 +749,9 @@ export function buildWorld(scene, data, TEX) {
       acc = 0;
       const dx = (x2 - x1) / len, dz = (z2 - z1) / len, nx = dz, nz = -dx;
       for (const s of [1, -1]) {
-        if (Math.random() > 0.55) continue;
-        const off = s * (r.w / 2 + 4 + Math.random() * 5);
-        const px = x1 + nx * off + (Math.random() - .5) * 3, pz = z1 + nz * off + (Math.random() - .5) * 3;
+        if (rnd() > 0.55) continue;
+        const off = s * (r.w / 2 + 4 + rnd() * 5);
+        const px = x1 + nx * off + (rnd() - .5) * 3, pz = z1 + nz * off + (rnd() - .5) * 3;
         if (Math.hypot(px, pz - 30) < 55) continue;
         if (Math.abs(px) < 26 && pz < 70 && pz > -120) continue;
         spots.push([px, pz]);
@@ -743,7 +763,7 @@ export function buildWorld(scene, data, TEX) {
   // faculties read as a planted campus instead of a lawn with a few trees
   while (spots.length < 340 && tries < 9000) {
     tries++;
-    const x = -1340 + Math.random() * 1800, z = -650 + Math.random() * 920;
+    const x = -1340 + rnd() * 1800, z = -650 + rnd() * 920;
     if (Math.abs(x) < 26 && z < 70 && z > -120) continue;
     if (data.campus && data.campus.length > 5 && !pointInPoly(x, z, data.campus)) continue;
     let bad = false;
@@ -783,8 +803,8 @@ export function buildWorld(scene, data, TEX) {
   const avenue = [];
   for (let z = 44; z > -640; z -= 16) {
     for (const sx of [-1, 1]) {
-      if (Math.random() < 0.18) continue;
-      avenue.push([AVENUE_X + sx * (12.8 + Math.random() * 2.4), z + (Math.random() - 0.5) * 3]);
+      if (rnd() < 0.18) continue;
+      avenue.push([AVENUE_X + sx * (12.8 + rnd() * 2.4), z + (rnd() - 0.5) * 3]);
     }
   }
 
@@ -805,11 +825,13 @@ export function buildWorld(scene, data, TEX) {
     round.forEach(([x, z], i) => {
       // 6.2-9.0 m to the top: the old 4.4-7.0 range put the crown at eye height, where it
       // read as a faceted lump floating over the lawn rather than a tree
-      const s = (6.2 + Math.random() * 2.8) / treeTpl.height;
+      const s = (6.2 + rnd() * 2.8) / treeTpl.height;
       m4.compose(new THREE.Vector3(x, 0, z),
-        new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * Math.PI * 2),
+        new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd() * Math.PI * 2),
         new THREE.Vector3(s, s, s));
       trees.setMatrixAt(i, m4);
+      const tt = 0.82 + rnd() * 0.26;   // drawn either way, so the scatter stays identical
+      if (!flatLook) trees.setColorAt(i, col.setRGB(tt * 0.95, tt, tt * 0.86));
     });
     scene.add(trees);
   } else {
@@ -835,15 +857,36 @@ export function buildWorld(scene, data, TEX) {
   if (palms.length) {
     const tpl = getAsset('palm') ? palmTemplate(getAsset('palm')) : null;
     if (tpl) {
+      // bake shading into the palm geometry itself: ring bands down the trunk and a
+      // lighter tip on the fronds, so the row stops reading as identical flat clones
+      if (!flatLook && !tpl.geo.userData.shaded) {
+        const pos = tpl.geo.attributes.position;
+        const cols = new Float32Array(pos.count * 3);
+        for (let v = 0; v < pos.count; v++) {
+          const vy = pos.getY(v);
+          const vr = Math.hypot(pos.getX(v), pos.getZ(v));
+          const k = vr < 0.9
+            ? 0.80 + 0.20 * (0.5 + 0.5 * Math.sin(vy * 4.2 + 0.4))
+            : 0.84 + 0.16 * (0.5 + 0.5 * Math.sin(vy * 0.8 + vr * 0.6));
+          cols[v * 3] = k * 0.99; cols[v * 3 + 1] = k; cols[v * 3 + 2] = k * 0.94;
+        }
+        tpl.geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+        for (const m of (Array.isArray(tpl.mat) ? tpl.mat : [tpl.mat])) { m.vertexColors = true; m.needsUpdate = true; }
+        tpl.geo.userData.shaded = true;
+      }
       const real = new THREE.InstancedMesh(tpl.geo, tpl.mat, palms.length);
       real.castShadow = true; real.receiveShadow = true;
       const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+      const tint = new THREE.Color();
       palms.forEach(([x, z], i) => {
-        const h = 7.6 + Math.random() * 3.4;          // the avenue palms are 8-11 m tall
+        const h = 7.6 + rnd() * 3.4;                  // the avenue palms are 8-11 m tall
         const s = h / tpl.height;
-        q.setFromAxisAngle(up, Math.random() * Math.PI * 2);
+        q.setFromAxisAngle(up, rnd() * Math.PI * 2);
         const mm = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(s, s, s));
         real.setMatrixAt(i, mm);
+        // every palm the same green is what made the row look stamped
+        const t = 0.84 + rnd() * 0.24;  // drawn either way, so the scatter stays identical
+        if (!flatLook) real.setColorAt(i, tint.setRGB(t * 0.96, t, t * 0.9));
       });
       scene.add(real);
     } else {

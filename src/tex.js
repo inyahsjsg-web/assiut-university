@@ -29,6 +29,18 @@ function makeAsphalt() {
   const size = 512;
   const c = noiseCanvas(size, [58, 58, 62], 20, true);
   const ctx = c.getContext('2d');
+  // low-frequency mottle: without it the road is one grey tone from ten metres away,
+  // whatever grain is in the texture
+  const mottle = typeof location === 'undefined' || !location.search.includes('flat');
+  for (let i = 0; mottle && i < 60; i++) {
+    const cx2 = Math.random() * size, cy2 = Math.random() * size, rad = 40 + Math.random() * 110;
+    const grd = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, rad);
+    const dark = Math.random() > 0.45;
+    grd.addColorStop(0, dark ? 'rgba(30,30,34,0.16)' : 'rgba(104,104,110,0.13)');
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(cx2, cy2, rad, 0, Math.PI * 2); ctx.fill();
+  }
   // aggregate: fine stone grains, which is what makes asphalt read as a surface rather
   // than a flat grey sheet at phone size
   for (let i = 0; i < 9000; i++) {
@@ -183,8 +195,32 @@ function makeConcrete() {
     ctx.fillStyle = `rgba(${v},${v - 2},${v - 8},0.35)`;
     ctx.fillRect(Math.random() * s, Math.random() * s, 2, 2);
   }
-  ctx.strokeStyle = 'rgba(190,186,176,0.5)'; ctx.lineWidth = 1;
-  for (let y = 0; y < s; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke(); }
+  // tonal blotches: plaster is never one flat cream, and on a 60 m wall the variation is
+  // the difference between a rendered building and a white slab
+  for (let i = 0; i < 40; i++) {
+    const cx = Math.random() * s, cy = Math.random() * s, rad = 20 + Math.random() * 70;
+    const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+    const dark = Math.random() > 0.4;
+    grd.addColorStop(0, dark ? 'rgba(150,142,126,0.16)' : 'rgba(255,252,240,0.18)');
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+  }
+  // coursing: a joint line every half tile, with a lit edge under it, so the wall reads as
+  // built of courses rather than poured in one go
+  for (let y = 0; y < s; y += 64) {
+    ctx.strokeStyle = 'rgba(150,144,130,0.55)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,253,244,0.5)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, y + 2); ctx.lineTo(s, y + 2); ctx.stroke();
+  }
+  // vertical joints, staggered so they do not line up into a grid
+  ctx.strokeStyle = 'rgba(150,144,130,0.35)'; ctx.lineWidth = 1.2;
+  for (let y = 0; y < s; y += 64) {
+    for (let x = ((y / 64) % 2) * 64; x < s; x += 128) {
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 64); ctx.stroke();
+    }
+  }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
