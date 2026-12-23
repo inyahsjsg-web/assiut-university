@@ -1162,3 +1162,15 @@ that matters is the settled one.
 
 Tree crowns were also lifted: 6.2-9.0 m to the top instead of 4.4-7.0, because a crown at eye
 height read as a faceted lump floating over the lawn.
+
+## Occlusion at the new chase distance (Dec 23, later)
+With the lens at 8.2 m the pull-in had only 3.6 m of room, so a trunk 6 m behind the car
+left the camera stopped right beside it, and half the phone screen was bark. The minimum
+pull-in is 4.6 m now, and the lens also slides sideways out of a trunk's cylinder (a push
+that fades to nothing at 2.1 m, so there is no jump when it lets go). Tested with the car
+deliberately parked six metres past a palm on the lawn: open road 8.2 m at 3.8 m high, that
+case 4.6 m at 3.4 m, with the taxi and the ground ahead both clear.
+
+A respawn or a teleport used to ease the lens across the campus from wherever it was; a gap
+over 40 m snaps now. That also makes scripted camera checks honest, because the number read
+back is the settled one.

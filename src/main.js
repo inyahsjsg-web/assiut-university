@@ -795,7 +795,7 @@ const camPos = new THREE.Vector3(0, 3.8, 44);
 // is. Every tree and palm is registered by world.js as a cylinder (x, z, canopy radius,
 // crown height), which is far cheaper than raycasting the instanced meshes every frame.
 const camOut = new THREE.Vector3();
-const OCCL_MIN = 5.6;   // close enough to clear a crown, far enough to keep the taxi in frame
+const OCCL_MIN = 4.6;   // close enough to clear a crown, far enough to keep the taxi in frame
 let occlDist = Infinity;   // distance the lens may sit at, along the line of sight
 function occludeCam(pos, st, dt) {
   const dx = pos.x - st.x, dz = pos.z - st.z;
@@ -830,6 +830,20 @@ function occludeCam(pos, st, dt) {
   let y = pos.y - (1 - k) * 1.0;
   if (crownHit) y = Math.min(y, 4.4);
   camOut.set(st.x + dx * k, y, st.z + dz * k);
+  // the pull-in can leave the lens standing right beside a trunk, which fills half the
+  // screen with bark; slide it out of the trunk's cylinder instead of sitting in it
+  if (occ) {
+    for (let i = 0; i < occ.length; i++) {
+      const o = occ[i];
+      const ox = camOut.x - o[0], oz = camOut.z - o[2];
+      const d2 = Math.hypot(ox, oz);
+      const clear = 2.1;
+      if (d2 > 0.05 && d2 < clear) {
+        camOut.x += (ox / d2) * (clear - d2);
+        camOut.z += (oz / d2) * (clear - d2);
+      }
+    }
+  }
   return camOut;
 }
 const lookAt = new THREE.Vector3(0, 1.5, 20);
@@ -1056,7 +1070,10 @@ function animate() {
   const camDist = tall ? 8.2 : 7.4, camHigh = tall ? 3.8 : 3.6, camAim = tall ? 6.5 : 6;
   const tx = st.x - fx * camDist * camBack, tz = st.z - fz * camDist * camBack;
   const camY = (st.y || 0) * 0.5;
-  camPos.lerp(new THREE.Vector3(tx, camHigh + camY, tz), Math.min(1, dt * 4));
+  const camWant = new THREE.Vector3(tx, camHigh + camY, tz);
+  // a respawn or a reset puts the car hundreds of metres from where the lens was; easing
+  // across that distance would fly the camera over the campus, so anything that far snaps
+  camPos.lerp(camWant, camPos.distanceTo(camWant) > 40 ? 1 : Math.min(1, dt * 4));
   camera.position.copy(occludeCam(camPos, st, dt));
   lookAt.lerp(new THREE.Vector3(st.x + fx * camAim * camBack, 1.7 + (st.y || 0) * 0.25, st.z + fz * camAim * camBack), Math.min(1, dt * 6));
   camera.lookAt(lookAt);
