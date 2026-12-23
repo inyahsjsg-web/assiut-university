@@ -504,15 +504,18 @@ export function buildWorld(scene, data, TEX) {
       const up = [nx, 0, nz];
       const uvq = [[0, 0], [1, 0], [1, 1], [0, 1]];
 
-      // solid wall
-      wallAcc.quad(at(0, 0, 0), at(len, 0, 0), at(len, 0, h), at(0, 0, h), up, uvq, wallTone);
-
       const floors = Math.max(2, Math.round(h / 3.5));
       const fh = h / floors;
       const winH = Math.max(1.1, fh - 1.9);
       const bays = Math.max(2, Math.round(len / 7));
       const step = len / bays;
-      if (!detailed.has(bi - 1)) {
+      const isDet = detailed.has(bi - 1);
+      // baked contact shading: half the avenue faces sit in their own shade, where the
+      // sun puts no cornice shadow at all, so the depth has to be in the colour as well
+      const aoTone = [wallTone[0] * 0.58, wallTone[1] * 0.56, wallTone[2] * 0.55];
+      const winTone = [wallTone[0] * 0.74, wallTone[1] * 0.72, wallTone[2] * 0.71];
+      if (!isDet) {
+        wallAcc.quad(at(0, 0, 0), at(len, 0, 0), at(len, 0, h), at(0, 0, h), up, uvq, wallTone);
         // per-bay windows between the piers, so no building reads as a glass ribbon
         const winW2 = Math.max(0.9, step - 2.0);
         for (let f = 0; f < floors; f++) {
@@ -532,29 +535,51 @@ export function buildWorld(scene, data, TEX) {
           }
         }
       } else {
-        // individual windows: recessed glass, reveal jambs, a projecting sill and head
+        // the openings are cut out of the wall and the glass sits 0.34 m inside, so the
+        // reveals are real geometry that shades itself instead of a painted frame
+        const deep = 0.34;
         const winW = Math.max(1.0, Math.min(step - 1.6, 2.7));
-        const deep = Math.min(0.34, step * 0.09);
         for (let f = 0; f < floors; f++) {
-          const y0 = f * fh;
+          const y0 = f * fh, yTop = Math.min(h, y0 + fh);
           const wy0 = y0 + (f === 0 ? 1.7 : 1.0);
           const wy1 = Math.min(h - 0.8, wy0 + winH);
-          if (wy1 - wy0 < 0.9) continue;
+          if (wy1 - wy0 < 0.9) {
+            wallAcc.quad(at(0, 0, y0), at(len, 0, y0), at(len, 0, yTop), at(0, 0, yTop), up, uvq, wallTone);
+            continue;
+          }
+          const spans = [];
           for (let bq = 0; bq < bays; bq++) {
             const cx = (bq + 0.5) * step;
-            const a0 = cx - winW / 2, a1 = cx + winW / 2;
-            glassAcc.quad(at(a0, 0.0, wy0), at(a1, 0.0, wy0), at(a1, 0.0, wy1), at(a0, 0.0, wy1), up, uvq, glassTone);
-            // reveal: two jambs and a head, standing proud of the wall
-            trimAcc.quad(at(a0 - deep, deep, wy0), at(a0, deep, wy0), at(a0, deep, wy1 + deep), at(a0 - deep, deep, wy1 + deep), up, uvq, pierTone);
-            trimAcc.quad(at(a1, deep, wy0), at(a1 + deep, deep, wy0), at(a1 + deep, deep, wy1 + deep), at(a1, deep, wy1 + deep), up, uvq, pierTone);
-            trimAcc.quad(at(a0 - deep, deep, wy1), at(a1 + deep, deep, wy1), at(a1 + deep, deep, wy1 + deep), at(a0 - deep, deep, wy1 + deep), up, uvq, pierTone);
-            // sill: a projecting ledge with an underside, so it casts a line
-            trimAcc.quad(at(a0 - deep * 1.4, deep * 1.5, wy0 - 0.16), at(a1 + deep * 1.4, deep * 1.5, wy0 - 0.16),
-              at(a1 + deep * 1.4, deep * 1.5, wy0), at(a0 - deep * 1.4, deep * 1.5, wy0), up, uvq, pierTone);
-            trimAcc.quad(at(a0 - deep * 1.4, 0.0, wy0 - 0.16), at(a1 + deep * 1.4, 0.0, wy0 - 0.16),
-              at(a1 + deep * 1.4, deep * 1.5, wy0 - 0.16), at(a0 - deep * 1.4, deep * 1.5, wy0 - 0.16), [0, -1, 0], uvq, pierTone);
+            spans.push([cx - winW / 2, cx + winW / 2, cx]);
+          }
+          // wall below the window row, above it, and the piers left between the openings
+          wallAcc.quad(at(0, 0, y0), at(len, 0, y0), at(len, 0, wy0), at(0, 0, wy0), up, uvq, wallTone);
+          wallAcc.quad(at(0, 0, wy1), at(len, 0, wy1), at(len, 0, yTop), at(0, 0, yTop), up, uvq, wallTone);
+          let cur = 0;
+          for (const sp of spans) {
+            if (sp[0] > cur + 0.02) wallAcc.quad(at(cur, 0, wy0), at(sp[0], 0, wy0), at(sp[0], 0, wy1), at(cur, 0, wy1), up, uvq, wallTone);
+            cur = sp[1];
+          }
+          if (cur < len - 0.02) wallAcc.quad(at(cur, 0, wy0), at(len, 0, wy0), at(len, 0, wy1), at(cur, 0, wy1), up, uvq, wallTone);
+          for (const sp of spans) {
+            const a0 = sp[0], a1 = sp[1], cx = sp[2];
+            glassAcc.quad(at(a0, -deep, wy0), at(a1, -deep, wy0), at(a1, -deep, wy1), at(a0, -deep, wy1), up, uvq, glassTone);
+            // reveals: two returns facing into the opening, and a head soffit facing down
+            trimAcc.quad(at(a0, -deep, wy0), at(a0, 0, wy0), at(a0, 0, wy1), at(a0, -deep, wy1), [ux, 0, uz], uvq, winTone);
+            trimAcc.quad(at(a1, -deep, wy0), at(a1, 0, wy0), at(a1, 0, wy1), at(a1, -deep, wy1), [-ux, 0, -uz], uvq, winTone);
+            trimAcc.quad(at(a0, -deep, wy1), at(a1, -deep, wy1), at(a1, 0, wy1), at(a0, 0, wy1), [0, -1, 0], uvq, aoTone);
+            // sill: the lower reveal, then the projecting ledge with its underside
+            trimAcc.quad(at(a0, -deep, wy0), at(a1, -deep, wy0), at(a1, 0, wy0), at(a0, 0, wy0), [0, 1, 0], uvq, pierTone);
+            trimAcc.quad(at(a0 - 0.16, 0.22, wy0 - 0.16), at(a1 + 0.16, 0.22, wy0 - 0.16),
+              at(a1 + 0.16, 0.22, wy0), at(a0 - 0.16, 0.22, wy0), up, uvq, pierTone);
+            trimAcc.quad(at(a0 - 0.16, 0, wy0 - 0.16), at(a1 + 0.16, 0, wy0 - 0.16),
+              at(a1 + 0.16, 0.22, wy0 - 0.16), at(a0 - 0.16, 0.22, wy0 - 0.16), [0, -1, 0], uvq, pierTone);
+            // baked shade under the sill: at phone distance this is what reads, not the geometry
+            wallAcc.quad(at(a0 - 0.2, 0.015, wy0 - 0.52), at(a1 + 0.2, 0.015, wy0 - 0.52),
+              at(a1 + 0.2, 0.015, wy0 - 0.16), at(a0 - 0.2, 0.015, wy0 - 0.16), up, uvq, aoTone);
             // mullion splitting the opening
-            trimAcc.quad(at(cx - 0.06, 0.06, wy0), at(cx + 0.06, 0.06, wy0), at(cx + 0.06, 0.06, wy1), at(cx - 0.06, 0.06, wy1), up, uvq, pierTone);
+            trimAcc.quad(at(cx - 0.06, -deep + 0.02, wy0), at(cx + 0.06, -deep + 0.02, wy0),
+              at(cx + 0.06, -deep + 0.02, wy1), at(cx - 0.06, -deep + 0.02, wy1), up, uvq, pierTone);
           }
         }
       }
@@ -578,9 +603,13 @@ export function buildWorld(scene, data, TEX) {
         trimAcc.quad(at(t + pw / 2, pd, 0), at(t + pw / 2, 0, 0), at(t + pw / 2, 0, h), at(t + pw / 2, pd, h), [ux, 0, uz], uvq, pierTone);
       }
 
-      // cornice: outward face plus a top return
-      trimAcc.quad(at(0, 0.34, h), at(len, 0.34, h), at(len, 0.34, h + 0.5), at(0, 0.34, h + 0.5), up, uvq, pierTone);
-      trimAcc.quad(at(0, 0, h + 0.5), at(len, 0, h + 0.5), at(len, 0.34, h + 0.5), at(0, 0.34, h + 0.5), [0, 1, 0], uvq, pierTone);
+      // cornice: a real overhang, so it has a soffit that shades itself, plus a baked
+      // shade band below it for the faces the sun never reaches
+      const corn = 0.85;
+      trimAcc.quad(at(0, 0, h), at(len, 0, h), at(len, corn, h), at(0, corn, h), [0, -1, 0], uvq, aoTone);
+      trimAcc.quad(at(0, corn, h), at(len, corn, h), at(len, corn, h + 0.55), at(0, corn, h + 0.55), up, uvq, pierTone);
+      trimAcc.quad(at(0, 0, h + 0.55), at(len, 0, h + 0.55), at(len, corn, h + 0.55), at(0, corn, h + 0.55), [0, 1, 0], uvq, pierTone);
+      wallAcc.quad(at(0, 0.015, h - 0.9), at(len, 0.015, h - 0.9), at(len, 0.015, h), at(0, 0.015, h), up, uvq, aoTone);
 
       // entrance on the longest face: steps, doors, two columns and a canopy slab
       if (wantEntrance && i === entI) {

@@ -108,7 +108,7 @@ sun.shadow.mapSize.set(2048, 2048);
 const sc = sun.shadow.camera;
 sc.left = -95; sc.right = 95; sc.top = 95; sc.bottom = -95; sc.near = 1; sc.far = 600;
 sun.shadow.bias = -0.0005;
-sun.shadow.normalBias = 0.6;
+sun.shadow.normalBias = 0.25;
 scene.add(sun);
 scene.add(sun.target);
 
@@ -410,7 +410,8 @@ async function start() {
   // the avenue lawn strips were one flat green with polygon shading; they carry the
   // grass texture now, tiled at about three metres so it reads at driving speed
   const lawnTex = TEX.grass ? TEX.grass.clone() : null;
-  if (lawnTex) { lawnTex.needsUpdate = true; lawnTex.wrapS = lawnTex.wrapT = THREE.RepeatWrapping; lawnTex.repeat.set(3, 120); }
+  // mirrored wrap: with plain repeat the tile edges line up into a visible checkerboard
+  if (lawnTex) { lawnTex.needsUpdate = true; lawnTex.wrapS = lawnTex.wrapT = THREE.MirroredRepeatWrapping; lawnTex.repeat.set(2, 97); }
   const lawnMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, map: lawnTex });
   for (const s of [-1, 1]) {
     const walk = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 458), walkMat);

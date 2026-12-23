@@ -1122,3 +1122,24 @@ with a palm directly behind the taxi.
 
 The avenue lawn strips were one flat green; they carry the grass texture now, tiled at about
 three metres.
+
+## Window reveals, a real cornice and baked shade on the facades (Dec 23)
+The openings used to be a flush glass quad with a proud frame around it, which at phone
+distance read as a printed grid on a flat sheet, and the cornice was a 0.34 m lip that cast
+nothing. Half the avenue faces sit in their own shade for much of the day, so the sun could
+never have put a shadow under that lip anyway.
+
+The wall is now built as a grid around the openings: a band below the window row, a band
+above it, and the piers between the windows, which leaves the openings as real holes. The
+glass sits 0.34 m inside, with the two reveal returns and a head soffit as geometry, so the
+recess shades itself from any angle. The sill is the lower reveal plus a projecting ledge
+with an underside.
+
+The cornice is a 0.85 m overhang with a soffit, a fascia and a top return. On top of that
+each opening gets a baked shade band under its sill and the wall gets a baked band under the
+cornice, both in a tone pulled from the wall colour, so depth reads on the shaded faces where
+no sun shadow lands. The shadow normal bias came down from 0.6 to 0.25 so the cornice and the
+sills also throw real shadows on the lit faces, with no acne on the walls.
+
+The avenue lawn tiles were lining up into a visible checkerboard; the grass texture is
+mirrored now, so the strip reads as continuous ground.
