@@ -1279,3 +1279,6 @@ Every frond is a flat paddle, so a crown ended in a clean edge with nothing brea
 
 ## Campus lawn planting (Dec 23, night)
 Between the tree rows the lawns were one flat sheet of green. Two instanced layers now sit on them: bushes scattered in clumps of four to seven rather than evenly, two thirds of them in a band along the road edges because that is the lawn the chase camera actually sees; and flower beds running along the walk edges in three colours, so the green has something in it at bumper height. One draw call each. At the speed he drives it is a subtle change, not a transformation; the lawn still needs a stronger answer than props.
+
+## Solid tree shadows off the lawn (Dec 23, night)
+Two hard black hexagons sat on the lawns and read as holes in the ground. They were the shadows of the walk and roadside trees: those two rows still drew their crown as a solid icosahedron with castShadow on, so the shadow was one unbroken polygon, and on dark grass a fully shadowed pixel is very nearly black. The campus trees and the palms had already been moved to a dappled card; these two rows had not. The crowns no longer cast, a dappled card casts the broken shade, and a bare trunk caster keeps the thin trunk shadow. Nothing moved and nothing got brighter; the shape of the shade changed.

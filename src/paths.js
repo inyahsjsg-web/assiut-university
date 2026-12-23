@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { TEX } from './tex.js';
+import { addDapple } from './world.js';
 
 // Campus footpaths: every building gets a paved walk from its front door to the
 // nearest road, so the ground between the blocks reads as a campus instead of
@@ -325,10 +326,16 @@ export function addPaths(scene, data) {
     const crownM = new THREE.MeshStandardMaterial({ color: 0x4a7a34, roughness: 1, flatShading: true });
     const trunks = new THREE.InstancedMesh(trunkG, trunkM, treeSpots.length);
     const crowns = new THREE.InstancedMesh(crownG, crownM, treeSpots.length);
-    crowns.castShadow = true;
+    // a solid icosahedron crown throws a solid hexagonal shadow, and on grass that
+    // shadow came out near black, so the lawn looked like it had holes punched in it.
+    // The crown stops casting; a dappled card casts the broken shade instead, which is
+    // the same treatment the campus trees and the palms already use.
+    crowns.castShadow = false;
+    const treeDapple = [];
     const m4 = new THREE.Matrix4(), col = new THREE.Color();
     treeSpots.forEach(([x, z], i) => {
       const sc = 0.8 + ((i * 37) % 11) / 22;
+      treeDapple.push({ x, z, r: 4.6 * sc, y: 3.1 * sc + 0.5, h: 3.1 * sc + 1.8 * sc });
       m4.makeTranslation(x, 0, z); m4.scale(new THREE.Vector3(sc, sc, sc));
       trunks.setMatrixAt(i, m4);
       const m2 = new THREE.Matrix4().makeTranslation(x, 3.1 * sc, z);
@@ -338,6 +345,7 @@ export function addPaths(scene, data) {
       crowns.setColorAt(i, col);
     });
     scene.add(trunks); scene.add(crowns);
+    addDapple(scene, treeDapple);
     addCrownClumps(scene, crownClumpList(treeSpots,
       (i) => 3.1 * (0.8 + ((i * 37) % 11) / 22),
       (i) => 1.7 * (0.8 + ((i * 37) % 11) / 22),
@@ -483,10 +491,12 @@ export function addPaths(scene, data) {
     const crownM = new THREE.MeshStandardMaterial({ color: 0x4a7a34, roughness: 1, flatShading: true });
     const trunks = new THREE.InstancedMesh(trunkG, trunkM, roadTrees.length);
     const crowns = new THREE.InstancedMesh(crownG, crownM, roadTrees.length);
-    crowns.castShadow = true;
+    crowns.castShadow = false;   // dappled card below casts the shade, not the solid crown
+    const roadDapple = [];
     const m4 = new THREE.Matrix4(), col = new THREE.Color();
     roadTrees.forEach(([x, z, rot], i) => {
       const sc = 0.85 + ((i * 31) % 13) / 24;
+      roadDapple.push({ x, z, r: 5.2 * sc, y: 3.5 * sc + 0.5, h: 3.5 * sc + 2.1 * sc });
       m4.makeRotationY(rot); m4.setPosition(x, 0, z); m4.scale(new THREE.Vector3(sc, sc, sc));
       trunks.setMatrixAt(i, m4);
       const m2 = new THREE.Matrix4().makeRotationY(rot);
@@ -497,6 +507,7 @@ export function addPaths(scene, data) {
       crowns.setColorAt(i, col);
     });
     scene.add(trunks); scene.add(crowns);
+    addDapple(scene, roadDapple);
     addCrownClumps(scene, crownClumpList(roadTrees,
       (i) => 3.5 * (0.85 + ((i * 31) % 13) / 24),
       (i) => 2.0 * (0.85 + ((i * 31) % 13) / 24),

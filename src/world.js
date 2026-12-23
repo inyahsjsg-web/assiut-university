@@ -163,7 +163,7 @@ function dappleMap(fine) {
   return t;
 }
 
-function addDapple(scene, spots, fine) {
+export function addDapple(scene, spots, fine) {
   if (!spots.length) return null;
   const g = new THREE.PlaneGeometry(1, 1);
   g.rotateX(-Math.PI / 2);
