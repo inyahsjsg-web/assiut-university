@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildParkedRow } from './parked.js';
 import { mergeGeoms } from './facade.js';
 
 // The street in front of the gate: shopfronts, kerbside furniture, parked cars
@@ -303,13 +304,7 @@ export function buildStreet(scene, data) {
     [52, 60.7, -0.02], [88, 60.6, 0.05], [120, 60.4, 0.0],
   ];
   const carCols = [0xb8bcc0, 0x2f3a44, 0xd8d2c4, 0x6d2f2c, 0x2c4a3a, 0xc9a03a, 0x8a8f93];
-  parked.forEach(([x, z, r], i) => {
-    if (!furn(x, z)) return;
-    const c = carMesh(carCols[i % carCols.length], glassM, tyreM);
-    c.position.set(x, 0, z);
-    c.rotation.y = r;
-    root.add(c);
-  });
+  buildParkedRow(root, parked.filter(([x, z]) => furn(x, z)).map(([x, z, r]) => ({ x, z, y: 0.16, ry: r })));
 
   // ---- bus shelter, traffic lights, billboard, petrol station -----------
   {

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeoms } from './facade.js';
-import { buildParkedRow } from './parked.js';
+import { buildParkedRow, parkedCarTemplate } from './parked.js';
 
 // Cars parked along the avenue kerbs. Three instanced meshes for the whole row
 // (paint, glass, wheels) so a dozen cars cost three draw calls, and each car
@@ -55,10 +55,18 @@ export function buildParkedCars(scene, opts = {}) {
       movers.push({ lane, z: Z0 + (Z1 - Z0) * ((k + 0.35 + li * 0.3) / 2) });
     }
   });
-  const mp = new THREE.InstancedMesh(paintG, paintM, movers.length);
-  const mg = new THREE.InstancedMesh(glassG, glassM, movers.length);
-  const mw = new THREE.InstancedMesh(wheelG, wheelM, movers.length);
-  mp.castShadow = true; mp.receiveShadow = true; mg.castShadow = true; mw.castShadow = true;
+  // the moving cars get the same modelled shell as the parked ones; only their
+  // matrices are rewritten every frame, so the geometry is shared, not rebuilt
+  const ct = parkedCarTemplate();
+  const mp = new THREE.InstancedMesh(ct ? ct.bodyG : paintG, ct ? ct.bodyM : paintM, movers.length);
+  const mg = ct && ct.glassG ? new THREE.InstancedMesh(ct.glassG, ct.glassM, movers.length) : null;
+  const mw = ct && ct.trimG ? new THREE.InstancedMesh(ct.trimG, ct.trimM, movers.length) : null;
+  mp.castShadow = true; mp.receiveShadow = true;
+  if (mg) { mg.castShadow = true; mg.receiveShadow = true; }
+  if (mw) { mw.castShadow = true; mw.receiveShadow = true; }
+  mp.frustumCulled = false;
+  if (mg) mg.frustumCulled = false;
+  if (mw) mw.frustumCulled = false;
   const mCols = [0xd8d2c4, 0x2f3a44, 0x8a8f93, 0xc9a03a];
   const mm = new THREE.Matrix4(), mq = new THREE.Quaternion(), mup = new THREE.Vector3(0, 1, 0);
   const one = new THREE.Vector3(1, 1, 1), vv = new THREE.Vector3();
@@ -70,18 +78,20 @@ export function buildParkedCars(scene, opts = {}) {
       mq.setFromAxisAngle(mup, m.lane.dir > 0 ? Math.PI : 0);
       vv.set(m.lane.x, 0, m.z);
       mm.compose(vv, mq, one);
-      mp.setMatrixAt(i, mm); mg.setMatrixAt(i, mm); mw.setMatrixAt(i, mm);
+      mp.setMatrixAt(i, mm);
+      if (mg) mg.setMatrixAt(i, mm);
+      if (mw) mw.setMatrixAt(i, mm);
       c2.setHex(mCols[i % mCols.length]);
       mp.setColorAt(i, c2);
       movingBoxes.push([m.lane.x - 1.1, m.z - 2.3, m.lane.x + 1.1, m.z + 2.3]);
     });
     mp.instanceMatrix.needsUpdate = true;
-    mg.instanceMatrix.needsUpdate = true;
-    mw.instanceMatrix.needsUpdate = true;
+    if (mg) mg.instanceMatrix.needsUpdate = true;
+    if (mw) mw.instanceMatrix.needsUpdate = true;
     if (mp.instanceColor) mp.instanceColor.needsUpdate = true;
   }
   syncMovers();
-  scene.add(mp); scene.add(mg); scene.add(mw);
+  scene.add(mp); if (mg) scene.add(mg); if (mw) scene.add(mw);
 
   function update(dt, player) {
     for (const m of movers) {
