@@ -1261,3 +1261,6 @@ The four cars that drive the avenue were the last box shells in the scene, and a
 
 ## Palm trunks stop reading as barrels (Dec 23)
 The asset trunk is modelled with hard stacked rings. A palm stands every few metres along the avenue, so those rings were the most repeated shape on screen and read as a stack of barrels right beside the car. The trunk radii are now pulled 70% toward the mean for their height band, so the rings survive as a shape but stop being steps, and the colour banding baked on top of them dropped from a 20% to a 10% swing, because it was doubling the same pattern. Frond colours untouched.
+
+## Paved bays under the verge cars (Dec 23)
+A parked car sitting on lawn reads as a car parked in a field. Each verge car now has a 3.0 x 5.9 m asphalt bay at 0.126, and the cars are lifted to 0.12 to sit on it instead of sinking 12 cm into the campus ground, which is at 0.12.

@@ -1182,7 +1182,24 @@ export function buildWorld(scene, data, TEX) {
     parkedSpots.push([AVENUE_X + 13.2, z - 29, Math.PI]);
   }
   // modelled CC0 saloon shells (parked.js) instead of a box with a box on it
-  buildParkedRow(scene, parkedSpots.map(([x, z, ry]) => ({ x, z, ry })));
+  // a paved bay under each verge car: a car sitting on lawn reads as parked on a field,
+  // and the campus ground is at 0.12, so the cars are lifted onto the bay rather than
+  // sunk 12 cm into the grass
+  {
+    const bayG = new THREE.PlaneGeometry(3.0, 5.9);
+    bayG.rotateX(-Math.PI / 2);
+    const bayM = new THREE.MeshStandardMaterial({ color: 0x63676b, roughness: 0.96 });
+    const bays = new THREE.InstancedMesh(bayG, bayM, parkedSpots.length);
+    bays.receiveShadow = true; bays.frustumCulled = false;
+    const bm = new THREE.Matrix4();
+    parkedSpots.forEach(([x, z], i) => {
+      bm.makeRotationY(0);
+      bm.setPosition(x, 0.126, z);
+      bays.setMatrixAt(i, bm);
+    });
+    scene.add(bays);
+  }
+  buildParkedRow(scene, parkedSpots.map(([x, z, ry]) => ({ x, z, y: 0.12, ry })));
 
   // contact shading: a soft blob under every palm, tree and parked car, so nothing sits
   // on the lawn without a seam where it meets the ground
