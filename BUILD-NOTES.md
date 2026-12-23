@@ -1273,3 +1273,6 @@ Each building picked one glass tone and every opening in every bay used it, whic
 
 ## Escape beam falloff (Dec 23, night)
 The escape portal beam was a flat translucent slab: seen edge-on through the palms it read as a rendering glitch rather than a beacon. It now carries a vertical alpha gradient, soft at the top and at the ground. Same column, same height, same position, same trigger; only the falloff changed.
+
+## Palm leaflet fringe (Dec 23, night)
+Every frond is a flat paddle, so a crown ended in a clean edge with nothing breaking it. A date palm's silhouette is a fringe of leaflets, so one triangle per leaflet now hangs off each crown rim: eighteen per palm, aimed outward, drooping 0.55-1.1 rad, each with its own length and a slightly darker green, all in one instanced mesh for the whole avenue. The fringe does not cast (the dapple card still owns the shadow). At the distance he plays it reads as frond tips rather than a paddle edge; close up it is still a low-poly crown.

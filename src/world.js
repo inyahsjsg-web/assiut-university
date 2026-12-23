@@ -1102,6 +1102,24 @@ export function buildWorld(scene, data, TEX) {
         crownExtra.frustumCulled = false;   // instances are everywhere; origin-sphere cull
         crownExtra.castShadow = false; crownExtra.receiveShadow = true;
       }
+      // every frond is a flat paddle, so the crown outline is a clean edge with nothing
+      // breaking it. A date palm's silhouette is a fringe of leaflets, so one triangle per
+      // leaflet hangs off the crown rim, all in a single instanced mesh for the avenue.
+      const leafletG = (() => {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute([
+          -0.10, 0, 0, 0.10, 0, 0, 0.0, -0.34, 1.0,
+        ], 3));
+        g.computeVertexNormals();
+        return g;
+      })();
+      const LEAFLETS = 18;
+      const leafletM = new THREE.MeshStandardMaterial({
+        color: 0x4c7c33, roughness: 0.95, side: THREE.DoubleSide, flatShading: true,
+      });
+      const fringe = new THREE.InstancedMesh(leafletG, leafletM, palms.length * LEAFLETS);
+      fringe.frustumCulled = false;   // same origin-sphere cull trap as the clumps
+      fringe.castShadow = false; fringe.receiveShadow = true;
       const dapple = [];
       const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
       const tint = new THREE.Color();
@@ -1121,6 +1139,20 @@ export function buildWorld(scene, data, TEX) {
             new THREE.Vector3(x, 0, z), q2, new THREE.Vector3(sv, s * (0.96 + rnd() * 0.10), sv)));
           if (!flatLook) crownExtra.setColorAt(i, tint.setRGB(t * 0.9, t * 0.97, t * 0.86));
         }
+        // leaflets around the crown rim: aimed outward, drooping, of a length that varies
+        // per leaflet so the fringe is ragged rather than a comb
+        for (let k = 0; k < LEAFLETS; k++) {
+          const a = (k / LEAFLETS) * Math.PI * 2 + rnd() * 0.35;
+          const rr = tpl.width * 0.30 * s * (0.85 + rnd() * 0.35);
+          const droop = 0.55 + rnd() * 0.55;
+          const lq = new THREE.Quaternion().setFromAxisAngle(up, a)
+            .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), droop));
+          const ls = s * (0.85 + rnd() * 0.7);
+          fringe.setMatrixAt(i * LEAFLETS + k, new THREE.Matrix4().compose(
+            new THREE.Vector3(x + Math.cos(a) * rr, h * (0.86 + rnd() * 0.06), z + Math.sin(a) * rr),
+            lq, new THREE.Vector3(ls * 0.8, ls, ls)));
+          fringe.setColorAt(i * LEAFLETS + k, tint.setRGB(t * 0.86, t * 0.94, t * 0.72));
+        }
         // the crown stops casting the solid blob; the dapple card casts the broken one
         // the shade card was a fixed 7.2 m for every palm, so a short palm threw a crown
         // wider than the tree casting it; scale it to the crown the palm actually has
@@ -1130,6 +1162,7 @@ export function buildWorld(scene, data, TEX) {
       });
       scene.add(real);
       if (crownExtra) scene.add(crownExtra);
+      scene.add(fringe);
       if (!flatLook) { real.castShadow = false; addDapple(scene, dapple, true); }
     } else {
       const pTrunks = new THREE.InstancedMesh(palmTrunkG, palmTrunkM, palms.length);
