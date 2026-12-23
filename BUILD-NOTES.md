@@ -1258,3 +1258,6 @@ Parked cars were a box with a smaller box on top and four cylinders for wheels. 
 
 ## Moving cars and the street outside the gate (Dec 23)
 The four cars that drive the avenue were the last box shells in the scene, and a box is most obvious when it is moving in front of the player. They now share the parked car's modelled geometry: the template is built once and the moving cars are three instanced meshes whose matrices are rewritten each frame, so the shell is shared, not rebuilt. The cars parked on the street outside the gate in street.js use the same template, lifted 0.16 to sit on the road surface. The old box shell now survives only as the fallback for a build with no glTF asset.
+
+## Palm trunks stop reading as barrels (Dec 23)
+The asset trunk is modelled with hard stacked rings. A palm stands every few metres along the avenue, so those rings were the most repeated shape on screen and read as a stack of barrels right beside the car. The trunk radii are now pulled 70% toward the mean for their height band, so the rings survive as a shape but stop being steps, and the colour banding baked on top of them dropped from a 20% to a 10% swing, because it was doubling the same pattern. Frond colours untouched.

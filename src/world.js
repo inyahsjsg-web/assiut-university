@@ -1038,12 +1038,40 @@ export function buildWorld(scene, data, TEX) {
       // lighter tip on the fronds, so the row stops reading as identical flat clones
       if (!flatLook && !tpl.geo.userData.shaded) {
         const pos = tpl.geo.attributes.position;
+        // the asset trunk is modelled with hard stacked rings, and a palm sits every few
+        // metres along the avenue, so those rings read as a barrel right beside the car.
+        // Pull the trunk radii part-way to the mean for their height: the rings survive
+        // (they are what makes a date palm a date palm) but stop being steps.
+        {
+          const bands = new Map();
+          for (let v = 0; v < pos.count; v++) {
+            const vy = pos.getY(v), vr = Math.hypot(pos.getX(v), pos.getZ(v));
+            if (vr > 0.95 || vy > tpl.height * 0.86 || vr < 0.02) continue;
+            const key = Math.round(vy / 0.30);
+            const b = bands.get(key) || { sum: 0, n: 0 };
+            b.sum += vr; b.n++; bands.set(key, b);
+          }
+          for (const b of bands.values()) b.mean = b.sum / b.n;
+          for (let v = 0; v < pos.count; v++) {
+            const vy = pos.getY(v), vr = Math.hypot(pos.getX(v), pos.getZ(v));
+            if (vr > 0.95 || vy > tpl.height * 0.86 || vr < 0.02) continue;
+            const b = bands.get(Math.round(vy / 0.30));
+            if (!b || !b.mean) continue;
+            const k2 = (vr + 0.70 * (b.mean - vr)) / vr;
+            pos.setX(v, pos.getX(v) * k2);
+            pos.setZ(v, pos.getZ(v) * k2);
+          }
+          pos.needsUpdate = true;
+          tpl.geo.computeVertexNormals();
+        }
         const cols = new Float32Array(pos.count * 3);
         for (let v = 0; v < pos.count; v++) {
           const vy = pos.getY(v);
           const vr = Math.hypot(pos.getX(v), pos.getZ(v));
+          // the ring banding is carried by the geometry; a heavy colour band on top of it
+          // doubled the barrel look, so the trunk tint is now barely a tint
           const k = vr < 0.9
-            ? 0.80 + 0.20 * (0.5 + 0.5 * Math.sin(vy * 4.2 + 0.4))
+            ? 0.90 + 0.10 * (0.5 + 0.5 * Math.sin(vy * 4.2 + 0.4))
             : 0.84 + 0.16 * (0.5 + 0.5 * Math.sin(vy * 0.8 + vr * 0.6));
           cols[v * 3] = k * 0.99; cols[v * 3 + 1] = k; cols[v * 3 + 2] = k * 0.94;
         }
