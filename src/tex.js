@@ -227,6 +227,59 @@ function makeConcrete() {
   return t;
 }
 
+
+// Ashlar for the gate arches. The plaster texture is built for 60 m walls: its tonal
+// blotches are 25-70 px wide, which on an arch tile repeats as a grid of spots. This one
+// is drawn as stone courses instead, so one tile is one piece of masonry and the joints
+// are what the eye follows.
+function makeStone() {
+  const s = 512, c = document.createElement('canvas'); c.width = c.height = s;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f3eee3'; ctx.fillRect(0, 0, s, s);
+  const rows = 8, rh = s / rows;
+  for (let r = 0; r < rows; r++) {
+    const y = r * rh;
+    let x = (r % 2) * -80;
+    while (x < s) {
+      const w = 120 + ((r * 37 + x * 11) % 90);
+      const v = 236 + ((r * 53 + x * 29) % 20);
+      ctx.fillStyle = `rgb(${v},${v - 3},${v - 12})`;
+      ctx.fillRect(x + 1.5, y + 1.5, w - 3, rh - 3);
+      x += w;
+    }
+  }
+  for (let i = 0; i < 26000; i++) {
+    const v = 215 + Math.random() * 40 | 0;
+    ctx.fillStyle = `rgba(${v},${v - 3},${v - 12},0.30)`;
+    ctx.fillRect(Math.random() * s, Math.random() * s, 1.6, 1.6);
+  }
+  ctx.strokeStyle = 'rgba(120,112,96,0.92)'; ctx.lineWidth = 2.6;
+  for (let r = 0; r <= rows; r++) {
+    const y = r * rh;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255,254,248,0.7)'; ctx.lineWidth = 1.8;
+  for (let r = 0; r <= rows; r++) {
+    const y = r * rh + 2.2;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(120,112,96,0.8)'; ctx.lineWidth = 2.6;
+  for (let r = 0; r < rows; r++) {
+    const y = r * rh;
+    let x = (r % 2) * -80;
+    while (x < s) {
+      const w = 120 + ((r * 37 + x * 11) % 90);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + rh); ctx.stroke();
+      x += w;
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
 export async function loadTextures() {
   const loader = new THREE.TextureLoader();
   const files = {
@@ -250,5 +303,6 @@ export async function loadTextures() {
   TEX.tile = makeTile();
   TEX.brick = makeBrick();
   TEX.concrete = makeConcrete();
+  TEX.stone = makeStone();
   return TEX;
 }

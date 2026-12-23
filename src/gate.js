@@ -49,9 +49,17 @@ export const GATE_BOXES = (() => {
 export function buildGate(scene, TEX) {
   const g = new THREE.Group();
   // the arches were flat white plastic; they are cast concrete with a grain and a joint
-  const archTex = TEX.concrete ? TEX.concrete.clone() : null;
-  if (archTex) { archTex.needsUpdate = true; archTex.wrapS = archTex.wrapT = THREE.RepeatWrapping; archTex.repeat.set(3, 2.4); }
-  const white = new THREE.MeshStandardMaterial({ color: 0xe9e2d2, roughness: 0.88, metalness: 0, map: archTex });
+  // The arches are extruded in metres, so their UVs are metres, and the plaster texture
+  // was tiled every half metre on them: its 25-70 px tonal blotches landed as a regular
+  // grid of spots across the whole band, which is the "visible tiling" on the gate. The
+  // arch faces now use the ashlar texture at one tile per 3 m, so the eye follows stone
+  // courses instead of a dot pattern. The boxes below keep the plaster: their UVs are 0-1
+  // per face, so the same texture needs the repeat it had.
+  const archTex = TEX.stone ? TEX.stone.clone() : null;
+  if (archTex) { archTex.needsUpdate = true; archTex.wrapS = archTex.wrapT = THREE.RepeatWrapping; archTex.repeat.set(1 / 3, 1 / 3); }
+  const archM = new THREE.MeshStandardMaterial({ color: 0xe9e2d2, roughness: 0.88, metalness: 0, map: archTex });
+  const white = new THREE.MeshStandardMaterial({ color: 0xe9e2d2, roughness: 0.88, metalness: 0, map: TEX.concrete ? TEX.concrete.clone() : null });
+  if (white.map) { white.map.needsUpdate = true; white.map.wrapS = white.map.wrapT = THREE.RepeatWrapping; white.map.repeat.set(2, 2); }
   const concrete = new THREE.MeshStandardMaterial({ map: TEX.concrete || null, color: 0xfdfbf5, roughness: 0.86 });
   if (concrete.map) concrete.map.repeat.set(2, 2);
 
@@ -63,7 +71,7 @@ export function buildGate(scene, TEX) {
   for (const [x, w, h, th] of arches) {
     const geo = new THREE.ExtrudeGeometry(archShape(w, h, th), { depth: 1.7, bevelEnabled: false, curveSegments: 10 });
     geo.translate(0, 0, -0.85);
-    const m = new THREE.Mesh(geo, concrete);
+    const m = new THREE.Mesh(geo, archM);
     m.position.x = x;
     m.castShadow = true; m.receiveShadow = true;
     g.add(m);

@@ -1226,3 +1226,11 @@ car at 110 m (5 cm per texel), normalBias is 0.06, and the hemisphere fill is up
 0.80 with the sun down from 3.2 to 2.95 so shade reads as blue-grey instead of black. Palm
 shadows now show frond silhouettes instead of oil stains. Still open: the shade is uniform
 where real palm shade is dappled.
+
+## Gate arches: ashlar instead of a dot grid (Dec 23)
+The arches are extruded in metres, so their UVs are metres, and the plaster texture was
+tiled every half metre on them. Its 25-70 px tonal blotches then landed as a regular grid of
+spots across the whole band - the "visible tiling" on the gate. The arch faces now use a
+purpose-drawn ashlar texture (stone courses, staggered joints, fine grain) at one tile per
+3 m, so the eye follows masonry instead of a dot pattern. The kiosks, side walls, pillars and
+sign backs keep the plaster: their UVs are 0-1 per face, so the same texture needs repeat 2.
