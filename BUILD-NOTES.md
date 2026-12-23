@@ -1267,3 +1267,6 @@ A parked car sitting on lawn reads as a car parked in a field. Each verge car no
 
 ## Ground surfaces and the trunk tint (Dec 23, evening)
 The walks and plazas were one flat beige slab with no surface at all, which is what made the open areas read as untextured geometry. They now carry a paving texture over the metres-scale UVs the quads already had, at 2.4 repeats. The campus grass UVs are one unit per 8 m, so at repeat 1 the grain was stretched over eight metres; it is now two repeats. Separately, the trunk tint that was cut to 10% in the barrel pass went too flat and read as a bare pole at distance, so it sits at 14% now, between the old heavy band and the flat one.
+
+## Windows stop repeating (Dec 23, evening)
+Each building picked one glass tone and every opening in every bay used it, which is what made a 100 m block read as a stamped grid. Each opening now takes a hashed tone from the building's own: most close to it, about a fifth darker as if the blinds are down, a few brighter as if catching the sky. Deterministic, so before/after frames stay comparable.

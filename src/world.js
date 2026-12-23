@@ -596,6 +596,17 @@ export function buildWorld(scene, data, TEX) {
     const wallTone = pick(WALL_TONES);
     const pierTone = pick(PIER_TONES);
     const glassTone = GLASS_TONES[(bi * 2 + (seed % 3)) % GLASS_TONES.length];
+    // one glass tone per building left every window in every bay identical, which is the
+    // thing that reads as a stamped grid along a 100 m block. Each opening now takes a
+    // hashed tone: most close to the building's own, some darker (blinds down), a few
+    // brighter (catching the sky). Deterministic, so the frame stays comparable.
+    const bayTone = (bq, f) => {
+      const r = Math.abs(Math.sin(bi * 12.9898 + bq * 78.233 + f * 37.719) * 43758.5453) % 1;
+      if (r < 0.17) return [glassTone[0] * 0.52, glassTone[1] * 0.54, glassTone[2] * 0.58];
+      if (r > 0.88) return [Math.min(1, glassTone[0] * 1.45 + 0.10), Math.min(1, glassTone[1] * 1.45 + 0.10), Math.min(1, glassTone[2] * 1.45 + 0.08)];
+      const k = 0.86 + r * 0.30;
+      return [glassTone[0] * k, glassTone[1] * k, glassTone[2] * k];
+    };
     bi++;
     let longestI = -1, longestLen = 0, shortestLen = 1e9;
     let entI = -1, entDist = Infinity;
@@ -650,7 +661,7 @@ export function buildWorld(scene, data, TEX) {
           for (let bq = 0; bq < bays; bq++) {
             const cx2 = (bq + 0.5) * step;
             const a0 = cx2 - winW2 / 2, a1 = cx2 + winW2 / 2;
-            glassAcc.quad(at(a0, 0.03, wy0), at(a1, 0.03, wy0), at(a1, 0.03, wy1), at(a0, 0.03, wy1), up, uvq, glassTone);
+            glassAcc.quad(at(a0, 0.03, wy0), at(a1, 0.03, wy0), at(a1, 0.03, wy1), at(a0, 0.03, wy1), up, uvq, bayTone(bq, f));
             // a projecting sill under each opening
             trimAcc.quad(at(a0 - 0.14, 0.16, wy0 - 0.14), at(a1 + 0.14, 0.16, wy0 - 0.14),
               at(a1 + 0.14, 0.16, wy0), at(a0 - 0.14, 0.16, wy0), up, uvq, pierTone);
@@ -674,7 +685,7 @@ export function buildWorld(scene, data, TEX) {
           const spans = [];
           for (let bq = 0; bq < bays; bq++) {
             const cx = (bq + 0.5) * step;
-            spans.push([cx - winW / 2, cx + winW / 2, cx]);
+            spans.push([cx - winW / 2, cx + winW / 2, cx, bq]);
           }
           // wall below the window row, above it, and the piers left between the openings
           wallAcc.quad(at(0, 0, y0), at(len, 0, y0), at(len, 0, wy0), at(0, 0, wy0), up, wuv(0, len, y0, wy0), wallTone);
@@ -687,7 +698,7 @@ export function buildWorld(scene, data, TEX) {
           if (cur < len - 0.02) wallAcc.quad(at(cur, 0, wy0), at(len, 0, wy0), at(len, 0, wy1), at(cur, 0, wy1), up, wuv(cur, len, wy0, wy1), wallTone);
           for (const sp of spans) {
             const a0 = sp[0], a1 = sp[1], cx = sp[2];
-            glassAcc.quad(at(a0, -deep, wy0), at(a1, -deep, wy0), at(a1, -deep, wy1), at(a0, -deep, wy1), up, uvq, glassTone);
+            glassAcc.quad(at(a0, -deep, wy0), at(a1, -deep, wy0), at(a1, -deep, wy1), at(a0, -deep, wy1), up, uvq, bayTone(sp[3], f));
             // reveals: two returns facing into the opening, and a head soffit facing down
             trimAcc.quad(at(a0, -deep, wy0), at(a0, 0, wy0), at(a0, 0, wy1), at(a0, -deep, wy1), [ux, 0, uz], uvq, winTone);
             trimAcc.quad(at(a1, -deep, wy0), at(a1, 0, wy0), at(a1, 0, wy1), at(a1, -deep, wy1), [-ux, 0, -uz], uvq, winTone);
