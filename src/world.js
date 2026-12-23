@@ -195,6 +195,42 @@ function addDapple(scene, spots, fine) {
   return im;
 }
 
+// The CC0 palm carries about nine big frond cards, so from any distance a crown reads as
+// a green star rather than a crown. This pulls the frond part out of the merged palm
+// geometry (everything above the trunk) so it can be drawn a second time per palm at a
+// different rotation: twice the fronds, no second asset, one extra draw call.
+function crownOnlyGeo(geo, yMin, rMin) {
+  const pos = geo.attributes.position;
+  if (!pos) return null;
+  const idx = geo.index;
+  const triCount = idx ? idx.count / 3 : pos.count / 3;
+  const keep = [];
+  for (let t = 0; t < triCount; t++) {
+    const a = idx ? idx.getX(t * 3) : t * 3;
+    const b = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+    const c = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+    const cy = (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3;
+    const cx = (pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3;
+    const cz = (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3;
+    // height alone would also grab the top of the trunk and draw a second one rotated;
+    // a frond is far out from the axis, so the radial test separates them cleanly
+    if (cy > yMin && Math.hypot(cx, cz) > rMin) keep.push(a, b, c);
+  }
+  if (!keep.length) return null;
+  const out = new THREE.BufferGeometry();
+  for (const name of Object.keys(geo.attributes)) {
+    const src = geo.attributes[name];
+    const item = src.itemSize;
+    const arr = new Float32Array(keep.length * item);
+    for (let i = 0; i < keep.length; i++) {
+      for (let k = 0; k < item; k++) arr[i * item + k] = src.array[keep[i] * item + k];
+    }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, item));
+  }
+  out.computeBoundingSphere();
+  return out;
+}
+
 export function buildWorld(scene, data, TEX) {
   // the ground outside the campus is desert: dust, gravel and dry scrub patches,
   // so it reads as ground rather than a flat sheet
@@ -1016,6 +1052,12 @@ export function buildWorld(scene, data, TEX) {
       }
       const real = new THREE.InstancedMesh(tpl.geo, tpl.mat, palms.length);
       real.castShadow = true; real.receiveShadow = true;
+      const crownGeo = crownOnlyGeo(tpl.geo, tpl.height * 0.62, tpl.width * 0.16);
+      const crownExtra = crownGeo ? new THREE.InstancedMesh(crownGeo, tpl.mat, palms.length) : null;
+      if (crownExtra) {
+        crownExtra.frustumCulled = false;   // instances are everywhere; origin-sphere cull
+        crownExtra.castShadow = false; crownExtra.receiveShadow = true;
+      }
       const dapple = [];
       const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
       const tint = new THREE.Color();
@@ -1025,15 +1067,25 @@ export function buildWorld(scene, data, TEX) {
         q.setFromAxisAngle(up, rnd() * Math.PI * 2);
         const mm = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(s, s, s));
         real.setMatrixAt(i, mm);
+        const t = 0.84 + rnd() * 0.24;  // drawn either way, so the scatter stays identical
+        if (crownExtra) {
+          // same crown centre, rotated and slightly re-scaled per palm: the fronds
+          // interleave with the asset's own instead of landing on top of them
+          const q2 = q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(up, 0.6 + rnd() * 2.6));
+          const sv = s * (0.92 + rnd() * 0.12);
+          crownExtra.setMatrixAt(i, new THREE.Matrix4().compose(
+            new THREE.Vector3(x, 0, z), q2, new THREE.Vector3(sv, s * (0.96 + rnd() * 0.10), sv)));
+          if (!flatLook) crownExtra.setColorAt(i, tint.setRGB(t * 0.9, t * 0.97, t * 0.86));
+        }
         // the crown stops casting the solid blob; the dapple card casts the broken one
         // the shade card was a fixed 7.2 m for every palm, so a short palm threw a crown
         // wider than the tree casting it; scale it to the crown the palm actually has
         dapple.push({ x, y: h * 0.86, z, r: h * 0.78 * (0.94 + rnd() * 0.12), h });
         // every palm the same green is what made the row look stamped
-        const t = 0.84 + rnd() * 0.24;  // drawn either way, so the scatter stays identical
         if (!flatLook) real.setColorAt(i, tint.setRGB(t * 0.96, t, t * 0.9));
       });
       scene.add(real);
+      if (crownExtra) scene.add(crownExtra);
       if (!flatLook) { real.castShadow = false; addDapple(scene, dapple, true); }
     } else {
       const pTrunks = new THREE.InstancedMesh(palmTrunkG, palmTrunkM, palms.length);
