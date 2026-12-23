@@ -140,7 +140,7 @@ export function buildGate(scene, TEX) {
   signTex.anisotropy = 4;
   const signMesh = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6),
     new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.7 }));
-  signMesh.position.set(0, 6.85, 0.9);
+  signMesh.position.set(0, 6.85, 0.95);   // clear of the sign back's front face at 0.90: coplanar they z-fight into stripes
   g.add(signMesh);
   const signBack = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.8, 0.16), white);
   signBack.position.set(0, 6.85, 0.82);
@@ -148,7 +148,7 @@ export function buildGate(scene, TEX) {
   g.add(signBack);
   const signMesh2 = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6),
     new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.7 }));
-  signMesh2.position.set(0, 6.85, -0.9);
+  signMesh2.position.set(0, 6.85, -0.95);
   signMesh2.rotation.y = Math.PI;
   g.add(signMesh2);
   const signBack2 = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.8, 0.16), white);
