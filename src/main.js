@@ -785,7 +785,7 @@ function drawMap(px, pz, heading, info) {
 
 const clock = new THREE.Clock();
 let frame = 0;
-const camPos = new THREE.Vector3(0, 4.6, 44);
+const camPos = new THREE.Vector3(0, 3.8, 44);
 // ---------------------------------------------------------------------------
 // camera occlusion
 //
@@ -1048,12 +1048,12 @@ function animate() {
   }
   const fx = Math.sin(st.heading), fz = -Math.cos(st.heading);
   const camBack = backCam ? -1 : 1;
-  // portrait: the same vertical field of view on a tall screen sees a third as much road
-  // across, so the taxi filled the bottom of the frame and the gate came at you out of a
-  // tunnel. The camera pulls back and up in portrait instead of widening the lens, which
-  // would bend the facades.
+  // the chase camera sits close: on a phone the player has to read the car, the wheels and
+  // the steering in the first second. Portrait used to pull the lens back to 15.5 m to fit
+  // more road in a tall frame, which turned the taxi into a white speck; it now keeps the
+  // same 8 m the landscape frame uses and leans on the vertical field of view instead
   const tall = window.innerHeight > window.innerWidth;
-  const camDist = tall ? 15.5 : 11, camHigh = tall ? 6.6 : 4.6, camAim = tall ? 11 : 7;
+  const camDist = tall ? 8.2 : 7.4, camHigh = tall ? 3.8 : 3.6, camAim = tall ? 6.5 : 6;
   const tx = st.x - fx * camDist * camBack, tz = st.z - fz * camDist * camBack;
   const camY = (st.y || 0) * 0.5;
   camPos.lerp(new THREE.Vector3(tx, camHigh + camY, tz), Math.min(1, dt * 4));

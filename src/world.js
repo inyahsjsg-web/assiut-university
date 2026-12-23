@@ -803,7 +803,9 @@ export function buildWorld(scene, data, TEX) {
     const trees = new THREE.InstancedMesh(treeTpl.geo, treeTpl.mat, round.length);
     trees.castShadow = true; trees.receiveShadow = true;
     round.forEach(([x, z], i) => {
-      const s = (4.4 + Math.random() * 2.6) / treeTpl.height;
+      // 6.2-9.0 m to the top: the old 4.4-7.0 range put the crown at eye height, where it
+      // read as a faceted lump floating over the lawn rather than a tree
+      const s = (6.2 + Math.random() * 2.8) / treeTpl.height;
       m4.compose(new THREE.Vector3(x, 0, z),
         new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * Math.PI * 2),
         new THREE.Vector3(s, s, s));
@@ -941,7 +943,7 @@ export function buildWorld(scene, data, TEX) {
   // end up behind, with its canopy radius and crown height
   const occluders = [];
   for (const [x, z] of palms) occluders.push([x, z, 2.4, 11]);
-  for (const [x, z] of round) occluders.push([x, z, 2.6, 8]);
+  for (const [x, z] of round) occluders.push([x, z, 2.9, 9.4]);
   window.__occluders = occluders;
   return { shapes, treeSpots: spots, occluders };
 }

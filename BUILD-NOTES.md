@@ -1143,3 +1143,22 @@ sills also throw real shadows on the lit faces, with no acne on the walls.
 
 The avenue lawn tiles were lining up into a visible checkerboard; the grass texture is
 mirrored now, so the strip reads as continuous ground.
+
+## The chase camera comes in close (Dec 23, after main's note)
+The lens sat at 15.5 m in portrait and 11 m in landscape, which on a phone made the taxi a
+white speck near the chevrons with a third of the screen spent on empty road. Portrait had
+been pulled back on purpose, because the tall frame cropped the road ahead; that traded away
+the one thing the player needs to read in the first second.
+
+Portrait now sits 8.2 m behind and 3.8 m up, landscape 7.4 m and 3.6 m, aiming 6.5 m and 6 m
+ahead, so the rear of the car sits in the lower third and the wheels and the steering read.
+The road ahead is kept by the vertical field of view instead of by distance. The occlusion
+logic still only shortens the distance and never lengthens it.
+
+Measured at the spawn frame on the phone viewport: 8.6 m behind at 3.8 m high, and 8.3 m at
+speed. The earlier occlusion figures were measured 9 s after a scripted teleport, before the
+lens had eased in from the old position, which is why they read 25 m on open road; the number
+that matters is the settled one.
+
+Tree crowns were also lifted: 6.2-9.0 m to the top instead of 4.4-7.0, because a crown at eye
+height read as a faceted lump floating over the lawn.
