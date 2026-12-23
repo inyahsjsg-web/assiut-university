@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clone as skClone } from '../vendor/SkeletonUtils.js';
 import { getAsset } from './assets.js';
+import { makeMovingBlobs } from './shadowblob.js';
 
 // Modelled campus people: body, head, two legs, two arms. They walk between
 // points on campus, keep out of buildings, and scatter when a car comes near.
@@ -95,6 +96,7 @@ function buildFigures(scene, people, rnd) {
   const walk = clip(/walk/i), run = clip(/run/i);
   if (!walk) return null;
   const figs = [];
+  const blob = makeMovingBlobs(scene, people.length, 0.34);
   for (const p of people) {
     const o = skClone(gltf.scene);
     const tint = 0.88 + rnd() * 0.2;
@@ -122,8 +124,8 @@ function buildFigures(scene, people, rnd) {
   return {
     figs,
     update(dt) {
-      for (const f of figs) {
-        const p = f.p;
+      for (let i = 0; i < figs.length; i++) {
+        const f = figs[i], p = f.p;
         f.wrap.position.set(p.x, 0, p.z);
         f.wrap.rotation.y = p.heading;
         const panic = p.panic > 0;
@@ -133,7 +135,9 @@ function buildFigures(scene, people, rnd) {
         }
         f.mx.timeScale = panic ? 1.25 : Math.max(0.65, p.speed / 1.35);
         f.mx.update(dt);
+        blob.userData.set(i, p.x, p.z, 0.34 * p.scale);
       }
+      blob.userData.flush();
     },
   };
 }

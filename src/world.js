@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { getAsset, palmTemplate } from './assets.js';
 import { mergeGeoms } from './facade.js';
+import { makeBlobs } from './shadowblob.js';
 
 // deterministic scatter: the same palms and trees on every load, so a frame from one build
 // can be compared honestly against a frame from another
@@ -981,6 +982,16 @@ export function buildWorld(scene, data, TEX) {
     parkedBody.setColorAt(i, col);
   });
   scene.add(parkedBody); scene.add(parkedWheels);
+
+  // contact shading: a soft blob under every palm, tree and parked car, so nothing sits
+  // on the lawn without a seam where it meets the ground
+  {
+    const blobSpots = [];
+    for (const [x, z] of palms) blobSpots.push([x, z, 1.35]);
+    for (const [x, z] of round) blobSpots.push([x, z, 2.3]);
+    for (const [x, z] of parkedSpots) blobSpots.push([x, z, 1.45, 1.5]);
+    makeBlobs(scene, blobSpots);
+  }
 
   // occluders for the chase camera: every tree and palm is a cylinder the lens must not
   // end up behind, with its canopy radius and crown height

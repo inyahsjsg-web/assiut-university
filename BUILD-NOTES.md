@@ -1193,3 +1193,13 @@ a 60 m block is not one flat cream. Window panes get a vertical gradient, darker
 and lighter at the head, with a glassier material, so the openings read as glazing rather
 than rectangles. The asphalt gets low-frequency mottle so the road is not one grey tone from
 ten metres away.
+
+## Contact shading (Dec 23, with the people pass)
+Nothing had a dark seam where it met the ground, which is why every object read as pasted on
+the lawn. One instanced mesh of soft black blobs now sits under every palm, tree and parked
+car (1152 of them, one draw call, unlit, no depth write), and a second one of 56 blobs
+follows the walkers, rewritten each frame from the same positions the figures use. Checked
+against the people list: blob centres and person positions match to the centimetre.
+
+The asphalt mottle from the previous pass was too strong and read as wet patches; it is down
+to about a third of the strength.

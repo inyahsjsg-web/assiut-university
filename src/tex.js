@@ -36,7 +36,7 @@ function makeAsphalt() {
     const cx2 = Math.random() * size, cy2 = Math.random() * size, rad = 40 + Math.random() * 110;
     const grd = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, rad);
     const dark = Math.random() > 0.45;
-    grd.addColorStop(0, dark ? 'rgba(30,30,34,0.16)' : 'rgba(104,104,110,0.13)');
+    grd.addColorStop(0, dark ? 'rgba(30,30,34,0.10)' : 'rgba(104,104,110,0.09)');
     grd.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = grd;
     ctx.beginPath(); ctx.arc(cx2, cy2, rad, 0, Math.PI * 2); ctx.fill();
