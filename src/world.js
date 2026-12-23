@@ -886,20 +886,80 @@ export function buildWorld(scene, data, TEX) {
   const treeTpl = getAsset('tree') ? palmTemplate(getAsset('tree')) : null;
   const m4 = new THREE.Matrix4(), col = new THREE.Color();
   if (treeTpl) {
+    // the crown is a coarse polyhedron and read as one flat green lump; baking a mottled
+    // vertex colour into it (same trick the palms use) breaks each facet into leaf clumps
+    // without touching the silhouette or the draw count
+    if (!flatLook && !treeTpl.geo.userData.leafy) {
+      const pos = treeTpl.geo.attributes.position;
+      const cols = new Float32Array(pos.count * 3);
+      for (let v = 0; v < pos.count; v++) {
+        const vx = pos.getX(v), vy = pos.getY(v), vz = pos.getZ(v);
+        const r = Math.hypot(vx, vz);
+        const n = Math.sin(vx * 2.7 + vy * 1.9) * Math.sin(vz * 2.3 - vy * 1.3);
+        // trunks (small radius, low) stay bark; crowns get the clumps
+        const k = r < 0.35 ? 0.74 + 0.10 * n : 0.80 + 0.26 * (0.5 + 0.5 * n);
+        cols[v * 3] = k * 0.92; cols[v * 3 + 1] = k; cols[v * 3 + 2] = k * 0.74;
+      }
+      treeTpl.geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+      for (const m of (Array.isArray(treeTpl.mat) ? treeTpl.mat : [treeTpl.mat])) { m.vertexColors = true; m.needsUpdate = true; }
+      treeTpl.geo.userData.leafy = true;
+    }
     const trees = new THREE.InstancedMesh(treeTpl.geo, treeTpl.mat, round.length);
     trees.castShadow = true; trees.receiveShadow = true;
+    const treeDapple = [], clumpSpots = [];
+    // local seeded stream so adding clumps does not shift the rest of the campus scatter
+    let cseed = 0x5f3a21;
+    const crnd = () => ((cseed = (cseed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
     round.forEach(([x, z], i) => {
       // 6.2-9.0 m to the top: the old 4.4-7.0 range put the crown at eye height, where it
       // read as a faceted lump floating over the lawn rather than a tree
-      const s = (6.2 + rnd() * 2.8) / treeTpl.height;
+      const h = 6.2 + rnd() * 2.8;
+      const s = h / treeTpl.height;
+      // crowns are not one shape: a wider or narrower spread on the same height stops the
+      // row reading as the same tree stamped down the lawn
+      const wide = 0.86 + rnd() * 0.32;
       m4.compose(new THREE.Vector3(x, 0, z),
         new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd() * Math.PI * 2),
-        new THREE.Vector3(s, s, s));
+        new THREE.Vector3(s * wide, s * (0.94 + rnd() * 0.12), s * wide));
       trees.setMatrixAt(i, m4);
+      treeDapple.push({ x, y: h * 0.72, z, r: h * 0.62 * wide, h });
+      // the asset crown is one coarse polyhedron: a mottled vertex colour has almost no
+      // vertices to work with, so it interpolates across whole facets and still reads as
+      // a single dark lump. Break the silhouette itself with a ring of smaller leaf
+      // clumps riding on the crown, all in one instanced mesh for the whole campus.
+      const cy = h * 0.72, cr = h * 0.60 * wide;
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2 + crnd() * 0.9;
+        // the clumps have to sit near the crown surface, not inside it, or they are
+        // swallowed by the asset crown and the silhouette never changes
+        const rad = cr * (0.66 + crnd() * 0.36);
+        const cs = cr * (0.24 + crnd() * 0.16);
+        clumpSpots.push({
+          x: x + Math.cos(a) * rad, y: cy + (crnd() - 0.30) * cr * 0.72, z: z + Math.sin(a) * rad,
+          s: cs, rot: crnd() * Math.PI * 2, t: 0.80 + crnd() * 0.34,
+        });
+      }
       const tt = 0.82 + rnd() * 0.26;   // drawn either way, so the scatter stays identical
       if (!flatLook) trees.setColorAt(i, col.setRGB(tt * 0.95, tt, tt * 0.86));
     });
     scene.add(trees);
+    // a broadleaf crown is as solid a silhouette as a palm crown was; same fix, dappled
+    // card for the crown and a bare trunk caster so the trunk shadow stays
+    if (!flatLook) { trees.castShadow = false; addDapple(scene, treeDapple); }
+    if (clumpSpots.length) {
+      const clumpG = new THREE.IcosahedronGeometry(1, 0);
+      const clumpM = new THREE.MeshStandardMaterial({ color: 0x4d8438, roughness: 1, flatShading: true });
+      const clumps = new THREE.InstancedMesh(clumpG, clumpM, clumpSpots.length);
+      clumps.castShadow = false; clumps.receiveShadow = true;
+      const cc = new THREE.Color(), cq = new THREE.Quaternion(), caxis = new THREE.Vector3(0, 1, 0);
+      clumpSpots.forEach((c, i) => {
+        m4.compose(new THREE.Vector3(c.x, c.y, c.z), cq.setFromAxisAngle(caxis, c.rot),
+          new THREE.Vector3(c.s, c.s * (0.82 + (c.t - 0.80) * 0.9), c.s));
+        clumps.setMatrixAt(i, m4);
+        clumps.setColorAt(i, cc.setRGB(c.t * 0.88, c.t, c.t * 0.70));
+      });
+      scene.add(clumps);
+    }
   } else {
     const trunks = new THREE.InstancedMesh(trunkG, trunkM, round.length);
     const leaves = new THREE.InstancedMesh(leafG, leafM, round.length);

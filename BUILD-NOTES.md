@@ -1243,3 +1243,6 @@ height whose alpha is a scatter of elongated leaf clumps (colorWrite and depthWr
 castShadow on, alphaTest 0.5 so the shadow map keeps the holes), and a bare cylinder for the
 trunk so the long thin trunk shadow survives. The road now gets broken shade with gaps in it
 instead of a black puddle, from the gate view and from the avenue.
+
+## Broadleaf trees (Dec 23, after the arch)
+The CC0 broadleaf crown was a single coarse polyhedron and read as one dark faceted lump on the lawn. A mottled vertex colour was tried first and does nothing visible: the crown has so few vertices that the colour interpolates across whole facets. So the silhouette itself is broken now: six smaller leaf clumps per tree ride on the crown surface (one InstancedMesh for the whole campus, seeded locally so the rest of the campus scatter is untouched), each tree gets a crown width of 0.86-1.18 and a height of 0.94-1.06 of its own scale, and the trees no longer cast a solid shadow - a dappled card over the crown plus a bare trunk caster replaces it, the same fix the palms got.
