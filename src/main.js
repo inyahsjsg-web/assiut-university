@@ -417,14 +417,24 @@ async function start() {
   const gateG = buildGate(scene, TEX);
   gateG.position.x = AVENUE_X;
   scene.add(gateG);
-  const stone = new THREE.MeshStandardMaterial({ color: 0xcfc4ae, roughness: 0.92 });
-  const stoneEng = new THREE.MeshStandardMaterial({ color: 0xdad4c4, roughness: 0.92 });
-  const stoneLaw = new THREE.MeshStandardMaterial({ color: 0xd6c49c, roughness: 0.92 });
-  const stoneDent = new THREE.MeshStandardMaterial({ color: 0xe2ddd0, roughness: 0.9 });
-  const stoneMed = new THREE.MeshStandardMaterial({ color: 0xc9b998, roughness: 0.93 });
-  const glassM = new THREE.MeshStandardMaterial({ color: 0x7f97a8, roughness: 0.15, metalness: 0.15, emissive: 0x1b2a34, emissiveIntensity: 0.6 });
+  // facades: a plaster grain and joint lines on every stone surface, so a wall is a
+  // surface rather than one flat colour, and a darker plinth where it meets the ground
+  const stoneTex = (rx, ry) => {
+    if (!TEX.concrete) return null;
+    const t = TEX.concrete.clone();
+    t.needsUpdate = true;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rx, ry);
+    return t;
+  };
+  const stone = new THREE.MeshStandardMaterial({ color: 0xcfc4ae, roughness: 0.92, map: stoneTex(5, 3) });
+  const stoneEng = new THREE.MeshStandardMaterial({ color: 0xdad4c4, roughness: 0.92, map: stoneTex(5, 3) });
+  const stoneLaw = new THREE.MeshStandardMaterial({ color: 0xd6c49c, roughness: 0.92, map: stoneTex(5, 3) });
+  const stoneDent = new THREE.MeshStandardMaterial({ color: 0xe2ddd0, roughness: 0.9, map: stoneTex(5, 3) });
+  const stoneMed = new THREE.MeshStandardMaterial({ color: 0xc9b998, roughness: 0.93, map: stoneTex(5, 3) });
+  const glassM = new THREE.MeshStandardMaterial({ color: 0x6e8b9e, roughness: 0.08, metalness: 0.42, emissive: 0x14202a, emissiveIntensity: 0.45 });
   const trimM = new THREE.MeshStandardMaterial({ color: 0xe8dfcc, roughness: 0.9 });
-  const baseM = new THREE.MeshStandardMaterial({ color: 0xa89d8b, roughness: 0.95 });
+  const baseM = new THREE.MeshStandardMaterial({ color: 0x8f8577, roughness: 0.95, map: stoneTex(4, 1) });
   const brickM = new THREE.MeshStandardMaterial({ color: 0x8d4a3a, roughness: 0.95 });
   const eng = facultyBlock({ w: 64, d: 22, floors: 4, name: 'كلية الهندسة', stone: stoneEng, glass: glassM, trim: trimM, base: baseM, roof: trimM });
   eng.position.set(-381, 0, -83);
@@ -471,8 +481,8 @@ async function start() {
   // two more avenue blocks get a modelled front too: a 62 m bar on the east side at the
   // north end and the square block past it. No name band - their real identity is not
   // established, so they stay unnamed rather than carry a wrong faculty name.
-  const stoneAv = new THREE.MeshStandardMaterial({ color: 0xd8d2c1, roughness: 0.92 });
-  const stoneAv2 = new THREE.MeshStandardMaterial({ color: 0xcdbfa6, roughness: 0.92 });
+  const stoneAv = new THREE.MeshStandardMaterial({ color: 0xd8d2c1, roughness: 0.92, map: stoneTex(5, 3) });
+  const stoneAv2 = new THREE.MeshStandardMaterial({ color: 0xcdbfa6, roughness: 0.92, map: stoneTex(5, 3) });
   const avA = bandBlock({ w: 61, d: 31, floors: 3, groundH: 4.6, floorH: 3.2,
     stone: stoneAv, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
   avA.position.set(36.5, 0, -286);
@@ -485,9 +495,9 @@ async function start() {
   scene.add(avB);
 
   // three simple blocks along the west corridor, same treatment, unnamed
-  const stoneW1 = new THREE.MeshStandardMaterial({ color: 0xd3cbb8, roughness: 0.92 });
-  const stoneW2 = new THREE.MeshStandardMaterial({ color: 0xc4b49a, roughness: 0.92 });
-  const stoneW3 = new THREE.MeshStandardMaterial({ color: 0xded6c6, roughness: 0.92 });
+  const stoneW1 = new THREE.MeshStandardMaterial({ color: 0xd3cbb8, roughness: 0.92, map: stoneTex(5, 3) });
+  const stoneW2 = new THREE.MeshStandardMaterial({ color: 0xc4b49a, roughness: 0.92, map: stoneTex(5, 3) });
+  const stoneW3 = new THREE.MeshStandardMaterial({ color: 0xded6c6, roughness: 0.92, map: stoneTex(5, 3) });
   const w1 = bandBlock({ w: 123, d: 22, floors: 3, groundH: 4.6, floorH: 3.2,
     stone: stoneW1, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
   w1.position.set(-531, 0, 59); w1.rotation.y = 0.255; scene.add(w1);

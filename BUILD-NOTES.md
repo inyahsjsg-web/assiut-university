@@ -1083,3 +1083,14 @@ so nothing cast a readable shadow and every surface sat at one tone. The sun is 
 bounce and a cool sky-side fill light, exposure is 1.03 and the shadow map is 2048 with a
 0.6 normal bias over a tighter 190 m box around the car. Palms, arches, people and the taxi
 now throw long shadows across the avenue, which is what gives the frame depth.
+
+## Facade grain and a real asphalt surface (Dec 23 morning)
+Every stone tone on the faculty blocks now carries a plaster grain with joint lines (a clone
+of the concrete texture, repeat 5x3 per wall), the plinth band is a darker tone so walls meet
+the ground with a shadow line, the glass is darker and more reflective, and the gate arches
+are cast concrete rather than flat white plastic. At phone distance the grain is subtle; what
+reads is the window depth and the plinth line.
+
+The asphalt was 26 jagged polylines, which is why the road looked like pen scribbles. It is
+now aggregate speckle, straight-edged resurfacing patches, long tar seams and a handful of
+hairline cracks, so the road reads as a surface instead of a doodle.

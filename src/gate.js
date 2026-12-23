@@ -48,7 +48,10 @@ export const GATE_BOXES = (() => {
 
 export function buildGate(scene, TEX) {
   const g = new THREE.Group();
-  const white = new THREE.MeshStandardMaterial({ color: 0xf6f3ea, roughness: 0.82, metalness: 0 });
+  // the arches were flat white plastic; they are cast concrete with a grain and a joint
+  const archTex = TEX.concrete ? TEX.concrete.clone() : null;
+  if (archTex) { archTex.needsUpdate = true; archTex.wrapS = archTex.wrapT = THREE.RepeatWrapping; archTex.repeat.set(3, 2.4); }
+  const white = new THREE.MeshStandardMaterial({ color: 0xe9e2d2, roughness: 0.88, metalness: 0, map: archTex });
   const concrete = new THREE.MeshStandardMaterial({ map: TEX.concrete || null, color: 0xfdfbf5, roughness: 0.86 });
   if (concrete.map) concrete.map.repeat.set(2, 2);
 

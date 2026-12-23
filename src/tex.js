@@ -27,29 +27,52 @@ function noiseCanvas(size, base, spread, speckle) {
 
 function makeAsphalt() {
   const size = 512;
-  const c = noiseCanvas(size, [58, 58, 62], 24, true);
+  const c = noiseCanvas(size, [58, 58, 62], 20, true);
   const ctx = c.getContext('2d');
-  // cracks
-  ctx.strokeStyle = 'rgba(12,12,14,0.55)';
-  for (let i = 0; i < 26; i++) {
-    ctx.lineWidth = Math.random() * 1.6 + 0.4;
+  // aggregate: fine stone grains, which is what makes asphalt read as a surface rather
+  // than a flat grey sheet at phone size
+  for (let i = 0; i < 9000; i++) {
+    const v = 40 + Math.random() * 70 | 0;
+    ctx.fillStyle = `rgba(${v},${v},${v + 3},${0.10 + Math.random() * 0.22})`;
+    ctx.fillRect(Math.random() * size, Math.random() * size, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6);
+  }
+  // resurfacing patches: straight-edged rectangles of a slightly different tone
+  for (let i = 0; i < 7; i++) {
+    const w = 40 + Math.random() * 120, h = 30 + Math.random() * 90;
+    const x = Math.random() * size, y = Math.random() * size;
+    const light = Math.random() > 0.5;
+    ctx.fillStyle = light ? 'rgba(96,96,100,0.10)' : 'rgba(24,24,27,0.13)';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = 'rgba(20,20,22,0.18)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x, y, w, h);
+  }
+  // tar seams: long straight joints, the kind that run along a road
+  ctx.strokeStyle = 'rgba(16,16,18,0.30)';
+  for (let i = 0; i < 5; i++) {
+    ctx.lineWidth = 1.5 + Math.random() * 1.5;
+    ctx.beginPath();
+    const horizontal = Math.random() > 0.5;
+    const at = Math.random() * size;
+    ctx.moveTo(horizontal ? 0 : at, horizontal ? at : 0);
+    ctx.lineTo(horizontal ? size : at + (Math.random() - 0.5) * 30, horizontal ? at + (Math.random() - 0.5) * 30 : size);
+    ctx.stroke();
+  }
+  // hairline cracks: short and thin, so they stop reading as pen scribbles
+  ctx.strokeStyle = 'rgba(14,14,16,0.34)';
+  for (let i = 0; i < 9; i++) {
+    ctx.lineWidth = 0.5 + Math.random() * 0.5;
     ctx.beginPath();
     let x = Math.random() * size, y = Math.random() * size;
     ctx.moveTo(x, y);
-    for (let s = 0; s < 5; s++) { x += (Math.random() - 0.5) * 90; y += (Math.random() - 0.5) * 90; ctx.lineTo(x, y); }
+    for (let k = 0; k < 3; k++) { x += (Math.random() - 0.5) * 46; y += (Math.random() - 0.5) * 46; ctx.lineTo(x, y); }
     ctx.stroke();
-  }
-  // faint patches
-  for (let i = 0; i < 14; i++) {
-    ctx.fillStyle = `rgba(${Math.random() > .5 ? 70 : 18},${Math.random() > .5 ? 70 : 18},${20},0.06)`;
-    ctx.beginPath(); ctx.arc(Math.random() * size, Math.random() * size, 30 + Math.random() * 70, 0, 7); ctx.fill();
   }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-
 
 function makeGrass() {
   const size = 256;
