@@ -1276,3 +1276,6 @@ The escape portal beam was a flat translucent slab: seen edge-on through the pal
 
 ## Palm leaflet fringe (Dec 23, night)
 Every frond is a flat paddle, so a crown ended in a clean edge with nothing breaking it. A date palm's silhouette is a fringe of leaflets, so one triangle per leaflet now hangs off each crown rim: eighteen per palm, aimed outward, drooping 0.55-1.1 rad, each with its own length and a slightly darker green, all in one instanced mesh for the whole avenue. The fringe does not cast (the dapple card still owns the shadow). At the distance he plays it reads as frond tips rather than a paddle edge; close up it is still a low-poly crown.
+
+## Campus lawn planting (Dec 23, night)
+Between the tree rows the lawns were one flat sheet of green. Two instanced layers now sit on them: bushes scattered in clumps of four to seven rather than evenly, two thirds of them in a band along the road edges because that is the lawn the chase camera actually sees; and flower beds running along the walk edges in three colours, so the green has something in it at bumper height. One draw call each. At the speed he drives it is a subtle change, not a transformation; the lawn still needs a stronger answer than props.
