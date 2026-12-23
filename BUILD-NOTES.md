@@ -1106,3 +1106,19 @@ leaves) and my first template took only the first mesh, which is why the first p
 bare trunks. templateFromGLTF() now merges every primitive with groups and keeps the
 material array, and it also sets both sides of the leaf cards so a canopy is not a black hole
 from underneath. The palm goes through the same function.
+
+## Camera occlusion and a textured lawn (Dec 23 morning)
+A palm crown between the taxi and the lens swallowed a third of the phone screen, and the
+avenue palms make that happen within seconds of driving. world.js now registers every tree
+and palm as a cylinder (x, z, canopy radius, crown height) and the chase camera tests the
+line of sight against them, which is far cheaper than raycasting the instanced meshes.
+
+The lens pulls in until the way is clear, snaps in and eases back out, and never comes closer
+than 5.6 m so the taxi stays in frame. A palm at lens height is treated as a 0.7 m trunk and
+only above five metres as the wide crown, so the camera does not stop a metre from a trunk.
+A crown overhead is cleared by dipping the lens under it (4.4 m) instead of pulling in
+further. Measured in a scripted test: 17 m behind the car in the open, 9.2 m and 4.4 m high
+with a palm directly behind the taxi.
+
+The avenue lawn strips were one flat green; they carry the grass texture now, tiled at about
+three metres.

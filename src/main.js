@@ -407,7 +407,11 @@ async function start() {
   const walkNet = addPaths(scene, data);
   // avenue: continuous kerb strips and lawn borders
   const walkMat = new THREE.MeshStandardMaterial({ color: 0xd6d1c4, roughness: 0.95 });
-  const lawnMat = new THREE.MeshStandardMaterial({ color: 0x5d7a37, roughness: 1 });
+  // the avenue lawn strips were one flat green with polygon shading; they carry the
+  // grass texture now, tiled at about three metres so it reads at driving speed
+  const lawnTex = TEX.grass ? TEX.grass.clone() : null;
+  if (lawnTex) { lawnTex.needsUpdate = true; lawnTex.wrapS = lawnTex.wrapT = THREE.RepeatWrapping; lawnTex.repeat.set(3, 120); }
+  const lawnMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, map: lawnTex });
   for (const s of [-1, 1]) {
     const walk = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 458), walkMat);
     walk.position.set(AVENUE_X + s * 9.3, 0.19, -184); walk.receiveShadow = true; scene.add(walk);
@@ -781,6 +785,52 @@ function drawMap(px, pz, heading, info) {
 const clock = new THREE.Clock();
 let frame = 0;
 const camPos = new THREE.Vector3(0, 4.6, 44);
+// ---------------------------------------------------------------------------
+// camera occlusion
+//
+// A palm crown or a tree canopy between the taxi and the lens used to swallow a third of
+// a phone screen, and the player drives under those on the avenue within seconds. The lens
+// is pulled in along the line of sight until the way is clear, and eases back out when it
+// is. Every tree and palm is registered by world.js as a cylinder (x, z, canopy radius,
+// crown height), which is far cheaper than raycasting the instanced meshes every frame.
+const camOut = new THREE.Vector3();
+const OCCL_MIN = 5.6;   // close enough to clear a crown, far enough to keep the taxi in frame
+let occlDist = Infinity;   // distance the lens may sit at, along the line of sight
+function occludeCam(pos, st, dt) {
+  const dx = pos.x - st.x, dz = pos.z - st.z;
+  const len = Math.hypot(dx, dz) || 1;
+  const ux = dx / len, uz = dz / len;
+  let need = len, crownHit = false;
+  const occ = window.__occluders;
+  if (occ && pos.y < 13) {
+    for (let i = 0; i < occ.length; i++) {
+      const o = occ[i];
+      const rx = o[0] - st.x, rz = o[1] - st.z;
+      // at lens height a palm is a thin trunk; only above the crown base is it the wide
+      // canopy, and the two need different radii or the camera stops a metre from a trunk
+      const r = pos.y > 5.0 ? o[2] : 0.7;
+      if (rx * rx + rz * rz > (len + r) * (len + r)) continue;
+      const t = rx * ux + rz * uz;
+      if (t < 1.2 || t > len + r) continue;
+      const px = rx - ux * t, pz = rz - uz * t;
+      if (px * px + pz * pz > r * r) continue;
+      if (pos.y > o[3] + 1) continue;          // lens is above this crown
+      const lim = Math.max(OCCL_MIN, t - r - 1.3);
+      if (lim < need) { need = lim; if (r > 1) crownHit = true; }
+    }
+  }
+  // snap in, ease out: a late pull-in shows the inside of a canopy for a frame
+  if (need < occlDist) occlDist = need;
+  else occlDist += (need - occlDist) * Math.min(1, dt * 2.5);
+  if (!(occlDist <= len)) occlDist = len;      // never further out than the chase distance
+  const k = Math.max(0, Math.min(1, occlDist / len));
+  // a crown overhead is cleared by dipping under it rather than by pulling in further:
+  // the crowns start about five metres up, so the lens drops below them and keeps the car
+  let y = pos.y - (1 - k) * 1.0;
+  if (crownHit) y = Math.min(y, 4.4);
+  camOut.set(st.x + dx * k, y, st.z + dz * k);
+  return camOut;
+}
 const lookAt = new THREE.Vector3(0, 1.5, 20);
 
 // a soft round sprite for the point pools: without a map every particle is a hard
@@ -1006,7 +1056,7 @@ function animate() {
   const tx = st.x - fx * camDist * camBack, tz = st.z - fz * camDist * camBack;
   const camY = (st.y || 0) * 0.5;
   camPos.lerp(new THREE.Vector3(tx, camHigh + camY, tz), Math.min(1, dt * 4));
-  camera.position.copy(camPos);
+  camera.position.copy(occludeCam(camPos, st, dt));
   lookAt.lerp(new THREE.Vector3(st.x + fx * camAim * camBack, 1.7 + (st.y || 0) * 0.25, st.z + fz * camAim * camBack), Math.min(1, dt * 6));
   camera.lookAt(lookAt);
   // the lens opens a little with speed: it reads as speed on a phone screen without

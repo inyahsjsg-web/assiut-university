@@ -908,5 +908,11 @@ export function buildWorld(scene, data, TEX) {
   });
   scene.add(parkedBody); scene.add(parkedWheels);
 
-  return { shapes, treeSpots: spots };
+  // occluders for the chase camera: every tree and palm is a cylinder the lens must not
+  // end up behind, with its canopy radius and crown height
+  const occluders = [];
+  for (const [x, z] of palms) occluders.push([x, z, 2.4, 11]);
+  for (const [x, z] of round) occluders.push([x, z, 2.6, 8]);
+  window.__occluders = occluders;
+  return { shapes, treeSpots: spots, occluders };
 }
