@@ -546,6 +546,116 @@ export function addPaths(scene, data) {
     scene.add(trunks); scene.add(crowns);
   }
 
+  // ---- campus lawn planting -----------------------------------------------
+  // From the chase camera the lawns between the blocks were one flat sheet of green:
+  // trees stand in rows along the walks and the roads, and everything between them is
+  // empty. A campus lawn is not empty, it is bedded out. Bushes are scattered in clumps
+  // of three to six rather than evenly, and low flower tufts sit in the beds beside the
+  // walks, so the green has something in it at bumper height.
+  const lawnSpots = [], flowerSpots = [];
+  if (data.campus && data.campus.length > 5) {
+    let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+    for (const q of data.campus) {
+      if (q[0] < minX) minX = q[0]; if (q[0] > maxX) maxX = q[0];
+      if (q[1] < minZ) minZ = q[1]; if (q[1] > maxZ) maxZ = q[1];
+    }
+    // the campus polygon is the whole university grounds; keep the planting inside the
+    // part the car actually drives through, or the far corners eat the instance budget
+    const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+    const spanX = Math.min(maxX - minX, 620), spanZ = Math.min(maxZ - minZ, 700);
+    let seed = 24681357;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    const free = (px, pz) => {
+      if (!pointInPoly(px, pz, data.campus)) return false;
+      if (nearWalk(px, pz)) return false;
+      return okSpot(px, pz);
+    };
+    // bushes go where the car passes, not evenly over the whole grounds: two thirds of
+    // the clumps sit in a band along the road edges, which is the lawn the driver sees
+    const roadEdges = [];
+    for (const r of roads) {
+      const rp = r.p, off = (r.w || 3) / 2 + 11;
+      for (let i = 0; i < rp.length - 1; i++) {
+        const [x1, z1] = rp[i], [x2, z2] = rp[i + 1];
+        const L = Math.hypot(x2 - x1, z2 - z1);
+        if (L < 6) continue;
+        const dx = (x2 - x1) / L, dz = (z2 - z1) / L;
+        for (let t = 0; t < L; t += 5) {
+          for (const sgn of [-1, 1]) {
+            roadEdges.push([x1 + dx * t + dz * sgn * off, z1 + dz * t - dx * sgn * off]);
+          }
+        }
+      }
+    }
+    for (let tries = 0; tries < 9000 && lawnSpots.length < 1500; tries++) {
+      let px, pz;
+      if (roadEdges.length && rnd() < 0.66) {
+        const e = roadEdges[Math.floor(rnd() * roadEdges.length)];
+        px = e[0] + (rnd() - 0.5) * 9; pz = e[1] + (rnd() - 0.5) * 9;
+      } else {
+        px = cx + (rnd() - 0.5) * spanX; pz = cz + (rnd() - 0.5) * spanZ;
+      }
+      if (!free(px, pz)) continue;
+      const n = 4 + Math.floor(rnd() * 4);          // a clump, not a lone dot
+      const rr = 1.1 + rnd() * 1.5;
+      for (let k = 0; k < n; k++) {
+        const a = rnd() * 6.283, d = rnd() * rr;
+        const bx = px + Math.cos(a) * d, bz = pz + Math.sin(a) * d;
+        if (!free(bx, bz)) continue;
+        lawnSpots.push([bx, bz, rnd() * 6.283, 0.7 + rnd() * 0.9]);
+      }
+    }
+    // flower tufts: short runs of bedding along the walks, the way a campus beds its
+    // path edges, in three colours that read against the lawn
+    for (const w of walks) {
+      const L = Math.hypot(w[1][0] - w[0][0], w[1][1] - w[0][1]);
+      if (L < 14 || flowerSpots.length > 1400) continue;
+      const dx = (w[1][0] - w[0][0]) / L, dz = (w[1][1] - w[0][1]) / L;
+      const nx = dz, nz = -dx;
+      const side = rnd() < 0.5 ? 1 : -1;
+      for (let t = 4; t < L - 2; t += 0.75) {
+        if (rnd() < 0.18) continue;
+        const px = w[0][0] + dx * t + nx * side * (2.3 + rnd() * 0.7);
+        const pz = w[0][1] + dz * t + nz * side * (2.3 + rnd() * 0.7);
+        if (!pointInPoly(px, pz, data.campus) || !okSpot(px, pz)) continue;
+        flowerSpots.push([px, pz, rnd() * 6.283, 0.85 + rnd() * 0.7, Math.floor(rnd() * 3)]);
+      }
+    }
+  }
+  if (lawnSpots.length) {
+    const g = new THREE.IcosahedronGeometry(0.8, 0);
+    const m = new THREE.MeshStandardMaterial({ color: 0x39662a, roughness: 1, flatShading: true });
+    const im = new THREE.InstancedMesh(g, m, lawnSpots.length);
+    im.castShadow = true; im.receiveShadow = true;
+    im.frustumCulled = false;   // scattered instances: the origin bounding sphere culls them
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
+    lawnSpots.forEach(([x, z, rot, sc], i) => {
+      e.set(0, rot, 0); q.setFromEuler(e);
+      m4.compose(new THREE.Vector3(x, 0.42 * sc, z), q, new THREE.Vector3(sc * 1.05, sc * 0.66, sc));
+      im.setMatrixAt(i, m4);
+      col.setHSL(0.27 + ((i * 7) % 5) / 160, 0.34, 0.21 + ((i * 11) % 6) / 70);
+      im.setColorAt(i, col);
+    });
+    scene.add(im);
+  }
+  if (flowerSpots.length) {
+    const g = new THREE.IcosahedronGeometry(0.34, 0);
+    const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true });
+    const im = new THREE.InstancedMesh(g, m, flowerSpots.length);
+    im.frustumCulled = false;
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
+    const hues = [[0.98, 0.42, 0.44], [0.96, 0.72, 0.28], [0.94, 0.93, 0.88]];
+    flowerSpots.forEach(([x, z, rot, sc, ci], i) => {
+      e.set(0, rot, 0); q.setFromEuler(e);
+      m4.compose(new THREE.Vector3(x, 0.30 * sc, z), q, new THREE.Vector3(sc, sc * 0.9, sc));
+      im.setMatrixAt(i, m4);
+      const c = hues[ci % 3];
+      col.setRGB(c[0], c[1], c[2]);
+      im.setColorAt(i, col);
+    });
+    scene.add(im);
+  }
+
   // ---- desert scrub -------------------------------------------------------
   // Outside the campus polygon the ground is bare sand, which reads as an empty sheet
   // from the chase camera near the edge. Dry scrub and stones give it some texture
@@ -605,7 +715,7 @@ export function addPaths(scene, data) {
     scene.add(im);
   }
 
-  window.__walkFurniture = { trees: treeSpots.length + roadTrees.length, benches: benchSpots.length, lamps: lampSpots.length, palms: palmSpots.length, scrub: scrubSpots.length, rocks: rockSpots.length };
+  window.__walkFurniture = { bushes: lawnSpots.length, flowers: flowerSpots.length, trees: treeSpots.length + roadTrees.length, benches: benchSpots.length, lamps: lampSpots.length, palms: palmSpots.length, scrub: scrubSpots.length, rocks: rockSpots.length };
 
   window.__paths = made;
   window.__walks = walks;
