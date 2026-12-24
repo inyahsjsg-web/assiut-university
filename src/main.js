@@ -42,7 +42,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.03;
+renderer.toneMappingExposure = 1.13;
 
 const scene = new THREE.Scene();
 applyQuality();
@@ -1146,6 +1146,11 @@ function animate() {
   // same 8 m the landscape frame uses and leans on the vertical field of view instead
   const tall = window.innerHeight > window.innerWidth;
   const camDist = tall ? 8.2 : 7.4, camHigh = tall ? 3.8 : 3.6, camAim = tall ? 6.5 : 6;
+  // in portrait the lens was so tall and so wide that the sky took the top 40% of the
+  // screen and the campus started at the middle of it. Portrait now uses a narrower lens
+  // and aims lower, which lifts the horizon up the frame and fills it with buildings and
+  // trees instead of empty sky. Landscape is untouched.
+  const aimY = tall ? 1.15 : 1.7;
   const tx = st.x - fx * camDist * camBack, tz = st.z - fz * camDist * camBack;
   const camY = (st.y || 0) * 0.5;
   const camWant = new THREE.Vector3(tx, camHigh + camY, tz);
@@ -1153,13 +1158,13 @@ function animate() {
   // across that distance would fly the camera over the campus, so anything that far snaps
   camPos.lerp(camWant, camPos.distanceTo(camWant) > 40 ? 1 : Math.min(1, dt * 4));
   camera.position.copy(occludeCam(camPos, st, dt));
-  lookAt.lerp(new THREE.Vector3(st.x + fx * camAim * camBack, 1.7 + (st.y || 0) * 0.25, st.z + fz * camAim * camBack), Math.min(1, dt * 6));
+  lookAt.lerp(new THREE.Vector3(st.x + fx * camAim * camBack, aimY + (st.y || 0) * 0.25, st.z + fz * camAim * camBack), Math.min(1, dt * 6));
   camera.lookAt(lookAt);
   // the lens opens a little with speed: it reads as speed on a phone screen without
   // touching the handling, and it closes again the moment the car slows
   {
     const spd = Math.abs(st.speed || 0);
-    const fovT = (tall ? 66 : 62) + Math.min(1, spd / 38) * 8;
+    const fovT = (tall ? 52 : 62) + Math.min(1, spd / 38) * 8;
     if (Math.abs(camera.fov - fovT) > 0.02) {
       camera.fov += (fovT - camera.fov) * Math.min(1, dt * 2.5);
       camera.updateProjectionMatrix();
