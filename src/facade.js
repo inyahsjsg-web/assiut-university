@@ -88,6 +88,18 @@ export function facultyBlock(opts) {
     wallTh = 0.5, stone, glass, trim, base, roof, name,
   } = opts;
   const H = groundH + (floors - 1) * floorH;
+  // the surround was the same stone as the wall, but a projecting white face in sun reads
+  // as a picture frame on a cream wall. It is the wall's own tone, a step darker.
+  if (stone && !stone.userData.mottled) {
+    if (!stone.map) { stone.map = wallMottleTex(); stone.needsUpdate = true; }
+    stone.userData.mottled = true;
+  }
+  const revealMat = stone ? stone.clone() : null;
+  if (revealMat) {
+    revealMat.color = stone.color.clone().multiplyScalar(0.90);
+    revealMat.roughness = Math.min(1, (stone.roughness ?? 0.9) + 0.03);
+    if (!revealMat.map) revealMat.map = wallMottleTex();
+  }
   const stoneG = [], glassG = [], trimG = [], baseG = [], roofG = [];
   const plantG = [], darkG = [];
 
@@ -201,6 +213,37 @@ const SHADE_MAT = new THREE.MeshBasicMaterial({
   color: 0x0d1116, transparent: true, opacity: 0.34, depthWrite: false,
 });
 
+
+// Large-scale variation for a wall: not a visible texture, just a slow drift in tone and
+// roughness across the face, so a 100 m block is not one flat colour from the driver's
+// seat. Near-white so it multiplies the stone tone instead of replacing it.
+let _mottleTex = null;
+function wallMottleTex() {
+  if (_mottleTex) return _mottleTex;
+  const s = 256, c = document.createElement('canvas');
+  c.width = c.height = s;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, s, s);
+  for (let i = 0; i < 46; i++) {
+    const x = Math.random() * s, y = Math.random() * s, r = 40 + Math.random() * 90;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    const dark = Math.random() > 0.45;
+    g.addColorStop(0, dark ? 'rgba(120,112,96,0.10)' : 'rgba(255,255,255,0.16)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(3, 2);
+  t.colorSpace = THREE.SRGBColorSpace;
+  _mottleTex = t;
+  return t;
+}
+
 export function bandBlock(opts) {
   const {
     w = 60, d = 20, floors = 5, floorH = 3.4, groundH = 4.2,
@@ -208,8 +251,20 @@ export function bandBlock(opts) {
     towers = true, arcade = true,
   } = opts;
   const H = groundH + (floors - 1) * floorH;
+  // the surround was the same stone as the wall, but a projecting white face in sun reads
+  // as a picture frame on a cream wall. It is the wall's own tone, a step darker.
+  if (stone && !stone.userData.mottled) {
+    if (!stone.map) { stone.map = wallMottleTex(); stone.needsUpdate = true; }
+    stone.userData.mottled = true;
+  }
+  const revealMat = stone ? stone.clone() : null;
+  if (revealMat) {
+    revealMat.color = stone.color.clone().multiplyScalar(0.90);
+    revealMat.roughness = Math.min(1, (stone.roughness ?? 0.9) + 0.03);
+    if (!revealMat.map) revealMat.map = wallMottleTex();
+  }
   const stoneG = [], glassG = [], trimG = [], baseG = [], roofG = [], spurG = [];
-  const plantG = [], darkG = [], shadeG = [];
+  const plantG = [], darkG = [], shadeG = [], revealG = [];
 
   stoneG.push(boxAt(0, H / 2, 0, w - 0.4, H, d - 0.4));
 
@@ -241,12 +296,12 @@ export function bandBlock(opts) {
         const [gx, gz] = place(s, u, 0.02);
         glassG.push(boxAt(gx, y0 + 0.75 + winH / 2, gz, winW, winH, 0.10, s.ry));
         const [jx1, jz1] = place(s, u - (winW / 2 + 0.10), 0.22);
-        stoneG.push(boxAt(jx1, y0 + 0.75 + winH / 2, jz1, 0.20, winH + 0.44, 0.34, s.ry));
+        revealG.push(boxAt(jx1, y0 + 0.75 + winH / 2, jz1, 0.20, winH + 0.44, 0.34, s.ry));
         const [jx2, jz2] = place(s, u + (winW / 2 + 0.10), 0.22);
-        stoneG.push(boxAt(jx2, y0 + 0.75 + winH / 2, jz2, 0.20, winH + 0.44, 0.34, s.ry));
+        revealG.push(boxAt(jx2, y0 + 0.75 + winH / 2, jz2, 0.20, winH + 0.44, 0.34, s.ry));
         const [hx2, hz2] = place(s, u, 0.24);
-        stoneG.push(boxAt(hx2, y0 + 0.75 + winH + 0.13, hz2, winW + 0.60, 0.26, 0.40, s.ry));
-        stoneG.push(boxAt(hx2, y0 + 0.62, hz2, winW + 0.60, 0.26, 0.40, s.ry));
+        revealG.push(boxAt(hx2, y0 + 0.75 + winH + 0.13, hz2, winW + 0.60, 0.26, 0.40, s.ry));
+        revealG.push(boxAt(hx2, y0 + 0.62, hz2, winW + 0.60, 0.26, 0.40, s.ry));
         // the shadow the head and jambs throw into the opening
         const [shx, shz] = place(s, u, 0.095);
         shadeG.push(boxAt(shx, y0 + 0.75 + winH - 0.11, shz, winW - 0.02, 0.22, 0.02, s.ry));
@@ -267,6 +322,10 @@ export function bandBlock(opts) {
     }
     const [cx2, cz2] = place(s, 0, 0.34);
     trimG.push(boxAt(cx2, H + 0.2, cz2, s.len + 0.8, 0.42, 0.75, s.ry));
+    // the cornice throws a shadow down the wall under it; without it the band reads as a
+    // strip glued to a flat face rather than something standing off the building
+    const [ccx, ccz] = place(s, 0, 0.36);
+    shadeG.push(boxAt(ccx, H - 0.28, ccz, s.len + 0.6, 0.62, 0.02, s.ry));
   }
 
   baseG.push(boxAt(0, 0.3, 0, w + 0.7, 0.6, d + 0.7));
@@ -322,7 +381,7 @@ export function bandBlock(opts) {
     grp.add(m);
   };
   mk(stoneG, stone); mk(glassG, glass); mk(trimG, trim); mk(baseG, base || stone);
-  mk(shadeG, SHADE_MAT);
+  mk(shadeG, SHADE_MAT); mk(revealG, revealMat);
   mk(roofG, roof || trim); mk(spurG, spandrel || stone);
   roofPlant(w, d, H, Math.round(w * 5 + H * 11), stoneG, plantG, darkG);
   mk(stoneG, stone); mk(plantG, PLANT_MAT); mk(darkG, DARK_MAT);
