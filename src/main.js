@@ -414,7 +414,9 @@ async function start() {
   buildWorld(scene, data, TEX);
   const walkNet = addPaths(scene, data);
   // avenue: continuous kerb strips and lawn borders
-  const walkMat = new THREE.MeshStandardMaterial({ color: 0xd6d1c4, roughness: 0.95 });
+  // the walk was a near-white cream, and at phone size it was the brightest thing in the
+  // frame, brighter than the sunlit facades; concrete paving is a mid grey
+  const walkMat = new THREE.MeshStandardMaterial({ color: 0xb4aea1, roughness: 0.95 });
   // the avenue lawn strips were one flat green with polygon shading; they carry the
   // grass texture now, tiled at about three metres so it reads at driving speed
   const lawnTex = TEX.grass ? TEX.grass.clone() : null;

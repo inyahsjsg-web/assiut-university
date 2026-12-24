@@ -123,7 +123,7 @@ export function buildStreet(scene, data) {
     const fore = new THREE.Mesh(new THREE.BoxGeometry(304, 0.1, 20.6), pave);
     fore.position.set(0, 0.05, 57.9);
     fore.receiveShadow = true; root.add(fore);
-    const kerbM = new THREE.MeshStandardMaterial({ color: 0xdad5c8, roughness: 0.9 });
+    const kerbM = new THREE.MeshStandardMaterial({ color: 0xbdb7a9, roughness: 0.9 });
     const kerb = new THREE.Mesh(new THREE.BoxGeometry(304, 0.24, 0.7), kerbM);
     kerb.position.set(0, 0.12, 47.6); kerb.receiveShadow = true; root.add(kerb);
   }

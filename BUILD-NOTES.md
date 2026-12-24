@@ -1311,3 +1311,6 @@ The sheen has to sit 5 cm off the glass, not 1 cm: at 1 cm the quad was inside t
 
 ## Sparser dapple on the road (Dec 24, afternoon)
 The broadleaf shade on the asphalt was dense enough that the clumps merged: 190 blobs of up to 35 px on a 256 square left almost no lit road between them, so the surface read as one dirty sheet rather than shade with light through it. The coarse map is 115 smaller clumps now (7-22 px long, 2-7 px thick), which leaves lit asphalt between the patches. The palm map is untouched: it was already the fine one.
+
+## Grey paving instead of white kerbs (Dec 24, afternoon)
+The avenue walk was a near-white cream (0xd6d1c4) and at phone size it was the brightest thing in the frame, brighter than any sunlit facade, so the eye went to two white ribbons along the road instead of the campus. The paving is a mid warm grey now (0xb4aea1) and the gate-street kerb follows it (0xbdb7a9). Nothing else moved: same geometry, same sun, same exposure.
