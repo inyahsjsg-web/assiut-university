@@ -96,7 +96,9 @@ export function facultyBlock(opts) {
   }
   const revealMat = stone ? stone.clone() : null;
   if (revealMat) {
-    revealMat.color = stone.color.clone().multiplyScalar(0.90);
+    // a punched opening's jambs are inside the hole and out of the sun, so they are darker
+    // than the wall; the surround on a flat wall is a projecting face and only a step darker
+    revealMat.color = stone.color.clone().multiplyScalar(punched ? 0.62 : 0.90);
     revealMat.roughness = Math.min(1, (stone.roughness ?? 0.9) + 0.03);
     if (!revealMat.map) revealMat.map = wallMottleTex();
   }
@@ -248,7 +250,7 @@ export function bandBlock(opts) {
   const {
     w = 60, d = 20, floors = 5, floorH = 3.4, groundH = 4.2,
     pierEvery = 7.0, stone, glass, trim, base, roof, spandrel, name,
-    towers = true, arcade = true,
+    towers = true, arcade = true, punched = false,
   } = opts;
   const H = groundH + (floors - 1) * floorH;
   // the surround was the same stone as the wall, but a projecting white face in sun reads
@@ -259,14 +261,23 @@ export function bandBlock(opts) {
   }
   const revealMat = stone ? stone.clone() : null;
   if (revealMat) {
-    revealMat.color = stone.color.clone().multiplyScalar(0.90);
+    // a punched opening's jambs are inside the hole and out of the sun, so they are darker
+    // than the wall; the surround on a flat wall is a projecting face and only a step darker
+    revealMat.color = stone.color.clone().multiplyScalar(punched ? 0.62 : 0.90);
     revealMat.roughness = Math.min(1, (stone.roughness ?? 0.9) + 0.03);
     if (!revealMat.map) revealMat.map = wallMottleTex();
   }
   const stoneG = [], glassG = [], trimG = [], baseG = [], roofG = [], spurG = [];
   const plantG = [], darkG = [], shadeG = [], revealG = [];
 
-  stoneG.push(boxAt(0, H / 2, 0, w - 0.4, H, d - 0.4));
+  // punched mode builds the wall out of panels around each opening instead of one solid
+  // box, so the panes can sit inside a real hole; a dark inner shell closes the building
+  // so an opening shows a shaded interior rather than the sky through the far wall
+  if (punched) {
+    darkG.push(boxAt(0, H / 2, 0, w - 1.3, H - 0.2, d - 1.3));
+  } else {
+    stoneG.push(boxAt(0, H / 2, 0, w - 0.4, H, d - 0.4));
+  }
 
   const sides = [
     { len: w, ry: 0, ox: 0, oz: d / 2, nx: 0, nz: 1, axis: 'x' },
@@ -293,20 +304,56 @@ export function bandBlock(opts) {
         // the pane sits at the wall face, and a stone surround stands proud of it on all
         // four sides. The pane is then behind the surround plane, which is what reads as
         // a window set into the wall rather than a dark rectangle painted on it.
-        const [gx, gz] = place(s, u, 0.02);
-        glassG.push(boxAt(gx, y0 + 0.75 + winH / 2, gz, winW, winH, 0.10, s.ry));
-        const [jx1, jz1] = place(s, u - (winW / 2 + 0.10), 0.22);
-        revealG.push(boxAt(jx1, y0 + 0.75 + winH / 2, jz1, 0.20, winH + 0.44, 0.34, s.ry));
-        const [jx2, jz2] = place(s, u + (winW / 2 + 0.10), 0.22);
-        revealG.push(boxAt(jx2, y0 + 0.75 + winH / 2, jz2, 0.20, winH + 0.44, 0.34, s.ry));
-        const [hx2, hz2] = place(s, u, 0.24);
-        revealG.push(boxAt(hx2, y0 + 0.75 + winH + 0.13, hz2, winW + 0.60, 0.26, 0.40, s.ry));
-        revealG.push(boxAt(hx2, y0 + 0.62, hz2, winW + 0.60, 0.26, 0.40, s.ry));
-        // the shadow the head and jambs throw into the opening
-        const [shx, shz] = place(s, u, 0.095);
+        const paneOff = punched ? -0.28 : 0.02;
+        const [gx, gz] = place(s, u, paneOff);
+        glassG.push(boxAt(gx, y0 + 0.75 + winH / 2, gz, winW, winH, punched ? 0.06 : 0.10, s.ry));
+        if (punched) {
+          // the four returns that line the opening, from the wall face back to the pane
+          const [rx0, rz0] = place(s, u, -0.14);
+          revealG.push(boxAt(rx0, y0 + 0.75 + winH - 0.03, rz0, winW, 0.06, 0.30, s.ry));
+          revealG.push(boxAt(rx0, y0 + 0.78, rz0, winW, 0.06, 0.30, s.ry));
+          const [rx1, rz1] = place(s, u - winW / 2 + 0.03, -0.14);
+          revealG.push(boxAt(rx1, y0 + 0.75 + winH / 2, rz1, 0.06, winH, 0.30, s.ry));
+          const [rx2, rz2] = place(s, u + winW / 2 - 0.03, -0.14);
+          revealG.push(boxAt(rx2, y0 + 0.75 + winH / 2, rz2, 0.06, winH, 0.30, s.ry));
+        }
+        // on a punched wall the edge of the hole is the frame, so no surround stands proud
+        // of the face; only the flat-wall blocks get the projecting jambs and head
+        if (!punched) {
+          const [jx1, jz1] = place(s, u - (winW / 2 + 0.10), 0.22);
+          revealG.push(boxAt(jx1, y0 + 0.75 + winH / 2, jz1, 0.20, winH + 0.44, 0.34, s.ry));
+          const [jx2, jz2] = place(s, u + (winW / 2 + 0.10), 0.22);
+          revealG.push(boxAt(jx2, y0 + 0.75 + winH / 2, jz2, 0.20, winH + 0.44, 0.34, s.ry));
+          const [hx2, hz2] = place(s, u, 0.24);
+          revealG.push(boxAt(hx2, y0 + 0.75 + winH + 0.13, hz2, winW + 0.60, 0.26, 0.40, s.ry));
+          revealG.push(boxAt(hx2, y0 + 0.62, hz2, winW + 0.60, 0.26, 0.40, s.ry));
+        }
+        // the shadow the head and jambs throw into the opening: at the face of a flat wall,
+        // just inside the hole on a punched one
+        const shOff = punched ? -0.02 : 0.095;
+        const [shx, shz] = place(s, u, shOff);
         shadeG.push(boxAt(shx, y0 + 0.75 + winH - 0.11, shz, winW - 0.02, 0.22, 0.02, s.ry));
-        shadeG.push(boxAt(place(s, u - winW / 2 + 0.04, 0.095)[0], y0 + 0.75 + winH / 2, place(s, u - winW / 2 + 0.04, 0.095)[1], 0.09, winH - 0.02, 0.02, s.ry));
-        shadeG.push(boxAt(place(s, u + winW / 2 - 0.04, 0.095)[0], y0 + 0.75 + winH / 2, place(s, u + winW / 2 - 0.04, 0.095)[1], 0.09, winH - 0.02, 0.02, s.ry));
+        shadeG.push(boxAt(place(s, u - winW / 2 + 0.04, shOff)[0], y0 + 0.75 + winH / 2, place(s, u - winW / 2 + 0.04, shOff)[1], 0.09, winH - 0.02, 0.02, s.ry));
+        shadeG.push(boxAt(place(s, u + winW / 2 - 0.04, shOff)[0], y0 + 0.75 + winH / 2, place(s, u + winW / 2 - 0.04, shOff)[1], 0.09, winH - 0.02, 0.02, s.ry));
+      }
+      if (punched) {
+        // the wall itself: a sill band under the openings and a head band over them, then
+        // a pier between each pair of openings and a half pier at each end
+        const [bx0, bz0] = place(s, 0, -0.2);
+        stoneG.push(boxAt(bx0, y0 + 0.375, bz0, s.len, 0.75, 0.4, s.ry));
+        const headH = fh - 0.75 - winH;
+        if (headH > 0.04) {
+          stoneG.push(boxAt(bx0, y0 + 0.75 + winH + headH / 2, bz0, s.len, headH, 0.4, s.ry));
+        }
+        for (let bq2 = 0; bq2 <= piers; bq2++) {
+          const uL = bq2 === 0 ? -s.len / 2 : (-s.len / 2 + step * (bq2 - 0.5) + winW / 2);
+          const uR = bq2 === piers ? s.len / 2 : (-s.len / 2 + step * (bq2 + 0.5) - winW / 2);
+          const wSt = uR - uL;
+          if (wSt > 0.03) {
+            const [px0, pz0] = place(s, (uL + uR) / 2, -0.2);
+            stoneG.push(boxAt(px0, y0 + fh / 2, pz0, wSt, fh, 0.38, s.ry));
+          }
+        }
       }
       // brick spandrel band between floors
       if (f < floors - 1) {
