@@ -1317,3 +1317,6 @@ The avenue walk was a near-white cream (0xd6d1c4) and at phone size it was the b
 
 ## Lane paint that takes the light (Dec 24, afternoon)
 The centre line was a MeshBasicMaterial, so it rendered at full brightness whatever was happening around it: inside tree shade it stayed a bright strip, which read as white tape stuck to the road. It is a MeshStandardMaterial now (0xd6d2c4, roughness 0.85) and receives shadow, so the dashes dim where the dapple falls across them like the asphalt does.
+
+## Leaf cards instead of faceted crowns (Dec 24, afternoon)
+The CC0 broadleaf ships as one coarse polyhedron with no texture, so at phone size a tree was a big shiny lump and it was the loudest low-poly tell in the frame. The crown is now alpha-cut leaf cards. A 256px canvas is filled with about 300 small leaves (each a soft radial ellipse in a green that varies per leaf), the cards are cut out with alphaTest 0.42, and eleven cards per crown are drawn twice at right angles, each tilted a little, so there is always a leaf facing the camera. Material is roughness 1, metalness 0: a leaf card that catches a highlight reads as plastic. The asset's own crown mesh is hidden (its Green material goes opacity 0, no depth write) or its facets swallow every card behind them. The trunk stays, and the dappled shade casters are untouched.

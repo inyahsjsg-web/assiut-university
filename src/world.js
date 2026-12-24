@@ -169,6 +169,45 @@ function dappleMap(fine) {
   return t;
 }
 
+// Leaf cards. The CC0 broadleaf is one coarse polyhedron with no texture at all, so from
+// the driver's seat a tree is a big shiny faceted lump. Real foliage is alpha-cut cards:
+// a dense cluster of small leaves drawn into a canvas, cut out with alphaTest, and laid
+// over the crown volume at random angles. No specular at all (roughness 1, metalness 0):
+// leaves are matte, and a highlight on a leaf card is what reads as plastic.
+let _leafTex = null;
+function leafClusterTex() {
+  if (_leafTex) return _leafTex;
+  const s = 256, c = document.createElement('canvas');
+  c.width = c.height = s;
+  const ctx = c.getContext('2d');
+  for (let i = 0; i < 300; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.pow(Math.random(), 0.55) * s * 0.46;
+    const x = s / 2 + Math.cos(a) * r;
+    const y = s / 2 + Math.sin(a) * r * 0.92;
+    const rx = 5 + Math.random() * 9, ry = 3 + Math.random() * 5;
+    const t = 0.45 + Math.random() * 0.55;
+    const base = 70 + t * 80;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.random() * Math.PI * 2);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+    g.addColorStop(0, `rgba(${Math.round(base * 0.58)},${Math.round(base)},${Math.round(base * 0.42)},1)`);
+    g.addColorStop(0.72, `rgba(${Math.round(base * 0.44)},${Math.round(base * 0.80)},${Math.round(base * 0.32)},1)`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.scale(1, ry / rx);
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  _leafTex = t;
+  return t;
+}
+
 export function addDapple(scene, spots, fine) {
   if (!spots.length) return null;
   const g = new THREE.PlaneGeometry(1, 1);
@@ -972,6 +1011,16 @@ export function buildWorld(scene, data, TEX) {
       for (const m of (Array.isArray(treeTpl.mat) ? treeTpl.mat : [treeTpl.mat])) { m.vertexColors = true; m.needsUpdate = true; }
       treeTpl.geo.userData.leafy = true;
     }
+    // the asset crown is a coarse polyhedron; with leaf cards over the same volume the
+    // solid has to go or it swallows every card behind its facets
+    {
+      const slots = Array.isArray(treeTpl.mat) ? treeTpl.mat : [treeTpl.mat];
+      for (const m of slots) {
+        if (m && m.name === 'Green') {
+          m.transparent = true; m.opacity = 0; m.depthWrite = false; m.needsUpdate = true;
+        }
+      }
+    }
     const trees = new THREE.InstancedMesh(treeTpl.geo, treeTpl.mat, round.length);
     trees.frustumCulled = false;   // same origin-sphere culling trap as the clumps below
     trees.castShadow = true; trees.receiveShadow = true;
@@ -997,8 +1046,8 @@ export function buildWorld(scene, data, TEX) {
       // a single dark lump. Break the silhouette itself with a ring of smaller leaf
       // clumps riding on the crown, all in one instanced mesh for the whole campus.
       const cy = h * 0.72, cr = h * 0.60 * wide;
-      for (let k = 0; k < 8; k++) {
-        const a = (k / 8) * Math.PI * 2 + crnd() * 0.7;
+      for (let k = 0; k < 11; k++) {
+        const a = (k / 11) * Math.PI * 2 + crnd() * 0.7;
         // a clump just inside the crown surface is swallowed by whichever big facet
         // faces the camera, which is why the close tree still read as one lump head-on;
         // these sit on or outside the hull so the outline breaks from any angle
@@ -1017,21 +1066,32 @@ export function buildWorld(scene, data, TEX) {
     // card for the crown and a bare trunk caster so the trunk shadow stays
     if (!flatLook) { trees.castShadow = false; addDapple(scene, treeDapple); }
     if (clumpSpots.length) {
-      const clumpG = new THREE.IcosahedronGeometry(1, 0);
-      const clumpM = new THREE.MeshStandardMaterial({ color: 0x4d8438, roughness: 1, flatShading: true });
-      const clumps = new THREE.InstancedMesh(clumpG, clumpM, clumpSpots.length);
+      const clumpG = new THREE.PlaneGeometry(1, 1);
+      const clumpM = new THREE.MeshStandardMaterial({
+        map: leafClusterTex(), alphaTest: 0.42, side: THREE.DoubleSide,
+        roughness: 1, metalness: 0, transparent: false,
+      });
+      const clumps = new THREE.InstancedMesh(clumpG, clumpM, clumpSpots.length * 2);
       // an InstancedMesh culls on its geometry's bounding sphere at the origin, not on
       // where the instances actually are, so the whole clump layer vanished as soon as
       // the camera looked away from world origin - which is why the close tree still
       // read as one lump head-on while the gate view showed clumps
       clumps.frustumCulled = false;
       clumps.castShadow = false; clumps.receiveShadow = true;
-      const cc = new THREE.Color(), cq = new THREE.Quaternion(), caxis = new THREE.Vector3(0, 1, 0);
-      clumpSpots.forEach((c, i) => {
-        m4.compose(new THREE.Vector3(c.x, c.y, c.z), cq.setFromAxisAngle(caxis, c.rot),
-          new THREE.Vector3(c.s, c.s * (0.82 + (c.t - 0.80) * 0.9), c.s));
-        clumps.setMatrixAt(i, m4);
-        clumps.setColorAt(i, cc.setRGB(c.t * 0.88, c.t, c.t * 0.70));
+      const cc = new THREE.Color(), cq = new THREE.Quaternion();
+      let ci = 0;
+      clumpSpots.forEach((c) => {
+        // two crossed cards per spot, each tilted a little, so a crown has leaves facing
+        // the camera from any angle instead of one flat sheet edge-on
+        for (let q = 0; q < 2; q++) {
+          const sz = c.s * (2.0 + crnd() * 0.5);
+          cq.setFromEuler(new THREE.Euler((crnd() - 0.5) * 0.5, c.rot + q * Math.PI / 2, (crnd() - 0.5) * 0.3, 'XYZ'));
+          m4.compose(new THREE.Vector3(c.x, c.y, c.z), cq,
+            new THREE.Vector3(sz, sz * (0.82 + crnd() * 0.3), 1));
+          clumps.setMatrixAt(ci, m4);
+          clumps.setColorAt(ci, cc.setRGB(c.t * 0.88, c.t, c.t * 0.66));
+          ci++;
+        }
       });
       scene.add(clumps);
     }
