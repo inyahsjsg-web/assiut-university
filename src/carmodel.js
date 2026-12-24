@@ -278,9 +278,116 @@ function dressTaxi(v) {
   return roofSign;
 }
 
+// the rear of the taxi is the part the player looks at for the whole game, and the CC0
+// shell is a plain white box from behind: two dull red rectangles and nothing else. These
+// are the details that make it read as a car at 8 m: real lamp clusters, a plate, a bumper
+// crease and its lower valance, an exhaust, and road grime along the sills and the boot.
+function dressTaxiRear(v) {
+  const g = v.group;
+  const s = v.size;
+  const baseY = v.model.position.y;
+  const halfW = s.x / 2;
+  const rearZ = s.z / 2;          // the model points its nose at -z once it is wrapped
+  // measured off the glTF: the flat rear panel is only 1.10 wide (the bounding box is 1.81,
+  // which includes the mirrors and the widest part of the doors) and spans 0.30-0.84 high
+  const RW = 1.10;
+  const RW_Y = (m) => baseY + m * (s.y / 1.157);
+
+  // measured off the glTF: the shell is 1.78 x 1.16 x 4.15 and its own lamp band sits at
+  // 0.586 of the height, 1.27 wide, 0.13-0.29 inside the rear face
+  const LAMP_Y = baseY + s.y * 0.586;
+
+  // the shell's own lamps: give them a red lens and a little emissive instead of the
+  // dull maroon box the model ships with, so they read at 8 m in daylight
+  v.model.traverse(o => {
+    if (!o.isMesh || !o.material || o.material.name !== 'TailLights') return;
+    o.material = o.material.clone();
+    o.material.color = new THREE.Color(0xb3121a);
+    o.material.emissive = new THREE.Color(0xff2a20);
+    o.material.emissiveIntensity = 0.72;
+    // a low roughness throws a specular streak across one lamp and not the other, which
+    // made the pair look mismatched; flat-ish and matte reads as two equal lamps
+    o.material.roughness = 0.62;
+    o.material.metalness = 0.0;
+  });
+
+  const dark = new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.78 });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xb9bfc3, roughness: 0.32, metalness: 0.85 });
+
+  // number plate, in the middle of the rear panel under the lamps
+  const plateTex = textTexture('أ س ٤٧٢٨', '#f4f2e6', '#1a1a18', 512, 128, 76);
+  // the back of the car is in shade whenever it drives north, so the plate carries its own
+  // small emissive or it reads as a grey rectangle
+  const plateM = new THREE.MeshStandardMaterial({
+    map: plateTex, roughness: 0.55, emissive: 0x8f8b7e, emissiveIntensity: 0.30,
+  });
+  // a dark surround, or a white plate on a white boot is just floating characters
+  const plateBack = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.15, 0.015), dark);
+  plateBack.name = 'dressR_plateback';
+  plateBack.position.set(0, RW_Y(0.50), rearZ + 0.012);
+  g.add(plateBack);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.105, 0.02), plateM);
+  plate.name = 'dressR_plate';
+  plate.position.set(0, RW_Y(0.50), rearZ + 0.022);
+  g.add(plate);
+
+  // bumper: a dark rubbing strip along the bottom of the rear panel and a chrome crease
+  // above it. Both are cut to RW, the measured width of the panel: using the model's full
+  // bounding width here is what made the first pass stick out past the body like a plank.
+  const rub = new THREE.Mesh(new THREE.BoxGeometry(RW * 0.96, 0.05, 0.03), dark);
+  rub.name = 'dressR_rub';
+  rub.position.set(0, RW_Y(0.295), rearZ + 0.012);
+  g.add(rub);
+  const crease = new THREE.Mesh(new THREE.BoxGeometry(RW * 0.92, 0.02, 0.02), chrome);
+  crease.name = 'dressR_crease';
+  crease.position.set(0, RW_Y(0.325), rearZ + 0.014);
+  g.add(crease);
+
+  // exhaust: a short dark pipe under the right of the valance, tipped in chrome
+  // it has to hang below the bumper line or the body hides it from a camera that sits
+  // higher than the car
+  const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 12), dark);
+  pipe.name = 'dressR_pipe';
+  pipe.rotation.x = Math.PI / 2;
+  pipe.position.set(0.34, baseY + 0.085, rearZ + 0.06);
+  g.add(pipe);
+  const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 12),
+    new THREE.MeshStandardMaterial({ color: 0xa9a9a2, roughness: 0.5, metalness: 0.3 }));
+  tip.name = 'dressR_pipetip';
+  tip.rotation.x = Math.PI / 2;
+  tip.position.set(0.34, baseY + 0.085, rearZ + 0.175);
+  g.add(tip);
+
+  // road dust: the rims, the sills and the lower boot. Nothing on this campus is clean.
+  const dust = new THREE.MeshStandardMaterial({
+    color: 0x6b6150, roughness: 1, transparent: true, opacity: 0.30, depthWrite: false,
+  });
+  for (const sx of [-1, 1]) {
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.22, s.z * 0.62), dust);
+    sill.name = 'dressR_dustside';
+    sill.position.set(sx * (halfW + 0.006), baseY + 0.16, 0.02);
+    g.add(sill);
+  }
+  const rearDust = new THREE.Mesh(new THREE.BoxGeometry(RW * 0.94, 0.09, 0.02), dust);
+  rearDust.name = 'dressR_dustrear';
+  rearDust.position.set(0, RW_Y(0.385), rearZ + 0.026);
+  g.add(rearDust);
+
+  // dusty rims: the model's rim material is a clean grey; knock it back toward road dust
+  v.model.traverse(o => {
+    if (!o.isMesh || !o.material || o.material.name !== 'Grey') return;
+    if (!/wheel/i.test(o.name)) return;
+    o.material = o.material.clone();
+    o.material.color = new THREE.Color(0x8e8878);
+    o.material.roughness = 0.95;
+    o.material.metalness = 0.0;
+  });
+}
+
 function buildTaxiAsset(gltf) {
   const v = prepVehicle(gltf, { body: 0xf2efe6, bodyMaterial: 'Blue', length: 4.15, roughness: 0.42, metalness: 0.10 });
   const roofSign = dressTaxi(v);
+  dressTaxiRear(v);
   return { group: v.group, wheels: v.wheels, steer: v.steer, roofSign, lightBar: null, asset: true };
 }
 
