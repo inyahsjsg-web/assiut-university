@@ -656,6 +656,72 @@ async function start() {
     blk.position.set(ab.x, 0, ab.z); blk.rotation.y = ab.rot; scene.add(blk);
   }
 
+  let towerFoot = null;
+  // ---- far campus ---------------------------------------------------------
+  // From the driver's seat mid-avenue the road ran to a pale vanishing point: the blocks
+  // at the north end of the axis are three floors, so at 250 m they are a smudge on the
+  // horizon and nothing closes the view. A water tower stands on the axis beyond the end
+  // of the avenue, tall enough to read from the gate, and two six-floor blocks flank it
+  // so the skyline behind the front rank has layers instead of one low line.
+  const stoneFar = new THREE.MeshStandardMaterial({ color: 0xd2c9b6, roughness: 0.93, map: stoneTex(5, 3) });
+  const stoneFar2 = new THREE.MeshStandardMaterial({ color: 0xc7bda8, roughness: 0.93, map: stoneTex(5, 3) });
+  const farTall = [
+    { x: -58, z: -455, w: 30, d: 22, rot: 0.06, mat: stoneFar },
+    { x: 56, z: -455, w: 30, d: 22, rot: -0.05, mat: stoneFar2 },
+  ];
+  for (const fb of farTall) {
+    const blk = bandBlock({ w: fb.w, d: fb.d, floors: 6, groundH: 5.0, floorH: 3.3,
+      stone: fb.mat, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+    blk.position.set(fb.x, 0, fb.z);
+    blk.rotation.y = fb.rot;
+    scene.add(blk);
+  }
+
+  // the water tower: a tapered concrete shaft, a riveted steel tank and its cone roof,
+  // with a railed walkway round the tank. Everything modelled, nothing textured on.
+  {
+    const TOWER = { x: AVENUE_X, z: -470, h: 26, r: 6.2 };
+    const conc = new THREE.MeshStandardMaterial({ color: 0xcbc3b0, roughness: 0.95 });
+    const steel = new THREE.MeshStandardMaterial({ color: 0x9aa2a6, roughness: 0.62, metalness: 0.35 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x5d6468, roughness: 0.8 });
+    const parts = [];
+    const shaft = new THREE.CylinderGeometry(2.0, 2.9, TOWER.h, 14);
+    shaft.translate(0, TOWER.h / 2, 0); parts.push([shaft, conc]);
+    // base plinth, so the shaft does not meet the lawn on a point
+    const plinth = new THREE.CylinderGeometry(3.5, 3.9, 1.1, 14);
+    plinth.translate(0, 0.55, 0); parts.push([plinth, conc]);
+    // tank
+    const tank = new THREE.CylinderGeometry(TOWER.r, TOWER.r, 7.6, 18);
+    tank.translate(0, TOWER.h + 3.8, 0); parts.push([tank, steel]);
+    // a darker band round the tank so it is not one flat drum
+    const band = new THREE.CylinderGeometry(TOWER.r + 0.06, TOWER.r + 0.06, 0.9, 18);
+    band.translate(0, TOWER.h + 3.8, 0); parts.push([band, dark]);
+    // cone roof with a small vent on top
+    const roof = new THREE.ConeGeometry(TOWER.r + 0.35, 2.9, 18);
+    roof.translate(0, TOWER.h + 7.6 + 1.45, 0); parts.push([roof, steel]);
+    const vent = new THREE.CylinderGeometry(0.55, 0.55, 1.1, 10);
+    vent.translate(0, TOWER.h + 7.6 + 3.2, 0); parts.push([vent, dark]);
+    // railing: a thin ring on posts round the tank top
+    const rail = new THREE.TorusGeometry(TOWER.r + 0.3, 0.07, 5, 26);
+    rail.rotateX(Math.PI / 2);
+    rail.translate(0, TOWER.h + 7.9, 0); parts.push([rail, dark]);
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      const post = new THREE.CylinderGeometry(0.06, 0.06, 1.1, 5);
+      post.translate(Math.cos(a) * (TOWER.r + 0.3), TOWER.h + 7.4, Math.sin(a) * (TOWER.r + 0.3));
+      parts.push([post, dark]);
+    }
+    for (const [g, m] of parts) {
+      const mesh = new THREE.Mesh(g, m);
+      mesh.position.set(TOWER.x, 0, TOWER.z);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      scene.add(mesh);
+    }
+    window.__tower = TOWER;
+    towerFoot = [[TOWER.x - 3.6, TOWER.z - 3.6], [TOWER.x + 3.6, TOWER.z - 3.6],
+                 [TOWER.x + 3.6, TOWER.z + 3.6], [TOWER.x - 3.6, TOWER.z + 3.6]];
+  }
+
   const ramps = [
     { x: AVENUE_X, z: -150, w: 16, d: 10, rot: 0, h: 1.5 },
     { x: AVENUE_X, z: -310, w: 16, d: 10, rot: 0, h: 1.5 },
@@ -672,6 +738,7 @@ async function start() {
   for (const b of bumps) scene.add(makeBump(b));
   window.__bumps = bumps;
   const bpolys = data.buildings.map(b => b.p).filter(p => p && p.length > 2);
+  if (towerFoot) bpolys.push(towerFoot);
   street = buildStreet(scene, data);
   // fold every static mesh into one geometry per material per cell, before the moving
   // things are added: the campus is ~1200 small meshes and the draw calls were the cost
