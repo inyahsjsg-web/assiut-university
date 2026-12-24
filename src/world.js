@@ -208,6 +208,39 @@ function leafClusterTex() {
   return t;
 }
 
+// One palm leaflet: a long narrow blade with a cut-out edge, used on the fringe cards
+// around each crown. Drawn into a canvas with alpha so alphaTest can cut it.
+let _leafletTex = null;
+function leafletTex() {
+  if (_leafletTex) return _leafletTex;
+  const w = 64, h = 256, c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+  // a stem down the middle and pinnae fanning off both sides, in two greens
+  ctx.strokeStyle = '#3f6b2c';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(w / 2, h - 4); ctx.lineTo(w / 2, 6); ctx.stroke();
+  for (let i = 0; i < 26; i++) {
+    const t = i / 25;
+    const y = h - 8 - t * (h - 24);
+    const len = (w / 2 - 4) * (1 - Math.pow(t, 1.6) * 0.55);
+    for (const sx of [-1, 1]) {
+      const g = 96 + Math.round(t * 60);
+      ctx.strokeStyle = `rgb(${Math.round(g * 0.52)},${g},${Math.round(g * 0.36)})`;
+      ctx.lineWidth = 3.2 - t * 1.6;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, y);
+      ctx.quadraticCurveTo(w / 2 + sx * len * 0.6, y - 4, w / 2 + sx * len, y - 10 - t * 6);
+      ctx.stroke();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  _leafletTex = t;
+  return t;
+}
+
 export function addDapple(scene, spots, fine) {
   if (!spots.length) return null;
   const g = new THREE.PlaneGeometry(1, 1);
@@ -1164,6 +1197,18 @@ export function buildWorld(scene, data, TEX) {
         for (const m of (Array.isArray(tpl.mat) ? tpl.mat : [tpl.mat])) { m.vertexColors = true; m.needsUpdate = true; }
         tpl.geo.userData.shaded = true;
       }
+      // the asset material ships with metallicFactor 0.4, which is what put a sheen on the
+      // fronds; a palm leaf is matte
+      for (const m of (Array.isArray(tpl.mat) ? tpl.mat : [tpl.mat])) {
+        if (m) {
+          m.metalness = 0; m.roughness = 1;
+          // with the metallic sheen gone the fronds went dark, so a small emissive lift
+          // stands in for the light the sheen was catching
+          m.emissive = new THREE.Color(0x24361a);
+          m.emissiveIntensity = 0.5;
+          m.needsUpdate = true;
+        }
+      }
       const real = new THREE.InstancedMesh(tpl.geo, tpl.mat, palms.length);
       real.castShadow = true; real.receiveShadow = true;
       const crownGeo = crownOnlyGeo(tpl.geo, tpl.height * 0.62, tpl.width * 0.16);
@@ -1178,14 +1223,18 @@ export function buildWorld(scene, data, TEX) {
       const leafletG = (() => {
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute([
-          -0.10, 0, 0, 0.10, 0, 0, 0.0, -0.34, 1.0,
+          -0.17, 0, 0, 0.17, 0, 0, 0.0, -0.42, 1.15,
         ], 3));
+        // the blade is cut out of a texture, not a bare triangle: a flat-shaded triangle
+        // was the polygon tell main pointed at
+        g.setAttribute('uv', new THREE.Float32BufferAttribute([0.06, 0, 0.94, 0, 0.5, 1], 2));
         g.computeVertexNormals();
         return g;
       })();
       const LEAFLETS = 18;
       const leafletM = new THREE.MeshStandardMaterial({
-        color: 0x4c7c33, roughness: 0.95, side: THREE.DoubleSide, flatShading: true,
+        map: leafletTex(), alphaTest: 0.35, roughness: 1, metalness: 0,
+        side: THREE.DoubleSide,
       });
       const fringe = new THREE.InstancedMesh(leafletG, leafletM, palms.length * LEAFLETS);
       fringe.frustumCulled = false;   // same origin-sphere cull trap as the clumps
