@@ -169,7 +169,7 @@ export function createChase(scene, roads, opts = {}) {
     return new THREE.CanvasTexture(c);
   };
   const beamMat = new THREE.MeshBasicMaterial({
-    color: 0x18c46a, transparent: true, opacity: 0.55, alphaMap: beamFalloff(),
+    color: 0x18c46a, transparent: true, opacity: 0.30, alphaMap: beamFalloff(),
     side: THREE.DoubleSide, depthWrite: false,
   });
 
@@ -210,18 +210,21 @@ export function createChase(scene, roads, opts = {}) {
       const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.5, 22, 12, 1, true), beamMat);
       beam.position.y = 11; markerMesh.add(beam);
       // a square portal so the exit is obvious from the road
-      const portalMat = new THREE.MeshStandardMaterial({ color: 0x12603a, emissive: 0x25c878, emissiveIntensity: 0.45, roughness: 0.55 });
+      // painted steel, not a glowing slab: the emissive lift turned the legs into mint
+      // columns standing among the palms. Matte dark green, thin, and low enough to read
+      // as a gate you drive through. Same footprint and same target point as before.
+      const portalMat = new THREE.MeshStandardMaterial({ color: 0x1b4a30, roughness: 0.82, metalness: 0.15 });
       for (const [px, pz] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]) {
-        const pil = new THREE.Mesh(new THREE.BoxGeometry(1.0, 9.5, 1.0), portalMat);
-        pil.position.set(px, 4.75, pz); pil.castShadow = true; markerMesh.add(pil);
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.4, 4.0, 0.4), portalMat);
+        pil.position.set(px, 2.0, pz); pil.castShadow = true; markerMesh.add(pil);
       }
       for (const pz of [-8, 8]) {
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(17, 1.0, 1.0), portalMat);
-        bar.position.set(0, 9.9, pz); markerMesh.add(bar);
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.4, 0.4), portalMat);
+        bar.position.set(0, 4.2, pz); markerMesh.add(bar);
       }
       for (const px of [-8, 8]) {
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 17), portalMat);
-        bar.position.set(px, 9.9, 0); markerMesh.add(bar);
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 16.4), portalMat);
+        bar.position.set(px, 4.2, 0); markerMesh.add(bar);
       }
       scene.add(markerMesh);
     }
