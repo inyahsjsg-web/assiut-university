@@ -282,6 +282,34 @@ function dressTaxi(v) {
 // shell is a plain white box from behind: two dull red rectangles and nothing else. These
 // are the details that make it read as a car at 8 m: real lamp clusters, a plate, a bumper
 // crease and its lower valance, an exhaust, and road grime along the sills and the boot.
+
+// a vertical gradient as a texture: sky sheen on glass, a soft contact shadow, panel
+// lines that only need to darken what is under them
+function vGradient(top, bottom) {
+  const c = document.createElement('canvas');
+  c.width = 8; c.height = 128;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, top);
+  g.addColorStop(1, bottom);
+  x.fillStyle = g;
+  x.fillRect(0, 0, 8, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function flatQuad(pts, mat) {
+  const g = new THREE.BufferGeometry();
+  const pos = [];
+  for (const p of pts) pos.push(p[0], p[1], p[2]);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 1, 1], 2));
+  g.setIndex([0, 1, 2, 0, 2, 3]);
+  g.computeVertexNormals();
+  return new THREE.Mesh(g, mat);
+}
+
 function dressTaxiRear(v) {
   const g = v.group;
   const s = v.size;
@@ -372,6 +400,60 @@ function dressTaxiRear(v) {
   rearDust.name = 'dressR_dustrear';
   rearDust.position.set(0, RW_Y(0.385), rearZ + 0.026);
   g.add(rearDust);
+
+
+  // --- the rear screen and the boot ---
+  // measured off the glTF: the rear screen runs from (y 1.04, z -0.79) at the roof edge
+  // down to (y 0.79, z -1.35) at the boot edge, and the boot lid is a near-flat plane,
+  // y = 0.059 z + 0.916, between z -1.34 and -1.94
+  const k = s.z / 4.221;
+  const P = (x, y, z) => [x * k, baseY + y * k, -z * k];
+
+  // a sheet of sky across the glass, brighter at the top, so it stops reading as a hole
+  const sheenMat = new THREE.MeshBasicMaterial({
+    map: vGradient('rgba(198,217,238,0.66)', 'rgba(198,217,238,0.03)'),
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  });
+  // 1 cm was inside the glass mesh and the depth test ate it; 5 cm clears the surface
+  const ny = 0.048, nz = 0.021;     // push it off the glass along its own normal
+  const sheen = flatQuad([
+    P(-0.60, 1.015, -0.82).map((v, i) => v + (i === 1 ? ny : i === 2 ? nz : 0)),
+    P(-0.68, 0.805, -1.31).map((v, i) => v + (i === 1 ? ny : i === 2 ? nz : 0)),
+    P(0.68, 0.805, -1.31).map((v, i) => v + (i === 1 ? ny : i === 2 ? nz : 0)),
+    P(0.60, 1.015, -0.82).map((v, i) => v + (i === 1 ? ny : i === 2 ? nz : 0)),
+  ], sheenMat);
+  sheen.name = 'dressR_sheen';
+  g.add(sheen);
+
+  // the boot is a flat white plate in full sun; a soft contact shadow under the glass and
+  // two faint shut lines give it a surface
+  const bootY = (zm) => baseY + (0.059 * zm + 0.916) * k;
+  const shadowMat = new THREE.MeshBasicMaterial({
+    map: vGradient('rgba(24,26,28,0.42)', 'rgba(24,26,28,0.0)'),
+    transparent: true, depthWrite: false,
+  });
+  const sh = flatQuad([
+    [-0.56, bootY(-1.34) + 0.010, 1.34 * k],
+    [-0.56, bootY(-1.74) + 0.010, 1.74 * k],
+    [0.56, bootY(-1.74) + 0.010, 1.74 * k],
+    [0.56, bootY(-1.34) + 0.010, 1.34 * k],
+  ], shadowMat);
+  sh.name = 'dressR_bootshade';
+  g.add(sh);
+
+  const lineMat = new THREE.MeshBasicMaterial({
+    color: 0x4a4a46, transparent: true, opacity: 0.30, depthWrite: false,
+  });
+  for (const zm of [-1.50, -1.72]) {
+    const line = flatQuad([
+      [-0.52, bootY(zm) + 0.008, -zm * k - 0.007],
+      [-0.52, bootY(zm) + 0.008, -zm * k + 0.007],
+      [0.52, bootY(zm) + 0.008, -zm * k + 0.007],
+      [0.52, bootY(zm) + 0.008, -zm * k - 0.007],
+    ], lineMat);
+    line.name = 'dressR_bootline';
+    g.add(line);
+  }
 
   // dusty rims: the model's rim material is a clean grey; knock it back toward road dust
   v.model.traverse(o => {

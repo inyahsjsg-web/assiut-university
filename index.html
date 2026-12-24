@@ -37,20 +37,22 @@
     color:#ffffffb0;font-size:11px;pointer-events:none;z-index:4;text-shadow:0 1px 3px #000}
   /* gas and brake: tall pills at the bottom right, hit area 14px larger than the
      drawn shape on every side */
-  #padR{position:fixed;right:calc(env(safe-area-inset-right,0px) + 12px);
-    bottom:calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;gap:14px;align-items:flex-end;z-index:5}
+  /* the pedals sat on the taxi's rear panel and hid its number plate. They are smaller,
+     lower and pushed out toward the right edge so the back of the car stays clear. */
+  #padR{position:fixed;right:calc(env(safe-area-inset-right,0px) + 4px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 6px);display:flex;gap:11px;align-items:flex-end;z-index:5}
   #colB{display:flex;flex-direction:column;gap:12px;align-items:center}
   /* the pills used to be a frosted blur over the scene, and over the white car that read
      as a smeared white blob with no shape. They are solid dark now, like the other HUD
      chips, so they read as a control instead of a smudge. */
-  .tbtn{position:relative;width:84px;height:152px;border-radius:28px;background:#0b1016d9;
+  .tbtn{position:relative;width:71px;height:129px;border-radius:24px;background:#0b1016d9;
     border:2px solid #ffffff40;color:#fff;font-size:30px;line-height:1;display:flex;flex-direction:column;
     gap:6px;align-items:center;justify-content:center;
     -webkit-tap-highlight-color:transparent}
   .tbtn::before{content:"";position:absolute;inset:-14px;border-radius:40px}
   .tbtn span{font-size:10px;letter-spacing:.4px;opacity:.85}
   .tbtn.on{background:#1d2a35f2;border-color:#ffffffcc}
-  #bn{width:64px;height:64px;border-radius:50%;font-size:24px}
+  #bn{width:54px;height:54px;border-radius:50%;font-size:21px}
   #bn::before{inset:-12px;border-radius:50%}
   /* nitro: the boost is a resource, so the lightning button carries a ring that empties
      as it is used; it dims when there is not enough left for a burst */
