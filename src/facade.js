@@ -96,9 +96,7 @@ export function facultyBlock(opts) {
   }
   const revealMat = stone ? stone.clone() : null;
   if (revealMat) {
-    // a punched opening's jambs are inside the hole and out of the sun, so they are darker
-    // than the wall; the surround on a flat wall is a projecting face and only a step darker
-    revealMat.color = stone.color.clone().multiplyScalar(punched ? 0.62 : 0.90);
+    revealMat.color = stone.color.clone().multiplyScalar(0.90);
     revealMat.roughness = Math.min(1, (stone.roughness ?? 0.9) + 0.03);
     if (!revealMat.map) revealMat.map = wallMottleTex();
   }

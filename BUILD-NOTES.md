@@ -1329,3 +1329,11 @@ Every bandBlock window was a glass box sitting 6 cm proud of a solid wall, so an
 
 ## The surround is the wall's own tone, and the wall drifts (Dec 24, evening)
 Two cheap fixes main called for. The window surround was stone-coloured but a projecting white face in full sun reads as a white picture frame on a cream wall, so the jambs, head and sill now carry a copy of the wall material at 0.90 of its colour and a touch rougher. And every stone material that had no map gets a slow mottle: a near-white canvas of 46 soft blobs at 10-16% alpha, tiled 3x2 over a face, which drifts tone and roughness across a 100 m block without reading as a texture.
+
+**Punched openings (two avenue bars).** The window surround still read as a painted frame, so the
+two bars the car passes on the avenue (wingBlocks z -200.7 and -163.6) now have real holes: the
+wall is built as a sill band, a head band and a pier between each pair of openings instead of one
+solid box, the pane sits 0.28 m back, four thin returns line the hole, and a dark inner shell closes
+the building so an opening shows a shaded interior, not the sky. The projecting jambs and head are
+skipped on these blocks (the edge of the hole is the frame) and their returns take the wall tone at
+0.62, so the jamb reads as shadow inside the hole rather than a light frame on a cream wall.
