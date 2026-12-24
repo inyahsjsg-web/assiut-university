@@ -1314,3 +1314,6 @@ The broadleaf shade on the asphalt was dense enough that the clumps merged: 190 
 
 ## Grey paving instead of white kerbs (Dec 24, afternoon)
 The avenue walk was a near-white cream (0xd6d1c4) and at phone size it was the brightest thing in the frame, brighter than any sunlit facade, so the eye went to two white ribbons along the road instead of the campus. The paving is a mid warm grey now (0xb4aea1) and the gate-street kerb follows it (0xbdb7a9). Nothing else moved: same geometry, same sun, same exposure.
+
+## Lane paint that takes the light (Dec 24, afternoon)
+The centre line was a MeshBasicMaterial, so it rendered at full brightness whatever was happening around it: inside tree shade it stayed a bright strip, which read as white tape stuck to the road. It is a MeshStandardMaterial now (0xd6d2c4, roughness 0.85) and receives shadow, so the dashes dim where the dapple falls across them like the asphalt does.

@@ -545,8 +545,12 @@ export function buildWorld(scene, data, TEX) {
   }
   if (dashXf.length) {
     const g = new THREE.PlaneGeometry(0.2, 2.8);
-    const mat = new THREE.MeshBasicMaterial({ color: 0xefece0 });
+    // the centre line was unlit basic material, so it stayed at full brightness inside tree
+    // shade and read as a strip of white tape laid on the road. Road paint is a lit surface:
+    // it takes the same sun and shadow as the asphalt around it.
+    const mat = new THREE.MeshStandardMaterial({ color: 0xd6d2c4, roughness: 0.85 });
     const inst = new THREE.InstancedMesh(g, mat, dashXf.length);
+    inst.receiveShadow = true;
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
     dashXf.forEach(([x, z, rot], i) => {
       q.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, -rot, 'XYZ'));
