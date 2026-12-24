@@ -1308,3 +1308,6 @@ The brake pill sat right on the taxi's rear panel and covered the plate. The two
 The rear screen was a flat black rectangle and the boot a flat white plate, so the whole back read as two cut-out holes. Both are dressed in code from measurements off the glTF: the rear screen runs from (y 1.04, z -0.79) at the roof edge to (y 0.79, z -1.35) at the boot edge, and the boot lid is a near-flat plane, y = 0.059 z + 0.916, between z -1.34 and -1.94. A gradient sheet sits on the screen plane, bright at the top and transparent at the bottom, which reads as sky in the glass. A soft contact shadow fades back from the bottom of the glass across the boot, and two faint shut lines break the lid.
 
 The sheen has to sit 5 cm off the glass, not 1 cm: at 1 cm the quad was inside the glass mesh and the depth test discarded it, which is why the first attempt showed nothing at all.
+
+## Sparser dapple on the road (Dec 24, afternoon)
+The broadleaf shade on the asphalt was dense enough that the clumps merged: 190 blobs of up to 35 px on a 256 square left almost no lit road between them, so the surface read as one dirty sheet rather than shade with light through it. The coarse map is 115 smaller clumps now (7-22 px long, 2-7 px thick), which leaves lit asphalt between the patches. The palm map is untouched: it was already the fine one.

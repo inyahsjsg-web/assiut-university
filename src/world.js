@@ -143,11 +143,14 @@ function dappleMap(fine) {
   // round dots read as polka dots on the asphalt
   // the fine map is for palms, whose crowns are smaller than a broadleaf's: more and
   // smaller clumps, so the shade under a palm is speckled light, not a few fat holes
-  const n = fine ? 340 : 190;
+  // the coarse map (broadleaf crowns on the road) used to be dense enough that the blobs
+  // merged into one continuous dirty sheet: 190 blobs of up to 35 px on a 256 square left
+  // almost no lit asphalt between them. Fewer and smaller clumps give the road its light back.
+  const n = fine ? 340 : 115;
   for (let i = 0; i < n; i++) {
     const x = Math.random() * s, y = Math.random() * s;
-    const rx = fine ? 5 + Math.random() * 12 : 9 + Math.random() * 26;
-    const ry = fine ? 2 + Math.random() * 4 : 3 + Math.random() * 8;
+    const rx = fine ? 5 + Math.random() * 12 : 7 + Math.random() * 15;
+    const ry = fine ? 2 + Math.random() * 4 : 2 + Math.random() * 5;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(Math.random() * Math.PI);
