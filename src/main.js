@@ -46,7 +46,7 @@ renderer.toneMappingExposure = 1.03;
 
 const scene = new THREE.Scene();
 applyQuality();
-scene.fog = new THREE.Fog(0xdcd2bd, 300, 1600);
+scene.fog = new THREE.Fog(0xd3c7ae, 480, 2400);
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 4000);
 // rear-view mirror: a second pass into a strip at the top, so the car chasing you is visible
 const mirrorCam = new THREE.PerspectiveCamera(48, 3, 0.4, 4000);
@@ -96,12 +96,15 @@ scene.add(new THREE.Mesh(skyGeo, skyMat));
 // light: one sun low enough to throw long shadows across the avenue, a much smaller
 // hemisphere fill than before (it used to wash every surface to the same tone, which is
 // what made the whole campus look flat), and a cool bounce from the sky side
-const hemi = new THREE.HemisphereLight(0xbcd4f2, 0xb08b60, 0.80);
+const hemi = new THREE.HemisphereLight(0xbcd4f2, 0xb08b60, 0.92);
 scene.add(hemi);
 const fill = new THREE.DirectionalLight(0xa8c4e8, 0.28);
 fill.position.set(120, 70, -110);
 scene.add(fill);
-const sun = new THREE.DirectionalLight(0xfff2d8, 2.95);
+// the sun was hot enough that a lit wall clipped to white whatever its stone, which is
+// why every facade read as cream; at 2.35 a sunlit wall keeps its colour and the windows
+// keep their contrast
+const sun = new THREE.DirectionalLight(0xfff2d8, 2.35);
 sun.position.set(-150, 105, 120);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -437,14 +440,16 @@ async function start() {
     t.repeat.set(rx, ry);
     return t;
   };
-  const stone = new THREE.MeshStandardMaterial({ color: 0xcfc4ae, roughness: 0.92, map: stoneTex(5, 3) });
-  const stoneEng = new THREE.MeshStandardMaterial({ color: 0xdad4c4, roughness: 0.92, map: stoneTex(5, 3) });
-  const stoneLaw = new THREE.MeshStandardMaterial({ color: 0xd6c49c, roughness: 0.92, map: stoneTex(5, 3) });
-  const stoneDent = new THREE.MeshStandardMaterial({ color: 0xe2ddd0, roughness: 0.9, map: stoneTex(5, 3) });
-  const stoneMed = new THREE.MeshStandardMaterial({ color: 0xc9b998, roughness: 0.93, map: stoneTex(5, 3) });
-  const glassM = new THREE.MeshStandardMaterial({ color: 0x6e8b9e, roughness: 0.08, metalness: 0.42, emissive: 0x14202a, emissiveIntensity: 0.45 });
-  const trimM = new THREE.MeshStandardMaterial({ color: 0xe8dfcc, roughness: 0.9 });
-  const baseM = new THREE.MeshStandardMaterial({ color: 0x8f8577, roughness: 0.95, map: stoneTex(4, 1) });
+  const stone = new THREE.MeshStandardMaterial({ color: 0xb49a74, roughness: 0.92, map: stoneTex(5, 3) });
+  const stoneEng = new THREE.MeshStandardMaterial({ color: 0xbfa987, roughness: 0.92, map: stoneTex(5, 3) });
+  const stoneLaw = new THREE.MeshStandardMaterial({ color: 0xb2955f, roughness: 0.92, map: stoneTex(5, 3) });
+  const stoneDent = new THREE.MeshStandardMaterial({ color: 0xc4b291, roughness: 0.9, map: stoneTex(5, 3) });
+  const stoneMed = new THREE.MeshStandardMaterial({ color: 0xac9068, roughness: 0.93, map: stoneTex(5, 3) });
+  // darker glass so an opening reads as a hole against warm stone, which is the
+  // contrast the mid-ground was missing when every wall was cream
+  const glassM = new THREE.MeshStandardMaterial({ color: 0x3d5563, roughness: 0.08, metalness: 0.42, emissive: 0x0d151b, emissiveIntensity: 0.35 });
+  const trimM = new THREE.MeshStandardMaterial({ color: 0xd6c8ab, roughness: 0.9 });
+  const baseM = new THREE.MeshStandardMaterial({ color: 0x7a6f5f, roughness: 0.95, map: stoneTex(4, 1) });
   const brickM = new THREE.MeshStandardMaterial({ color: 0x8d4a3a, roughness: 0.95 });
   const eng = facultyBlock({ w: 64, d: 22, floors: 4, name: 'كلية الهندسة', stone: stoneEng, glass: glassM, trim: trimM, base: baseM, roof: trimM });
   eng.position.set(-381, 0, -83);
@@ -491,8 +496,8 @@ async function start() {
   // two more avenue blocks get a modelled front too: a 62 m bar on the east side at the
   // north end and the square block past it. No name band - their real identity is not
   // established, so they stay unnamed rather than carry a wrong faculty name.
-  const stoneAv = new THREE.MeshStandardMaterial({ color: 0xd8d2c1, roughness: 0.92, map: stoneTex(5, 3) });
-  const stoneAv2 = new THREE.MeshStandardMaterial({ color: 0xcdbfa6, roughness: 0.92, map: stoneTex(5, 3) });
+  const stoneAv = new THREE.MeshStandardMaterial({ color: 0xbba688, roughness: 0.92, map: stoneTex(5, 3) });
+  const stoneAv2 = new THREE.MeshStandardMaterial({ color: 0xa89070, roughness: 0.92, map: stoneTex(5, 3) });
   const avA = bandBlock({ w: 61, d: 31, floors: 3, groundH: 4.6, floorH: 3.2,
     stone: stoneAv, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
   avA.position.set(36.5, 0, -286);
@@ -643,7 +648,7 @@ async function start() {
   // the administration compound: OSM has it as one 9886 m2 concave ring, so it is built as
   // four bars that hug the ring's edges - two parallel wings, a link between them, and the
   // south wing. 4 floors so it stands above the 3-floor teaching blocks around it.
-  const adminStone = new THREE.MeshStandardMaterial({ color: 0xd8d0bd, roughness: 0.9 });
+  const adminStone = new THREE.MeshStandardMaterial({ color: 0xbca684, roughness: 0.9 });
   const adminBars = [
     { x: -254.1, z: -240.2, w: 56, d: 26, rot: 1.107 },
     { x: -291.0, z: -259.0, w: 30, d: 26, rot: 1.095 },
@@ -663,14 +668,14 @@ async function start() {
   // horizon and nothing closes the view. A water tower stands on the axis beyond the end
   // of the avenue, tall enough to read from the gate, and two six-floor blocks flank it
   // so the skyline behind the front rank has layers instead of one low line.
-  const stoneFar = new THREE.MeshStandardMaterial({ color: 0xd2c9b6, roughness: 0.93, map: stoneTex(5, 3) });
-  const stoneFar2 = new THREE.MeshStandardMaterial({ color: 0xc7bda8, roughness: 0.93, map: stoneTex(5, 3) });
+  const stoneFar = new THREE.MeshStandardMaterial({ color: 0x9d8460, roughness: 0.93, map: stoneTex(5, 3) });
+  const stoneFar2 = new THREE.MeshStandardMaterial({ color: 0x947c58, roughness: 0.93, map: stoneTex(5, 3) });
   const farTall = [
-    { x: -58, z: -455, w: 30, d: 22, rot: 0.06, mat: stoneFar },
-    { x: 56, z: -455, w: 30, d: 22, rot: -0.05, mat: stoneFar2 },
+    { x: -38, z: -498, w: 30, d: 22, rot: 0.06, mat: stoneFar },
+    { x: 48, z: -498, w: 30, d: 22, rot: -0.05, mat: stoneFar2 },
   ];
   for (const fb of farTall) {
-    const blk = bandBlock({ w: fb.w, d: fb.d, floors: 6, groundH: 5.0, floorH: 3.3,
+    const blk = bandBlock({ w: fb.w, d: fb.d, floors: 7, groundH: 5.0, floorH: 3.3,
       stone: fb.mat, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
     blk.position.set(fb.x, 0, fb.z);
     blk.rotation.y = fb.rot;

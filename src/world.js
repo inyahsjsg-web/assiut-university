@@ -94,11 +94,14 @@ function polyMesh(poly, y, material) {
   return m;
 }
 
-const WALL_TONES = [[0.80, 0.75, 0.66], [0.74, 0.66, 0.56], [0.68, 0.55, 0.47], [0.82, 0.79, 0.72],
-  [0.63, 0.60, 0.56], [0.66, 0.38, 0.31], [0.72, 0.56, 0.36], [0.60, 0.33, 0.27], [0.78, 0.70, 0.55]];
-const PIER_TONES = [[0.90, 0.87, 0.80], [0.86, 0.82, 0.74], [0.93, 0.91, 0.86]];
-const GLASS_TONES = [[0.28, 0.38, 0.46], [0.19, 0.25, 0.29], [0.37, 0.41, 0.35],
-  [0.30, 0.29, 0.25], [0.44, 0.48, 0.52]];
+// sandstone, not cream: pale walls against a pale sky were what made the mid-ground read
+// as one flat band. Every tone is darker and warmer, and the piers and glass come down with
+// them so the contrast between wall and opening survives at distance.
+const WALL_TONES = [[0.66, 0.58, 0.45], [0.60, 0.50, 0.38], [0.55, 0.42, 0.32], [0.68, 0.62, 0.52],
+  [0.50, 0.46, 0.40], [0.55, 0.30, 0.24], [0.60, 0.44, 0.28], [0.48, 0.26, 0.21], [0.64, 0.55, 0.42]];
+const PIER_TONES = [[0.72, 0.66, 0.55], [0.68, 0.61, 0.50], [0.76, 0.71, 0.60]];
+const GLASS_TONES = [[0.20, 0.28, 0.35], [0.13, 0.17, 0.21], [0.26, 0.30, 0.25],
+  [0.22, 0.21, 0.18], [0.30, 0.34, 0.38]];
 
 const MODELLED = new Set(['كلية الهندسة', 'Faculty of Law and Commerce', 'كلية طب أسنان', 'Faculty of Medicine']);
 // unnamed OSM blocks that also have a bespoke front now, matched by footprint centroid
@@ -857,7 +860,7 @@ export function buildWorld(scene, data, TEX) {
     pl.receiveShadow = true; pl.castShadow = true; scene.add(pl);
   }
   if (!parapetAcc.empty) {
-    const par = new THREE.Mesh(parapetAcc.geo(), new THREE.MeshStandardMaterial({ color: 0xdad3c5, roughness: 0.95 }));
+    const par = new THREE.Mesh(parapetAcc.geo(), new THREE.MeshStandardMaterial({ color: 0xc3b79e, roughness: 0.95 }));
     par.castShadow = true; scene.add(par);
   }
 
