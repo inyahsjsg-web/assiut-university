@@ -195,6 +195,12 @@ export function facultyBlock(opts) {
 // Banded facade in the style of the real Assiut faculties: continuous window
 // strips, brick spandrels between floors, cream pilasters, flat cornice, and a
 // name band over the entrance. Still modelled geometry, no photos.
+// the shadow inside a window opening: a translucent dark strip laid on the glass under
+// the head, so the opening has depth without cutting a hole in the wall
+const SHADE_MAT = new THREE.MeshBasicMaterial({
+  color: 0x0d1116, transparent: true, opacity: 0.34, depthWrite: false,
+});
+
 export function bandBlock(opts) {
   const {
     w = 60, d = 20, floors = 5, floorH = 3.4, groundH = 4.2,
@@ -203,7 +209,7 @@ export function bandBlock(opts) {
   } = opts;
   const H = groundH + (floors - 1) * floorH;
   const stoneG = [], glassG = [], trimG = [], baseG = [], roofG = [], spurG = [];
-  const plantG = [], darkG = [];
+  const plantG = [], darkG = [], shadeG = [];
 
   stoneG.push(boxAt(0, H / 2, 0, w - 0.4, H, d - 0.4));
 
@@ -229,13 +235,23 @@ export function bandBlock(opts) {
       const winW = Math.max(1.2, Math.min(step - 1.9, 3.4));
       for (let bq = 0; bq < piers; bq++) {
         const u = -s.len / 2 + step * (bq + 0.5);
-        const [gx, gz] = place(s, u, 0.06);
-        glassG.push(boxAt(gx, y0 + 0.75 + winH / 2, gz, winW, winH, 0.12, s.ry));
-        // a sill below and a head above each opening, standing proud
-        for (const [yy, hh] of [[y0 + 0.6, 0.3], [y0 + 0.75 + winH + 0.12, 0.34]]) {
-          const [tx, tz] = place(s, u, 0.26);
-          trimG.push(boxAt(tx, yy, tz, winW + 0.55, hh, 0.36, s.ry));
-        }
+        // the pane sits at the wall face, and a stone surround stands proud of it on all
+        // four sides. The pane is then behind the surround plane, which is what reads as
+        // a window set into the wall rather than a dark rectangle painted on it.
+        const [gx, gz] = place(s, u, 0.02);
+        glassG.push(boxAt(gx, y0 + 0.75 + winH / 2, gz, winW, winH, 0.10, s.ry));
+        const [jx1, jz1] = place(s, u - (winW / 2 + 0.10), 0.22);
+        stoneG.push(boxAt(jx1, y0 + 0.75 + winH / 2, jz1, 0.20, winH + 0.44, 0.34, s.ry));
+        const [jx2, jz2] = place(s, u + (winW / 2 + 0.10), 0.22);
+        stoneG.push(boxAt(jx2, y0 + 0.75 + winH / 2, jz2, 0.20, winH + 0.44, 0.34, s.ry));
+        const [hx2, hz2] = place(s, u, 0.24);
+        stoneG.push(boxAt(hx2, y0 + 0.75 + winH + 0.13, hz2, winW + 0.60, 0.26, 0.40, s.ry));
+        stoneG.push(boxAt(hx2, y0 + 0.62, hz2, winW + 0.60, 0.26, 0.40, s.ry));
+        // the shadow the head and jambs throw into the opening
+        const [shx, shz] = place(s, u, 0.095);
+        shadeG.push(boxAt(shx, y0 + 0.75 + winH - 0.11, shz, winW - 0.02, 0.22, 0.02, s.ry));
+        shadeG.push(boxAt(place(s, u - winW / 2 + 0.04, 0.095)[0], y0 + 0.75 + winH / 2, place(s, u - winW / 2 + 0.04, 0.095)[1], 0.09, winH - 0.02, 0.02, s.ry));
+        shadeG.push(boxAt(place(s, u + winW / 2 - 0.04, 0.095)[0], y0 + 0.75 + winH / 2, place(s, u + winW / 2 - 0.04, 0.095)[1], 0.09, winH - 0.02, 0.02, s.ry));
       }
       // brick spandrel band between floors
       if (f < floors - 1) {
@@ -306,6 +322,7 @@ export function bandBlock(opts) {
     grp.add(m);
   };
   mk(stoneG, stone); mk(glassG, glass); mk(trimG, trim); mk(baseG, base || stone);
+  mk(shadeG, SHADE_MAT);
   mk(roofG, roof || trim); mk(spurG, spandrel || stone);
   roofPlant(w, d, H, Math.round(w * 5 + H * 11), stoneG, plantG, darkG);
   mk(stoneG, stone); mk(plantG, PLANT_MAT); mk(darkG, DARK_MAT);
