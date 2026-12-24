@@ -12,7 +12,6 @@ const FILES = {
   police: 'assets/vehicle_police.glb',
   palm: 'assets/palm.glb',
   person: 'assets/person.glb',
-  person2: 'assets/person_human.glb',
   person3: 'assets/person_man.glb',
   person4: 'assets/person_woman2.glb',
   tree: 'assets/tree.glb',
