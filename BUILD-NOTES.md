@@ -1282,3 +1282,6 @@ Between the tree rows the lawns were one flat sheet of green. Two instanced laye
 
 ## Solid tree shadows off the lawn (Dec 23, night)
 Two hard black hexagons sat on the lawns and read as holes in the ground. They were the shadows of the walk and roadside trees: those two rows still drew their crown as a solid icosahedron with castShadow on, so the shadow was one unbroken polygon, and on dark grass a fully shadowed pixel is very nearly black. The campus trees and the palms had already been moved to a dappled card; these two rows had not. The crowns no longer cast, a dappled card casts the broken shade, and a bare trunk caster keeps the thin trunk shadow. Nothing moved and nothing got brighter; the shape of the shade changed.
+
+## Mown stripes on the lawn (Dec 24, morning)
+The lawn had grain and a large mottle, but it was still one even green. It is now cut in bands: two bands per grass tile, which is a 3.75 m stripe at the campus UV scale, with the edge blended over about seven centimetres so it does not read as a printed line. The bands run north-south, along the avenue. The soft patch layer went from 26 to 44 blobs so the tiling is harder to spot from the air. It reads from the raised view; from the driver's seat the verge is too narrow and too hidden by the palm row to show it, so this one is for the campus read, not the bumper.

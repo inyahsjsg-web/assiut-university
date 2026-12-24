@@ -98,16 +98,25 @@ function makeGrass() {
       const n = Math.sin(x * 0.19) * Math.cos(y * 0.23) * 3.5
         + Math.sin((x + y) * 0.07) * 2.5
         + (Math.random() - 0.5) * 26;
-      img.data[i] = 112 + n * 0.75;
-      img.data[i + 1] = 138 + n;
-      img.data[i + 2] = 80 + n * 0.5;
+      // mown stripes. A lawn is cut in bands and the grass leans two ways, so the same
+      // green comes back lighter in one band and darker in the next. At the campus UV
+      // scale (one tile every 7.5 m) two bands per tile is a 3.75 m stripe, and the edge
+      // is blended over ~7 cm so it does not read as a printed line.
+      const bt = (x / (size / 2)) % 2;
+      const bf = bt - Math.floor(bt);
+      const edge = Math.min(bf, 1 - bf);
+      const blend = edge < 0.06 ? edge / 0.06 : 1;
+      const stripe = (Math.floor(bt) % 2 ? -1 : 1) * 0.125 * blend;
+      img.data[i] = (112 + n * 0.75) * (1 + stripe);
+      img.data[i + 1] = (138 + n) * (1 + stripe * 1.05);
+      img.data[i + 2] = (80 + n * 0.5) * (1 + stripe * 0.9);
       img.data[i + 3] = 255;
     }
   }
   ctx.putImageData(img, 0, 0);
   // soft patches, so the tiling does not read as a repeating pattern from the air
-  for (let i = 0; i < 26; i++) {
-    const r = 26 + Math.random() * 60;
+  for (let i = 0; i < 44; i++) {
+    const r = 24 + Math.random() * 72;
     const g2 = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
     const dark = Math.random() > 0.5;
     g2.addColorStop(0, dark ? 'rgba(72,98,52,0.30)' : 'rgba(150,172,104,0.22)');
