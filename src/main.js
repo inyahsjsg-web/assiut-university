@@ -644,7 +644,7 @@ async function start() {
     const AX = -36, AZ = 10;
     const blk = bandBlock({ w: 18, d: 14, floors: 2, groundH: 4.8, floorH: 3.5,
       stone: wingStone, glass: glassM, trim: trimM, base: baseM, roof: trimM,
-      spandrel: brickM, punched: true });
+      spandrel: brickM, punched: true, uvM: 3.6 });
     blk.position.set(AX, 0, AZ); blk.rotation.y = 0.06; scene.add(blk);
     approachFoot = [[AX - 9, AZ - 7], [AX + 9, AZ - 7], [AX + 9, AZ + 7], [AX - 9, AZ + 7]];
   }

@@ -618,7 +618,10 @@ export function buildWorld(scene, data, TEX) {
     }
     if (!acc.empty) {
       const wm = new THREE.Mesh(acc.geo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94 }));
-      wm.castShadow = true; wm.receiveShadow = true;
+      // the wall is a sheet, so the shadow map's depth for it matches its own surface and
+      // it hatches itself with diagonal stripes wherever the sun is behind it. It still
+      // casts; it just does not take shadows, which on a 2.5 m wall changes nothing.
+      wm.castShadow = true; wm.receiveShadow = false;
       scene.add(wm);
     }
   }

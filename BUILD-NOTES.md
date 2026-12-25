@@ -1482,3 +1482,18 @@ the taxi cannot drive through it. In landscape it holds the left third of the fi
 with the campus boundary wall and a palm crown in front of it; in portrait the field of view
 is only about 26 degrees wide, so the side of the road falls outside it and the gate arch
 stays the frame's mass.
+## Stone tiles measured on the wall, not on the box (Dec 25)
+
+A box carries uv 0..1 on each face, so the plaster mottle was squeezed into whatever the box
+measured: on a 0.62 m pier it became a vertical smear, and on the 18 m approach hall the
+facade read as streaks up the wall - the same fault the tower shaft had. `bandBlock` now
+takes `uvM`, metres per tile, and rescales each face's uv by its own width and height, so one
+tile covers the same ground on a pier, a sill and a whole wall. The approach hall uses 3.6 m
+tiles and its own copy of the stone and mottle at one repeat.
+
+## The boundary wall stops hatching itself (Dec 25)
+
+The campus wall is a sheet, so the shadow map's depth for it matches its own surface, and
+wherever the sun was behind it the wall drew diagonal stripes over itself that read as a
+hatched texture from the road. It still casts shadows, but it no longer receives them; at
+2.5 m high nothing on it was casting anything worth keeping.

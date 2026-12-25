@@ -22,8 +22,30 @@ export function mergeGeoms(list) {
   return out;
 }
 
+// One texture tile per `tile` metres on every face. A box carries uv 0..1 per face, so a
+// 0.6 m pier and a 60 m wall both stretched one tile across themselves: the pier got a
+// vertical smear and the wall a blotch. Scaling uv by the face's own size keeps the tile
+// square whatever the box measures. Set through bandBlock's uvM; 0 leaves geometry alone.
+let _uvTile = 0;
+function worldUV(g, tile) {
+  const p = g.parameters;
+  const face = [[p.depth, p.height], [p.depth, p.height], [p.width, p.depth],
+    [p.width, p.depth], [p.width, p.height], [p.width, p.height]];
+  const uv = g.attributes.uv;
+  for (let f = 0; f < 6; f++) {
+    const su = face[f][0] / tile, sv = face[f][1] / tile;
+    for (let i = 0; i < 4; i++) {
+      const k = f * 4 + i;
+      uv.setXY(k, uv.getX(k) * su, uv.getY(k) * sv);
+    }
+  }
+  uv.needsUpdate = true;
+  return g;
+}
+
 function boxAt(x, y, z, sx, sy, sz, ry = 0) {
   const g = new THREE.BoxGeometry(sx, sy, sz);
+  if (_uvTile) worldUV(g, _uvTile);
   if (ry) g.rotateY(ry);
   g.translate(x, y, z);
   return g;
@@ -248,7 +270,7 @@ export function bandBlock(opts) {
   const {
     w = 60, d = 20, floors = 5, floorH = 3.4, groundH = 4.2,
     pierEvery = 7.0, stone, glass, trim, base, roof, spandrel, name,
-    towers = true, arcade = true, punched = false,
+    towers = true, arcade = true, punched = false, uvM = 0,
   } = opts;
   const H = groundH + (floors - 1) * floorH;
   // the surround was the same stone as the wall, but a projecting white face in sun reads
@@ -257,16 +279,25 @@ export function bandBlock(opts) {
     if (!stone.map) { stone.map = wallMottleTex(); stone.needsUpdate = true; }
     stone.userData.mottled = true;
   }
-  const revealMat = stone ? stone.clone() : null;
+  // a block built on a world-scaled uv (uvM) gets its own copy of the stone and its map at
+  // one tile per repeat, so the tile size comes from the geometry and not from the box
+  let stoneM = stone;
+  if (uvM && stone) {
+    stoneM = stone.clone();
+    if (stone.map) { stoneM.map = stone.map.clone(); stoneM.map.repeat.set(1, 1); stoneM.map.needsUpdate = true; }
+  }
+  const revealMat = stoneM ? stoneM.clone() : null;
   if (revealMat) {
     // a punched opening's jambs are inside the hole and out of the sun, so they are darker
     // than the wall; the surround on a flat wall is a projecting face and only a step darker
-    revealMat.color = stone.color.clone().multiplyScalar(punched ? 0.55 : 0.90);
-    revealMat.roughness = Math.min(1, (stone.roughness ?? 0.9) + 0.03);
+    revealMat.color = stoneM.color.clone().multiplyScalar(punched ? 0.55 : 0.90);
+    revealMat.roughness = Math.min(1, (stoneM.roughness ?? 0.9) + 0.03);
     if (!revealMat.map) revealMat.map = wallMottleTex();
   }
   const stoneG = [], glassG = [], trimG = [], baseG = [], roofG = [], spurG = [];
   const plantG = [], darkG = [], shadeG = [], revealG = [];
+  const prevTile = _uvTile;
+  if (uvM) _uvTile = uvM;
 
   // punched mode builds the wall out of panels around each opening instead of one solid
   // box, so the panes can sit inside a real hole; a dark inner shell closes the building
@@ -429,11 +460,12 @@ export function bandBlock(opts) {
     m.castShadow = true; m.receiveShadow = true;
     grp.add(m);
   };
-  mk(stoneG, stone); mk(glassG, glass); mk(trimG, trim); mk(baseG, base || stone);
+  mk(stoneG, stoneM); mk(glassG, glass); mk(trimG, trim); mk(baseG, base || stoneM);
   mk(shadeG, SHADE_MAT); mk(revealG, revealMat);
-  mk(roofG, roof || trim); mk(spurG, spandrel || stone);
+  mk(roofG, roof || trim); mk(spurG, spandrel || stoneM);
   roofPlant(w, d, H, Math.round(w * 5 + H * 11), stoneG, plantG, darkG);
-  mk(stoneG, stone); mk(plantG, PLANT_MAT); mk(darkG, DARK_MAT);
+  mk(stoneG, stoneM); mk(plantG, PLANT_MAT); mk(darkG, DARK_MAT);
+  _uvTile = prevTile;
 
   if (name) {
     const cv = document.createElement('canvas');
