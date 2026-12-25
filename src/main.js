@@ -794,7 +794,7 @@ async function start() {
     // the tower stands on the avenue corner of the hall, so it reads from the road and not
     // from behind the building
     const TX = LX + 9.5, TZ = LZ + 6.0;
-    const TW = 7.4, H = 27;
+    const TW = 7.4, H = 33;   // raised 6 m: the clock stage has to clear the palm line
     const add = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.set(TX, y, TZ); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; };
     add(new THREE.BoxGeometry(TW, H, TW), landStone, H / 2);
     add(new THREE.BoxGeometry(TW + 1.9, 1.9, TW + 1.9), landTrim, 0.95);      // plinth
@@ -833,6 +833,19 @@ async function start() {
     add(new THREE.SphereGeometry(0.34, 10, 8), landTrim, CH + 5.3 + TW * 0.47 + 2.2);
     window.__landmark = { x: TX, z: TZ, h: CH + 5.3 + TW * 0.47 + 2.4 };
     landmarkFoot = [[LX - 13, LZ - 9], [LX + 13, LZ - 9], [LX + 13, LZ + 9], [LX - 13, LZ + 9]];
+    // the skyline behind the tower was one low line: the far blocks are 25 m and the water
+    // tower 31, all 400 m out. Two six-floor halls at 370 m put a middle layer on the
+    // horizon, one on each side of the axis, so the eye reads depth instead of a cut-out.
+    const farLayer = [
+      [-44.0, -430.0, 30.0, 20.0, 0.03],
+      [34.0, -440.0, 30.0, 20.0, -0.02],
+    ];
+    for (const [bx, bz, bw, bd, br] of farLayer) {
+      const blk = bandBlock({ w: bw, d: bd, floors: 6, groundH: 5.0, floorH: 3.5,
+        stone: landLight, glass: glassM, trim: landTrim, base: baseM, roof: landTrim,
+        spandrel: brickM, punched: false });
+      blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);
+    }
 
       // ---- the west corridor behind the tower ---------------------------------
     // The clock tower gives the axis one vertical, but on the west side of the avenue the

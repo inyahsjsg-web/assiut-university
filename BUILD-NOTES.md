@@ -1450,3 +1450,13 @@ the far blocks, so the frame read as a park with one tower in it. Two four-floor
 halls with punched openings sit at 240 m and 310 m on ground measured clear of every road
 and building footprint, and the corridor now continues past the tower instead of stopping
 at it.
+
+## The tower goes up 6 m and the horizon gets a middle layer (Dec 25)
+
+The clock tower's shaft was 27 m; it is 33 now, which lifts the clock stage and the dome
+clear of the palm line instead of sitting in it. The skyline behind it was still one low
+line - the far blocks are 25 m and the water tower 31, all 400 m out - so two six-floor halls
+at 370 m put a middle layer on the horizon, one each side of the axis, on measured-clear
+ground. In landscape the tower's head still sits behind the HUD banner and the mirror, so
+the band below them is carried by those two halls and the water tower; in portrait the tower
+now stands clear above the palms with the far layer behind it.
