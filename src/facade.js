@@ -270,7 +270,7 @@ export function bandBlock(opts) {
   const {
     w = 60, d = 20, floors = 5, floorH = 3.4, groundH = 4.2,
     pierEvery = 7.0, stone, glass, trim, base, roof, spandrel, name,
-    towers = true, arcade = true, punched = false, uvM = 0,
+    towers = true, arcade = true, punched = false, uvM = 3.6,
   } = opts;
   const H = groundH + (floors - 1) * floorH;
   // the surround was the same stone as the wall, but a projecting white face in sun reads

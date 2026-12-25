@@ -1488,8 +1488,11 @@ A box carries uv 0..1 on each face, so the plaster mottle was squeezed into what
 measured: on a 0.62 m pier it became a vertical smear, and on the 18 m approach hall the
 facade read as streaks up the wall - the same fault the tower shaft had. `bandBlock` now
 takes `uvM`, metres per tile, and rescales each face's uv by its own width and height, so one
-tile covers the same ground on a pier, a sill and a whole wall. The approach hall uses 3.6 m
-tiles and its own copy of the stone and mottle at one repeat.
+tile covers the same ground on a pier, a sill and a whole wall. The default is 3.6 m, so every
+band block on the drive - the approach hall, the gate blocks, the law and dentistry wings,
+the avenue blocks - carries square tiles, and each block gets its own copy of the stone and
+its map at one repeat. The concrete courses that used to stretch to 1.2 m on a four-floor
+wing now land at 0.9 m, the same as the tower shaft.
 
 ## The boundary wall stops hatching itself (Dec 25)
 
