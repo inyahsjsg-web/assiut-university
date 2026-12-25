@@ -1364,3 +1364,11 @@ The asphalt map carried seven resurfacing rectangles at 0.13 alpha with a drawn 
 ## Palm shade: from black confetti to soft shade
 
 Main's read on the phone frame: the palm shadows on the road under the arch were hard-edged black confetti, not recognisable frond shade, and at 390 px wide it read as staining. The renderer was on PCFSoftShadowMap, whose penumbra is fixed in texels, so raising the shadow map resolution to sharpen the frond silhouette would have sharpened its edge too. Switched to plain PCFShadowMap, which honours `shadow.radius`: map 2048 -> 3072 and the shadow box 110 m -> 92 m (about 3 cm per texel, so the frond shape survives), `shadow.radius = 5` for a real penumbra, normalBias 0.06 -> 0.05, and the hemisphere fill 0.92 -> 1.0 so shade sits a touch lighter than the lit asphalt without washing the walls. Same spawn frame before (`/downloads/trial_p_s.png`) and after (`/downloads/sh_a_s.png`).
+
+## The taxi condition bar starts full
+
+Main asked whether the bar under "حالة التاكسي" should start full, because in the trial frame it was an empty track. It is the taxi's condition, not its damage: it was drawn from `dmg` upwards, so a fresh taxi showed an empty bar and read as already broken. Now it is drawn from `1 - dmg`, starts at 100 %, and shifts green -> amber -> red as the car takes hits; the colour is written only when the band changes so the phone is not re-parsing a gradient every frame. Nothing in the damage model changed, only how it is shown.
+
+## Campus blocks behind the gate
+
+The avenue between the gate and the far blocks had nothing within 90 m of its centreline in the OSM data, so past the arch the frame was lawn, a low perimeter wall and sky. Added two faculty blocks on the right of the avenue at (14,-150) and (22,-196), 30x20 m, three banded floors, no punched openings (they are 180-220 m out, where a reveal is under a pixel). The positions are the only free ground inside the portrait cone: behind the gate the campus road network radiates from a junction at z -60, and past about 230 m there is no clear 34x22 m rectangle left in the cone at all, so the honest next step for that vista is planting or a vertical landmark, not another building footprint.

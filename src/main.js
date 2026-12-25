@@ -280,6 +280,7 @@ let people = null;
 let lastState = 'chase';
 const bnEl = document.getElementById('bn');
 let lastNitro = -1;
+let lastCondBand = null;
 const missionEl = document.getElementById('mtitle');
 const badgeEl = document.getElementById('badge');
 // the run has an end: escape the last chase and the game says so instead of rolling
@@ -609,6 +610,27 @@ async function start() {
     const blk = bandBlock({ w: bw, d: bd, floors: 3, groundH: 4.6, floorH: 3.2,
       stone: wingStone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM,
       punched: punchedAt(bx, bz) });
+    blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);
+  }
+
+  // The avenue behind the gate is the emptiest stretch in the frame: OSM puts nothing
+  // within 90 m of the centreline between the gate and the far blocks, so past the arch the
+  // driver sees lawn, a low perimeter wall and sky. Two faculty-scale blocks on each side
+  // give the corridor a skyline, and the near two get real punched openings because they
+  // sit 40-80 m from the seat, where the reveal is the only thing that stops a wall reading
+  // flat.
+  // positions chosen against the real road network: behind the gate is a junction where
+  // several roads radiate, and the only free ground inside the narrow portrait cone is on
+  // the right of the avenue between 150 and 210 m out. Two blocks there close the vista
+  // without standing on a road.
+  const gateBlocks = [
+    [14.0, -150.0, 30.0, 20.0, 0.06, false],
+    [22.0, -196.0, 30.0, 20.0, -0.04, false],
+  ];
+  for (const [bx, bz, bw, bd, br, pun] of gateBlocks) {
+    const blk = bandBlock({ w: bw, d: bd, floors: 3, groundH: 4.6, floorH: 3.2,
+      stone: wingStone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM,
+      punched: pun });
     blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);
   }
 
@@ -1203,8 +1225,17 @@ function animate() {
   sun.target.position.set(st.x, 0, st.z);
   sun.position.set(st.x - 150, 105, st.z + 120);
   document.getElementById('speed').textContent = Math.round(Math.abs(st.speed) * 3.6);
+  // the bar is the taxi's condition, not its damage: it starts full and drains as the car
+  // takes hits. It used to be drawn from `dmg` upwards, so at spawn it was an empty track
+  // under the words "حالة التاكسي", which reads as a broken taxi before the player has
+  // touched anything. Colour is written only when the band changes.
   const dmgFill = document.getElementById('dmgFill');
-  if (dmgFill) dmgFill.style.width = Math.round((st.dmg || 0) * 100) + '%';
+  if (dmgFill) {
+    const cond = 1 - Math.max(0, Math.min(1, st.dmg || 0));
+    const band = cond > 0.66 ? '#3fbf6a' : cond > 0.33 ? '#ffc247' : '#ff3b30';
+    dmgFill.style.width = Math.round(cond * 100) + '%';
+    if (band !== lastCondBand) { dmgFill.style.background = band; lastCondBand = band; }
+  }
   // the nitro ring: written only when the number changes by a percent, so the phone is not
   // re-parsing a gradient sixty times a second
   if (bnEl) {
