@@ -1356,3 +1356,7 @@ wide, so when it received shadows its own shadow landed back on the roof, the sc
 quarters as grey smears. The car now casts but does not receive: it keeps its silhouette on the asphalt
 and stops shading itself. (An earlier attempt rendered the car into the shadow map from its back faces;
 that removed the smears but also removed the car's ground shadow, so it was replaced.)
+
+## Road surface: the resurfacing patches stopped reading as stains
+
+The asphalt map carried seven resurfacing rectangles at 0.13 alpha with a drawn border, plus a low-frequency mottle at 0.10. At 512 px over a 7 m tile each patch is 0.5-2 m, so in the near field the road tiled into a grid of dark plates and the spawn view read as oil-stained concrete rather than asphalt. Dropped the patches to five at 0.06 alpha with the border at 0.07, and the mottle to 0.055/0.05. The stone grain, tar seams and hairline cracks are untouched, so the surface still has detail at phone size; only the plates are gone. Before/after from the same spawn point: `/downloads/live_road_zoom.png` (before) and `/downloads/road2_zoom.png` (after).

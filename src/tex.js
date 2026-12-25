@@ -36,7 +36,7 @@ function makeAsphalt() {
     const cx2 = Math.random() * size, cy2 = Math.random() * size, rad = 40 + Math.random() * 110;
     const grd = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, rad);
     const dark = Math.random() > 0.45;
-    grd.addColorStop(0, dark ? 'rgba(30,30,34,0.10)' : 'rgba(104,104,110,0.09)');
+    grd.addColorStop(0, dark ? 'rgba(30,30,34,0.055)' : 'rgba(104,104,110,0.05)');
     grd.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = grd;
     ctx.beginPath(); ctx.arc(cx2, cy2, rad, 0, Math.PI * 2); ctx.fill();
@@ -48,15 +48,19 @@ function makeAsphalt() {
     ctx.fillStyle = `rgba(${v},${v},${v + 3},${0.10 + Math.random() * 0.22})`;
     ctx.fillRect(Math.random() * size, Math.random() * size, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6);
   }
-  // resurfacing patches: straight-edged rectangles of a slightly different tone
-  for (let i = 0; i < 7; i++) {
+  // resurfacing patches: straight-edged rectangles of a slightly different tone. At 512 px
+  // over a 7 m tile a patch is 0.5-2 m, so seven of them at 0.13 alpha with a drawn border
+  // tiled the near road into a grid of dark plates that read as stains on the asphalt, not
+  // as repairs. Fewer, fainter, and the border dropped to a hint: the grain and the seams
+  // carry the surface now, the plates only break the tone up.
+  for (let i = 0; i < 5; i++) {
     const w = 40 + Math.random() * 120, h = 30 + Math.random() * 90;
     const x = Math.random() * size, y = Math.random() * size;
     const light = Math.random() > 0.5;
-    ctx.fillStyle = light ? 'rgba(96,96,100,0.10)' : 'rgba(24,24,27,0.13)';
+    ctx.fillStyle = light ? 'rgba(96,96,100,0.045)' : 'rgba(24,24,27,0.06)';
     ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = 'rgba(20,20,22,0.18)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(20,20,22,0.07)';
+    ctx.lineWidth = 1.0;
     ctx.strokeRect(x, y, w, h);
   }
   // tar seams: long straight joints, the kind that run along a road
