@@ -218,17 +218,17 @@ function leafletTex() {
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, w, h);
   // a stem down the middle and pinnae fanning off both sides, in two greens
-  ctx.strokeStyle = '#3f6b2c';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(58,92,42,0.55)';
+  ctx.lineWidth = 1.6;
   ctx.beginPath(); ctx.moveTo(w / 2, h - 4); ctx.lineTo(w / 2, 6); ctx.stroke();
   for (let i = 0; i < 26; i++) {
     const t = i / 25;
     const y = h - 8 - t * (h - 24);
     const len = (w / 2 - 4) * (1 - Math.pow(t, 1.6) * 0.55);
     for (const sx of [-1, 1]) {
-      const g = 96 + Math.round(t * 60);
-      ctx.strokeStyle = `rgb(${Math.round(g * 0.52)},${g},${Math.round(g * 0.36)})`;
-      ctx.lineWidth = 3.2 - t * 1.6;
+      const g = 78 + Math.round(t * 52);
+      ctx.strokeStyle = `rgba(${Math.round(g * 0.62)},${g},${Math.round(g * 0.46)},0.92)`;
+      ctx.lineWidth = 3.4 - t * 1.6;
       ctx.beginPath();
       ctx.moveTo(w / 2, y);
       ctx.quadraticCurveTo(w / 2 + sx * len * 0.6, y - 4, w / 2 + sx * len, y - 10 - t * 6);
@@ -1181,6 +1181,18 @@ export function buildWorld(scene, data, TEX) {
           pos.needsUpdate = true;
           tpl.geo.computeVertexNormals();
         }
+        // droop the fronds: the asset's fronds are flat paddles held out level, which is
+        // why a near crown reads as a handful of flat plates. Pulling each frond tip down
+        // by a fraction of its reach curves it, so it shades along its length and its
+        // silhouette breaks up instead of ending in a straight edge.
+        for (let v = 0; v < pos.count; v++) {
+          const vy = pos.getY(v), vr = Math.hypot(pos.getX(v), pos.getZ(v));
+          if (vr < 0.95 || vy < tpl.height * 0.5) continue;
+          const droop = (vr - 0.95) * 0.34 + 0.10 * Math.sin(pos.getX(v) * 2.1 + pos.getZ(v) * 1.7);
+          pos.setY(v, vy - droop);
+        }
+        pos.needsUpdate = true;
+        tpl.geo.computeVertexNormals();
         const cols = new Float32Array(pos.count * 3);
         for (let v = 0; v < pos.count; v++) {
           const vy = pos.getY(v);
@@ -1188,9 +1200,12 @@ export function buildWorld(scene, data, TEX) {
           // the geometry softening took the barrel look out, but at 10% the trunk went
           // plain enough to read as a bare pole at distance, so the tint sits between the
           // old heavy band and the flat one
+          // fronds get their tone from where they are around the crown, not from height:
+          // the asset's fronds were all one value, and one value plus the emissive lift
+          // below is what made a near crown read as flat shiny plastic ribs
           const k = vr < 0.9
             ? 0.86 + 0.14 * (0.5 + 0.5 * Math.sin(vy * 4.2 + 0.4))
-            : 0.84 + 0.16 * (0.5 + 0.5 * Math.sin(vy * 0.8 + vr * 0.6));
+            : 0.74 + 0.26 * (0.5 + 0.5 * Math.sin(pos.getX(v) * 3.1 + pos.getZ(v) * 2.7));
           cols[v * 3] = k * 0.99; cols[v * 3 + 1] = k; cols[v * 3 + 2] = k * 0.94;
         }
         tpl.geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
@@ -1204,8 +1219,12 @@ export function buildWorld(scene, data, TEX) {
           m.metalness = 0; m.roughness = 1;
           // with the metallic sheen gone the fronds went dark, so a small emissive lift
           // stands in for the light the sheen was catching
-          m.emissive = new THREE.Color(0x24361a);
-          m.emissiveIntensity = 0.5;
+          // the emissive lift that stood in for the lost sheen was also what flattened the
+          // fronds: a surface that emits its own colour cannot shade, so every frond read
+          // as the same bright plate. A quarter of it keeps the crown from going black in
+          // shade without turning it into a lamp.
+          m.emissive = new THREE.Color(0x1a2a12);
+          m.emissiveIntensity = 0.16;
           m.needsUpdate = true;
         }
       }
@@ -1222,21 +1241,28 @@ export function buildWorld(scene, data, TEX) {
       // leaflet hangs off the crown rim, all in a single instanced mesh for the avenue.
       const leafletG = (() => {
         const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.Float32BufferAttribute([
-          -0.17, 0, 0, 0.17, 0, 0, 0.0, -0.42, 1.15,
-        ], 3));
-        // the blade is cut out of a texture, not a bare triangle: a flat-shaded triangle
-        // was the polygon tell main pointed at
-        g.setAttribute('uv', new THREE.Float32BufferAttribute([0.06, 0, 0.94, 0, 0.5, 1], 2));
+        // three rows instead of one triangle: a single triangle has one normal, so a blade
+        // was lit as one flat facet and read as a shiny plastic rib up close. Bent down
+        // through a middle row, the blade shades along its length and its silhouette
+        // curves the way a frond does.
+        const pos = [
+          -0.17, 0, 0, 0.17, 0, 0,
+          -0.15, -0.10, 0.55, 0.15, -0.10, 0.55,
+          -0.09, -0.42, 1.15, 0.09, -0.42, 1.15,
+        ];
+        const uv = [0.06, 0, 0.94, 0, 0.10, 0.5, 0.90, 0.5, 0.36, 1, 0.64, 1];
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        g.setIndex([0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4]);
         g.computeVertexNormals();
         return g;
       })();
-      const LEAFLETS = 18;
+      const LEAFLETS = 30;
       const leafletM = new THREE.MeshStandardMaterial({
         map: leafletTex(), alphaTest: 0.35, roughness: 1, metalness: 0,
         side: THREE.DoubleSide,
       });
-      const fringe = new THREE.InstancedMesh(leafletG, leafletM, palms.length * LEAFLETS);
+      const fringe = new THREE.InstancedMesh(leafletG, leafletM, palms.length * LEAFLETS * 2);
       fringe.frustumCulled = false;   // same origin-sphere cull trap as the clumps
       fringe.castShadow = false; fringe.receiveShadow = true;
       const dapple = [];
@@ -1260,17 +1286,23 @@ export function buildWorld(scene, data, TEX) {
         }
         // leaflets around the crown rim: aimed outward, drooping, of a length that varies
         // per leaflet so the fringe is ragged rather than a comb
-        for (let k = 0; k < LEAFLETS; k++) {
-          const a = (k / LEAFLETS) * Math.PI * 2 + rnd() * 0.35;
-          const rr = tpl.width * 0.30 * s * (0.85 + rnd() * 0.35);
-          const droop = 0.55 + rnd() * 0.55;
-          const lq = new THREE.Quaternion().setFromAxisAngle(up, a)
-            .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), droop));
-          const ls = s * (0.85 + rnd() * 0.7);
-          fringe.setMatrixAt(i * LEAFLETS + k, new THREE.Matrix4().compose(
-            new THREE.Vector3(x + Math.cos(a) * rr, h * (0.86 + rnd() * 0.06), z + Math.sin(a) * rr),
-            lq, new THREE.Vector3(ls * 0.8, ls, ls)));
-          fringe.setColorAt(i * LEAFLETS + k, tint.setRGB(t * 0.86, t * 0.94, t * 0.72));
+        // two rings: the outer one hangs off the crown rim, the inner one sits higher and
+        // steeper and covers the asset's flat frond paddles, which are the last thing that
+        // still reads as a plastic shard when the camera passes a palm
+        for (let ring = 0; ring < 2; ring++) {
+          for (let k = 0; k < LEAFLETS; k++) {
+            const a = (k / LEAFLETS) * Math.PI * 2 + rnd() * 0.35 + ring * 0.11;
+            const rr = tpl.width * (ring ? 0.17 : 0.30) * s * (0.85 + rnd() * 0.35);
+            const droop = (ring ? 0.18 : 0.55) + rnd() * 0.5;
+            const lq = new THREE.Quaternion().setFromAxisAngle(up, a)
+              .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), droop));
+            const ls = s * (ring ? 0.75 : 0.85) * (0.85 + rnd() * 0.7);
+            fringe.setMatrixAt(i * LEAFLETS * 2 + ring * LEAFLETS + k, new THREE.Matrix4().compose(
+              new THREE.Vector3(x + Math.cos(a) * rr, h * (ring ? 0.93 : 0.86) + rnd() * 0.05 * h, z + Math.sin(a) * rr),
+              lq, new THREE.Vector3(ls * 0.8, ls, ls)));
+            fringe.setColorAt(i * LEAFLETS * 2 + ring * LEAFLETS + k,
+              tint.setRGB(t * (ring ? 0.78 : 0.86), t * (ring ? 0.9 : 0.94), t * (ring ? 0.66 : 0.72)));
+          }
         }
         // the crown stops casting the solid blob; the dapple card casts the broken one
         // the shade card was a fixed 7.2 m for every palm, so a short palm threw a crown
