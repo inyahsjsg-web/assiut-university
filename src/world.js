@@ -152,13 +152,16 @@ function dappleMap(fine) {
     // long shadow, which turned those clumps into a black starfish on the asphalt. Draw a
     // dense irregular mass instead, fading at the rim, and punch a few soft holes in it
     // so the light still breaks through the way a palm crown lets it through.
+    // lobed, not one blob: a crown throws its shade in clumps, and one smooth mass read
+    // as an oil stain on the asphalt
     const mass = [];
-    for (let i = 0; i < 110; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const r = Math.pow(Math.random(), 0.62) * s * 0.40;
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * Math.PI * 2 + Math.random() * 0.5;
+      const r = s * (0.13 + Math.random() * 0.11);
       mass.push([s / 2 + Math.cos(a) * r, s / 2 + Math.sin(a) * r * 0.94,
-        16 + Math.random() * 26, 11 + Math.random() * 18]);
+        24 + Math.random() * 16, 17 + Math.random() * 12]);
     }
+    mass.push([s / 2, s / 2, 34, 26]);
     for (const [x, y, rx, ry] of mass) {
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
       g.addColorStop(0, 'rgba(255,255,255,0.92)');
@@ -168,11 +171,11 @@ function dappleMap(fine) {
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
     ctx.globalCompositeOperation = 'destination-out';
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 120; i++) {
       const a = Math.random() * Math.PI * 2;
       const r = Math.pow(Math.random(), 0.55) * s * 0.40;
       const x = s / 2 + Math.cos(a) * r, y = s / 2 + Math.sin(a) * r * 0.94;
-      const rx = 7 + Math.random() * 15, ry = 4 + Math.random() * 8;
+      const rx = 9 + Math.random() * 20, ry = 5 + Math.random() * 11;
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
       g.addColorStop(0, 'rgba(0,0,0,0.85)');
       g.addColorStop(1, 'rgba(0,0,0,0)');

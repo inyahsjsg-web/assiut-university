@@ -1412,3 +1412,11 @@ clumps read as rays converging on a point. The fine map is now a dense irregular
 fades at the rim, with a few soft holes punched out of it so light still breaks through,
 and the sun's shadow radius goes 5 to 9. The shade under a palm reads as one soft mass
 instead of a spider.
+
+## Palm shade: lobed and lighter (Dec 25)
+
+The soft mass fixed the starfish but it was darker than the car's own shadow, so the road
+read as an oil stain. The fine map is now seven overlapping lobes around a small centre,
+with 120 soft holes instead of 46: blurred by the 9-texel radius, that lands at about the
+density of a car's shadow, and the shade breaks into clumps the way a crown's shade does
+instead of one smooth patch.
