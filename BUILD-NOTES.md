@@ -1345,3 +1345,8 @@ treatment now follows a keyed set (`punchedKeys` in main.js): the two avenue bar
 blocks inside the portrait cone at z -388, -414, -441, -449 and -492. Blocks outside the cone keep the
 cheaper surround. Depth only reads within about 80 m; past that a 0.3 m reveal is one or two pixels, so
 those openings read by their head shadow and sill, not by parallax.
+
+**Deeper head shadow on punched openings.** Past about 80 m a 0.3 m reveal is one or two pixels, so the
+opening needs a drawn edge to read at all. On punched blocks the dark lip inside the head of the opening
+went from 0.22 to 0.35 m and the jamb shadows from 0.09 to 0.15 m, both just inside the wall face. Same
+openings, same glass, no extra geometry: the opening now has a readable outline at distance.

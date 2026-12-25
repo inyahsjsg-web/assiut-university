@@ -328,11 +328,15 @@ export function bandBlock(opts) {
         }
         // the shadow the head and jambs throw into the opening: at the face of a flat wall,
         // just inside the hole on a punched one
+        // on a punched opening the head shadow is the only thing that still reads past
+        // about 80 m, where a 0.3 m reveal is a pixel or two: a deeper, wider dark lip on
+        // the inside edge gives the opening a readable outline at any distance
         const shOff = punched ? -0.02 : 0.095;
+        const shHead = punched ? 0.35 : 0.22, shJamb = punched ? 0.15 : 0.09;
         const [shx, shz] = place(s, u, shOff);
-        shadeG.push(boxAt(shx, y0 + 0.75 + winH - 0.11, shz, winW - 0.02, 0.22, 0.02, s.ry));
-        shadeG.push(boxAt(place(s, u - winW / 2 + 0.04, shOff)[0], y0 + 0.75 + winH / 2, place(s, u - winW / 2 + 0.04, shOff)[1], 0.09, winH - 0.02, 0.02, s.ry));
-        shadeG.push(boxAt(place(s, u + winW / 2 - 0.04, shOff)[0], y0 + 0.75 + winH / 2, place(s, u + winW / 2 - 0.04, shOff)[1], 0.09, winH - 0.02, 0.02, s.ry));
+        shadeG.push(boxAt(shx, y0 + 0.75 + winH - shHead / 2, shz, winW - 0.02, shHead, 0.02, s.ry));
+        shadeG.push(boxAt(place(s, u - winW / 2 + 0.04, shOff)[0], y0 + 0.75 + winH / 2, place(s, u - winW / 2 + 0.04, shOff)[1], shJamb, winH - 0.02, 0.02, s.ry));
+        shadeG.push(boxAt(place(s, u + winW / 2 - 0.04, shOff)[0], y0 + 0.75 + winH / 2, place(s, u + winW / 2 - 0.04, shOff)[1], shJamb, winH - 0.02, 0.02, s.ry));
       }
       if (punched) {
         // the wall itself: a sill band under the openings and a head band over them, then
