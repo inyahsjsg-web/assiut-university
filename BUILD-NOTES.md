@@ -1337,3 +1337,11 @@ solid box, the pane sits 0.28 m back, four thin returns line the hole, and a dar
 the building so an opening shows a shaded interior, not the sky. The projecting jambs and head are
 skipped on these blocks (the edge of the hole is the frame) and their returns take the wall tone at
 0.62, so the jamb reads as shadow inside the hole rather than a light frame on a cream wall.
+
+**Punched openings widened to the portrait sightline.** With the portrait chase lens spanning only about
++-13 degrees horizontally, the two avenue bars the car drives past fall outside the frame; the facades
+that actually sit in the driver's view are the bars near the gate end of the avenue. The punched
+treatment now follows a keyed set (`punchedKeys` in main.js): the two avenue bars plus the five rect
+blocks inside the portrait cone at z -388, -414, -441, -449 and -492. Blocks outside the cone keep the
+cheaper surround. Depth only reads within about 80 m; past that a 0.3 m reveal is one or two pixels, so
+those openings read by their head shadow and sill, not by parallax.

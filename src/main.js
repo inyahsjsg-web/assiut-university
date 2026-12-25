@@ -561,14 +561,20 @@ async function start() {
     [-831.9, -211.4, 69.3, 22.8, 0.237], [-808.7, -197.6, 69.3, 22.8, 0.237],
     [-542.2, 123.3, 46.5, 38.1, 0.206], [-311.7, 2.5, 165.9, 13.9, 0.230],
   ];
-  // the two bars flanking the avenue at z -163 and -200 are the ones the player drives
-  // past, so they get the real punched openings; every other block keeps the cheaper
-  // surround, which is all that reads at distance
-  const punchedZ = new Set([-200.7, -163.6]);
+  // real punched openings go to the blocks the driver actually looks at, and nothing else.
+  // Two groups: the bars flanking the avenue the car drives past, and the bars that fall
+  // inside the narrow portrait cone down the avenue toward the gate (measured, not guessed:
+  // from the seat at z -190 the portrait lens only spans about +-13 deg, and the only
+  // blocks inside it are these). Every other block keeps the cheaper surround.
+  const punchedKeys = new Set([
+    '48.0,-200.7', '31.7,-163.6',
+    '2.8,-388.1', '-69.9,-413.7', '-79.1,-441.4', '-22.7,-449.4', '13.3,-492.3',
+  ]);
+  const punchedAt = (x, z) => punchedKeys.has(`${x.toFixed(1)},${z.toFixed(1)}`);
   for (const [bx, bz, bw, bd, br] of wingBlocks) {
     const blk = bandBlock({ w: bw, d: bd, floors: 3, groundH: 4.6, floorH: 3.2,
       stone: wingStone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM,
-      punched: punchedZ.has(bz) });
+      punched: punchedAt(bx, bz) });
     blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);
   }
 
@@ -593,7 +599,8 @@ async function start() {
   ];
   for (const [bx, bz, bw, bd, br] of rectBlocks) {
     const blk = bandBlock({ w: bw, d: bd, floors: 3, groundH: 4.6, floorH: 3.2,
-      stone: wingStone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+      stone: wingStone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM,
+      punched: punchedAt(bx, bz) });
     blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);
   }
 
