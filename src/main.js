@@ -39,7 +39,12 @@ renderer.setPixelRatio(QUALITY[qLevel].pr);
 window.__q = QUALITY[qLevel].name;
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// PCFSoft ignores shadow.radius, so its penumbra is fixed in texels: raising the map
+// resolution to fix the shape of a frond shadow also sharpened its edge, which is what
+// made the palm shade read as hard black confetti on the asphalt. Plain PCF does take a
+// radius, so the map gets more texels (crisper frond shapes) and the radius gets a real
+// penumbra on top of them.
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.13;
@@ -96,7 +101,7 @@ scene.add(new THREE.Mesh(skyGeo, skyMat));
 // light: one sun low enough to throw long shadows across the avenue, a much smaller
 // hemisphere fill than before (it used to wash every surface to the same tone, which is
 // what made the whole campus look flat), and a cool bounce from the sky side
-const hemi = new THREE.HemisphereLight(0xbcd4f2, 0xb08b60, 0.92);
+const hemi = new THREE.HemisphereLight(0xbcd4f2, 0xb08b60, 1.0);
 scene.add(hemi);
 const fill = new THREE.DirectionalLight(0xa8c4e8, 0.28);
 fill.position.set(120, 70, -110);
@@ -107,16 +112,19 @@ scene.add(fill);
 const sun = new THREE.DirectionalLight(0xfff2d8, 2.35);
 sun.position.set(-150, 105, 120);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(3072, 3072);
 // a 190 m box on a 2048 map is 9 cm per shadow texel: every palm and tree threw a blob
 // the size of a car with a ragged edge, which is what read as oil on the asphalt. The
 // box follows the car, so 110 m is all that is ever on screen; 110/2048 is 5 cm, and the
 // normal bias comes down with it (0.25 m of bias was also lifting shadows off the ground
 // and leaving them detached from the trunks that cast them).
 const sc = sun.shadow.camera;
-sc.left = -55; sc.right = 55; sc.top = 55; sc.bottom = -55; sc.near = 1; sc.far = 600;
+sc.left = -46; sc.right = 46; sc.top = 46; sc.bottom = -46; sc.near = 1; sc.far = 600;
 sun.shadow.bias = -0.0004;
-sun.shadow.normalBias = 0.06;
+sun.shadow.normalBias = 0.05;
+// a 3 cm texel keeps the frond silhouette, and five texels of PCF radius turns its edge
+// into shade instead of a cut-out polygon
+sun.shadow.radius = 5;
 scene.add(sun);
 scene.add(sun.target);
 
