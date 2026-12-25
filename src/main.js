@@ -771,6 +771,70 @@ async function start() {
                  [TOWER.x + 3.6, TOWER.z + 3.6], [TOWER.x - 3.6, TOWER.z + 3.6]];
   }
 
+  // ---- the clock tower behind the gate --------------------------------------
+  // Past the arch the frame ran to a pale horizon. The campus blocks are three floors
+  // (11-16 m), the avenue palms are 8-11 m, and the next thing taller than either is the
+  // water tower at -470, which is 400 m from the seat and reads as a smudge. So the middle
+  // of the frame was empty sky. One modelled clock tower on an admin hall at 226 m closes
+  // the vista on the axis, and it is boxes, cylinders and a half sphere - nothing painted
+  // on a wall.
+  let landmarkFoot = null;
+  {
+    const LX = -44, LZ = -292;
+    const landStone = new THREE.MeshStandardMaterial({ color: 0xa58d68, roughness: 0.94, map: stoneTex(4, 3) });
+    const landLight = new THREE.MeshStandardMaterial({ color: 0xbcac88, roughness: 0.92, map: stoneTex(4, 3) });
+    const landTrim = new THREE.MeshStandardMaterial({ color: 0xe0d7bd, roughness: 0.9 });
+    const landDark = new THREE.MeshStandardMaterial({ color: 0x33352f, roughness: 0.85 });
+    const clockFace = new THREE.MeshStandardMaterial({ color: 0xf3ecd8, roughness: 0.8 });
+    const hall = bandBlock({ w: 26, d: 18, floors: 3, groundH: 5.2, floorH: 3.6,
+      stone: landStone, glass: glassM, trim: landTrim, base: baseM, roof: landTrim,
+      spandrel: brickM, punched: true });
+    hall.position.set(LX, 0, LZ); hall.rotation.y = 0.04; scene.add(hall);
+
+    // the tower stands on the avenue corner of the hall, so it reads from the road and not
+    // from behind the building
+    const TX = LX + 9.5, TZ = LZ + 6.0;
+    const TW = 7.4, H = 27;
+    const add = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.set(TX, y, TZ); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; };
+    add(new THREE.BoxGeometry(TW, H, TW), landStone, H / 2);
+    add(new THREE.BoxGeometry(TW + 1.9, 1.9, TW + 1.9), landTrim, 0.95);      // plinth
+    add(new THREE.BoxGeometry(TW + 0.8, 0.6, TW + 0.8), landTrim, H * 0.44);   // string course
+    add(new THREE.BoxGeometry(TW + 0.8, 0.6, TW + 0.8), landTrim, H * 0.72);
+    // clock stage: a wider box, one face on each side
+    const CH = H + 2.9;
+    add(new THREE.BoxGeometry(TW + 1.5, 6.0, TW + 1.5), landLight, CH);
+    add(new THREE.BoxGeometry(TW + 2.5, 0.8, TW + 2.5), landTrim, CH + 3.4);   // cornice
+    // the clock itself: a pale disc, a dark rim, and two hands, on all four sides
+    for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI / 2;
+      const g = new THREE.Group();
+      g.position.set(TX, CH, TZ);
+      g.rotation.y = a;
+      const out = (TW + 1.5) / 2;
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(2.15, 30), clockFace);
+      disc.position.z = out + 0.05; g.add(disc);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.15, 6, 32), landDark);
+      rim.position.z = out + 0.09; g.add(rim);
+      const hand = (len, wid, ang) => {
+        const geo = new THREE.BoxGeometry(wid, len, 0.12);
+        geo.translate(0, len / 2 - 0.12, 0);
+        const m = new THREE.Mesh(geo, landDark);
+        m.position.z = out + 0.14; m.rotation.z = ang; g.add(m);
+      };
+      hand(1.15, 0.24, -0.9);    // hour hand
+      hand(1.75, 0.16, 1.15);    // minute hand
+      scene.add(g);
+    }
+    // drum, dome and finial: the tower has to end in a shape, not a flat top
+    add(new THREE.CylinderGeometry(TW * 0.44, TW * 0.5, 1.6, 18), landTrim, CH + 4.6);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(TW * 0.47, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), landLight);
+    dome.position.set(TX, CH + 5.3, TZ); dome.castShadow = true; dome.receiveShadow = true; scene.add(dome);
+    add(new THREE.CylinderGeometry(0.16, 0.16, 2.4, 8), landDark, CH + 5.3 + TW * 0.47 + 1.0);
+    add(new THREE.SphereGeometry(0.34, 10, 8), landTrim, CH + 5.3 + TW * 0.47 + 2.2);
+    window.__landmark = { x: TX, z: TZ, h: CH + 5.3 + TW * 0.47 + 2.4 };
+    landmarkFoot = [[LX - 13, LZ - 9], [LX + 13, LZ - 9], [LX + 13, LZ + 9], [LX - 13, LZ + 9]];
+  }
+
   const ramps = [
     { x: AVENUE_X, z: -150, w: 16, d: 10, rot: 0, h: 1.5 },
     { x: AVENUE_X, z: -310, w: 16, d: 10, rot: 0, h: 1.5 },
@@ -788,6 +852,7 @@ async function start() {
   window.__bumps = bumps;
   const bpolys = data.buildings.map(b => b.p).filter(p => p && p.length > 2);
   if (towerFoot) bpolys.push(towerFoot);
+  if (landmarkFoot) bpolys.push(landmarkFoot);
   street = buildStreet(scene, data);
   // fold every static mesh into one geometry per material per cell, before the moving
   // things are added: the campus is ~1200 small meshes and the draw calls were the cost

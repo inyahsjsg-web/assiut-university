@@ -1427,3 +1427,18 @@ The comment on the gate blocks says the near two get punched openings because th
 40-80 m from the seat, but the flags were still false, so both were flat surrounds. Both
 are punched now: the wall that closes the right of the avenue behind the gate reads as a
 wall with holes in it rather than a printed band.
+
+## A clock tower closes the vista behind the gate (Dec 25)
+
+Past the arch the frame ran to a pale horizon: the campus blocks are three floors (11-16 m),
+the avenue palms are 8-11 m, and the next thing taller than either was the water tower at
+-470, which is 400 m from the seat and reads as a smudge. The middle of the frame was empty
+sky. A clock tower on a three-floor admin hall now stands on the west side of the avenue at
+226 m from the seat: a banded hall with punched openings, a stone shaft with a plinth and
+two string courses, a wider clock stage with a pale disc, dark rim and two hands on all four
+faces, then a drum, a dome and a finial, 41 m to the top. It is boxes, cylinders and a half
+sphere; nothing is painted on a wall. Placed on ground measured clear of every road and
+building footprint in data/campus.json, and its footprint goes into the collision set.
+From the seat in portrait the tower stands above the palm line left of the axis and the
+vista has a place to land. In landscape the top of it sits behind the HUD banner and the
+mirror, so the corridor still needs mass below that band: that is the next step.
