@@ -1402,3 +1402,13 @@ The old fringe of thirty wide leaflet blades per palm is switched off: with real
 the crown those blades were the last flat plastic shards on it. Lighting is unchanged from
 the approved fix, emissive 0.16 on the asset material. Checked from the chase camera at
 close range, 20 m and 50 m, landscape; a crown reads as a palm crown at all three.
+
+## Palm crown shade softened (Dec 25)
+
+The rebuilt crown threw a black starfish on the asphalt: the palm shade is one invisible
+horizontal card per palm with a scattered alpha map, and the fine map was 340 small
+elongated clumps. A low sun stretches that card into a long shadow, and the stretched
+clumps read as rays converging on a point. The fine map is now a dense irregular mass that
+fades at the rim, with a few soft holes punched out of it so light still breaks through,
+and the sun's shadow radius goes 5 to 9. The shade under a palm reads as one soft mass
+instead of a spider.

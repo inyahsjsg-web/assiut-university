@@ -146,6 +146,45 @@ function dappleMap(fine) {
   // the coarse map (broadleaf crowns on the road) used to be dense enough that the blobs
   // merged into one continuous dirty sheet: 190 blobs of up to 35 px on a 256 square left
   // almost no lit asphalt between them. Fewer and smaller clumps give the road its light back.
+  if (fine) {
+    // palms: the crown shade has to read as one soft mass, not as rays. The old fine map
+    // was 340 small elongated clumps, and a low sun stretches a horizontal card into a
+    // long shadow, which turned those clumps into a black starfish on the asphalt. Draw a
+    // dense irregular mass instead, fading at the rim, and punch a few soft holes in it
+    // so the light still breaks through the way a palm crown lets it through.
+    const mass = [];
+    for (let i = 0; i < 110; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.pow(Math.random(), 0.62) * s * 0.40;
+      mass.push([s / 2 + Math.cos(a) * r, s / 2 + Math.sin(a) * r * 0.94,
+        16 + Math.random() * 26, 11 + Math.random() * 18]);
+    }
+    for (const [x, y, rx, ry] of mass) {
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+      g.addColorStop(0, 'rgba(255,255,255,0.92)');
+      g.addColorStop(0.62, 'rgba(255,255,255,0.78)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.save(); ctx.translate(x, y); ctx.scale(1, ry / rx);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    ctx.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 46; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.pow(Math.random(), 0.55) * s * 0.40;
+      const x = s / 2 + Math.cos(a) * r, y = s / 2 + Math.sin(a) * r * 0.94;
+      const rx = 7 + Math.random() * 15, ry = 4 + Math.random() * 8;
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+      g.addColorStop(0, 'rgba(0,0,0,0.85)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.save(); ctx.translate(x, y); ctx.scale(1, ry / rx);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    const ft = new THREE.CanvasTexture(c);
+    ft.wrapS = ft.wrapT = THREE.RepeatWrapping;
+    _dappleFine = ft;
+    return ft;
+  }
   const n = fine ? 340 : 115;
   for (let i = 0; i < n; i++) {
     const x = Math.random() * s, y = Math.random() * s;

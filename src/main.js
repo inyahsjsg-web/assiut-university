@@ -124,7 +124,7 @@ sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.05;
 // a 3 cm texel keeps the frond silhouette, and five texels of PCF radius turns its edge
 // into shade instead of a cut-out polygon
-sun.shadow.radius = 5;
+sun.shadow.radius = 9;
 scene.add(sun);
 scene.add(sun.target);
 
