@@ -1384,3 +1384,21 @@ Main's read on the landscape frame from z -120: the nearest palm fronds were fla
 ## Frond droop reverted
 
 Main: the drooped fronds turned a date palm into a banana plant, and the row read as green plates. The vertex droop is removed; the frond geometry is exactly the asset's again. Kept from that change: the emissive lift down to 0.16 (a surface that emits cannot shade) and the per-frond tone taken from the frond's angle around the crown instead of one value. The crown rebuild is the next step, with the silhouette checked at 20 m and 50 m before anything is pushed.
+
+## Palm crown rebuilt from leaflets (Dec 25)
+
+The avenue palms are the CC0 asset, and its crown is nine wide flat paddles: no tint, no
+bend and no emissive value makes a paddle read as a frond, and the bend that was tried
+first turned a date palm into a banana plant. The frond geometry is back exactly as the
+asset models it (the droop revert, commit dbd24c4) and the crown is now built by hand
+around it: the asset's own paddle vertices are pulled in to a small dark heart, and
+eighteen drawn fronds per palm radiate from the crown centre. Each frond is a five-segment
+curved strip cut from a canvas texture of a rachis with sixty-four pinnae pairs fanning
+off it, so the silhouette edge is a ragged fringe with light between the leaflets instead
+of the straight edge of a plate. The strip is long and narrow (half-width about a fifth of
+its length, arching up 0.3 m before drooping), the material is matte and two-sided with
+alphaTest cutting the gaps, and each frond takes its tone from its angle around the crown.
+The old fringe of thirty wide leaflet blades per palm is switched off: with real fronds on
+the crown those blades were the last flat plastic shards on it. Lighting is unchanged from
+the approved fix, emissive 0.16 on the asset material. Checked from the chase camera at
+close range, 20 m and 50 m, landscape; a crown reads as a palm crown at all three.

@@ -1184,6 +1184,20 @@ export function buildWorld(scene, data, TEX) {
         // the frond droop that lived here was reverted: bending the asset's fronds down
         // turned a date palm into a banana plant, because the paddles are wide and the
         // bend broke their edges. The frond shape stays exactly as the asset models it.
+        // the asset's crown is a handful of wide flat paddles, and no tint or bend makes
+        // them read as fronds. Pull the crown vertices in toward the crown centre so the
+        // paddles become a small dark heart inside a crown built from leaflets below,
+        // instead of the silhouette itself.
+        for (let v = 0; v < pos.count; v++) {
+          const vy = pos.getY(v), vr = Math.hypot(pos.getX(v), pos.getZ(v));
+          if (vr < 0.9 || vy < tpl.height * 0.55) continue;
+          const cy = tpl.height * 0.88;
+          pos.setX(v, pos.getX(v) * 0.08);
+          pos.setZ(v, pos.getZ(v) * 0.08);
+          pos.setY(v, cy + (vy - cy) * 0.16);
+        }
+        pos.needsUpdate = true;
+        tpl.geo.computeVertexNormals();
         const cols = new Float32Array(pos.count * 3);
         for (let v = 0; v < pos.count; v++) {
           const vy = pos.getY(v);
@@ -1249,10 +1263,72 @@ export function buildWorld(scene, data, TEX) {
         return g;
       })();
       const LEAFLETS = 30;
+      const FRINGE_ON = false;
       const leafletM = new THREE.MeshStandardMaterial({
         map: leafletTex(), alphaTest: 0.35, roughness: 1, metalness: 0,
         side: THREE.DoubleSide,
       });
+      // A built crown: one frond is a curved strip cut out of a drawn frond texture (a
+      // rachis with pinnae fanning off it, gaps between them), and fifteen of them radiate
+      // from the crown centre. This is what makes the silhouette read as a palm: the edge
+      // is a ragged fringe of leaflets, not the straight edge of a paddle.
+      const frondMap = (() => {
+        const w = 192, h = 512, c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(88,116,56,0.95)';
+        ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(w / 2, h - 2); ctx.lineTo(w / 2, 8); ctx.stroke();
+        const N = 64;
+        for (let i = 0; i < N; i++) {
+          const t = i / (N - 1);
+          const y = h - 10 - t * (h - 26);
+          const len = (w / 2 - 4) * (0.34 + 0.66 * Math.sin(Math.PI * Math.min(1, t * 1.12)));
+          for (const sx of [-1, 1]) {
+            const g = 98 + Math.round(t * 46) + Math.round(Math.random() * 20);
+            ctx.strokeStyle = `rgba(${Math.round(g * 0.62)},${g},${Math.round(g * 0.46)},1)`;
+            ctx.lineWidth = 9.0 - t * 4.6;
+            ctx.beginPath();
+            ctx.moveTo(w / 2, y);
+            ctx.quadraticCurveTo(w / 2 + sx * len * 0.55, y - 6, w / 2 + sx * len, y - 18 - t * 12);
+            ctx.stroke();
+          }
+        }
+        const tx = new THREE.CanvasTexture(c);
+        tx.colorSpace = THREE.SRGBColorSpace;
+        return tx;
+      })();
+      const frondG = (() => {
+        const segs = 5, pos = [], uv = [], idx = [];
+        for (let i = 0; i <= segs; i++) {
+          const t = i / segs;
+          const z = t;
+          // a frond arches up out of the crown and only then droops, so the crown has a
+          // rounded top instead of a skirt of hanging feathers
+          const y = 0.30 * Math.sin(Math.PI * Math.min(1, t * 0.9)) - 0.62 * t * t;
+          // a date frond is long and narrow, not a leaf: the strip used to grow to almost
+          // its own length in width, which is why a crown of them read as a plant with big
+          // flat leaves instead of a palm
+          const hw = (0.09 + 0.21 * Math.sin(Math.PI * Math.min(1, t * 1.05)));
+          pos.push(-hw, y, z, hw, y, z);
+          uv.push(0.02, t, 0.98, t);
+          if (i < segs) { const a = i * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); }
+        }
+        const g2 = new THREE.BufferGeometry();
+        g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g2.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        g2.setIndex(idx);
+        g2.computeVertexNormals();
+        return g2;
+      })();
+      const frondM = new THREE.MeshStandardMaterial({
+        map: frondMap, alphaTest: 0.4, roughness: 1, metalness: 0, side: THREE.DoubleSide,
+      });
+      const FRONDS = 18;
+      const fronds = new THREE.InstancedMesh(frondG, frondM, palms.length * FRONDS);
+      fronds.frustumCulled = false;
+      fronds.castShadow = false; fronds.receiveShadow = true;
       const fringe = new THREE.InstancedMesh(leafletG, leafletM, palms.length * LEAFLETS * 2);
       fringe.frustumCulled = false;   // same origin-sphere cull trap as the clumps
       fringe.castShadow = false; fringe.receiveShadow = true;
@@ -1277,10 +1353,23 @@ export function buildWorld(scene, data, TEX) {
         }
         // leaflets around the crown rim: aimed outward, drooping, of a length that varies
         // per leaflet so the fringe is ragged rather than a comb
+        for (let k = 0; k < FRONDS; k++) {
+          const a = (k / FRONDS) * Math.PI * 2 + rnd() * 0.45;
+          const pitch = 0.02 + (k % 3) * 0.22 + rnd() * 0.18;
+          const fq = new THREE.Quaternion().setFromAxisAngle(up, a)
+            .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -pitch));
+          const fl = s * (2.15 + rnd() * 0.75);
+          fronds.setMatrixAt(i * FRONDS + k, new THREE.Matrix4().compose(
+            new THREE.Vector3(x, h * 0.9, z), fq, new THREE.Vector3(fl * 0.62, fl * 0.62, fl)));
+          fronds.setColorAt(i * FRONDS + k, tint.setRGB(t * 0.9, t * 0.99, t * 0.78));
+        }
         // two rings: the outer one hangs off the crown rim, the inner one sits higher and
         // steeper and covers the asset's flat frond paddles, which are the last thing that
         // still reads as a plastic shard when the camera passes a palm
-        for (let ring = 0; ring < 2; ring++) {
+        // the fringe of wide leaflet blades that used to cover the asset's paddles is gone:
+        // with the drawn fronds in place those blades were the last flat plastic shards on
+        // the crown, and a palm does not need two leaf systems on one crown
+        for (let ring = 0; ring < 0; ring++) {
           for (let k = 0; k < LEAFLETS; k++) {
             const a = (k / LEAFLETS) * Math.PI * 2 + rnd() * 0.35 + ring * 0.11;
             const rr = tpl.width * (ring ? 0.17 : 0.30) * s * (0.85 + rnd() * 0.35);
@@ -1304,7 +1393,8 @@ export function buildWorld(scene, data, TEX) {
       });
       scene.add(real);
       if (crownExtra) scene.add(crownExtra);
-      scene.add(fringe);
+      if (FRINGE_ON) scene.add(fringe);
+      scene.add(fronds);
       if (!flatLook) { real.castShadow = false; addDapple(scene, dapple, true); }
     } else {
       const pTrunks = new THREE.InstancedMesh(palmTrunkG, palmTrunkM, palms.length);
