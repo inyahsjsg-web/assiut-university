@@ -1466,3 +1466,9 @@ now stands clear above the palms with the far layer behind it.
 Eighteen fronds per crown still read a little thin against a real date palm, so it is 22.
 Same strip geometry, same texture, same tone rule; only the count and the spacing change,
 so the crown is denser without going back to flat plates.
+
+## The tower's shaft gets its own stone tile (Dec 25)
+
+The shaft borrowed the hall's 4x3 stone tile, which on a 7.4 x 33 m box stretches into
+vertical streaks and read as wood grain up close. It has its own 2x9 tile now, so the
+courses stay square up the height of the tower.

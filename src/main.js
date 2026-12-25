@@ -782,6 +782,10 @@ async function start() {
   {
     const LX = -44, LZ = -292;
     const landStone = new THREE.MeshStandardMaterial({ color: 0xa58d68, roughness: 0.94, map: stoneTex(4, 3) });
+    // the shaft is 7 m wide and 33 tall: the hall's 4x3 tile stretches into vertical streaks
+    // on it and reads as wood grain up close, so it gets its own tile that keeps the course
+    // square on a tall box
+    const shaftStone = new THREE.MeshStandardMaterial({ color: 0xa58d68, roughness: 0.94, map: stoneTex(2, 9) });
     const landLight = new THREE.MeshStandardMaterial({ color: 0xbcac88, roughness: 0.92, map: stoneTex(4, 3) });
     const landTrim = new THREE.MeshStandardMaterial({ color: 0xe0d7bd, roughness: 0.9 });
     const landDark = new THREE.MeshStandardMaterial({ color: 0x33352f, roughness: 0.85 });
@@ -796,7 +800,7 @@ async function start() {
     const TX = LX + 9.5, TZ = LZ + 6.0;
     const TW = 7.4, H = 33;   // raised 6 m: the clock stage has to clear the palm line
     const add = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.set(TX, y, TZ); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; };
-    add(new THREE.BoxGeometry(TW, H, TW), landStone, H / 2);
+    add(new THREE.BoxGeometry(TW, H, TW), shaftStone, H / 2);
     add(new THREE.BoxGeometry(TW + 1.9, 1.9, TW + 1.9), landTrim, 0.95);      // plinth
     add(new THREE.BoxGeometry(TW + 0.8, 0.6, TW + 0.8), landTrim, H * 0.44);   // string course
     add(new THREE.BoxGeometry(TW + 0.8, 0.6, TW + 0.8), landTrim, H * 0.72);
