@@ -1181,18 +1181,9 @@ export function buildWorld(scene, data, TEX) {
           pos.needsUpdate = true;
           tpl.geo.computeVertexNormals();
         }
-        // droop the fronds: the asset's fronds are flat paddles held out level, which is
-        // why a near crown reads as a handful of flat plates. Pulling each frond tip down
-        // by a fraction of its reach curves it, so it shades along its length and its
-        // silhouette breaks up instead of ending in a straight edge.
-        for (let v = 0; v < pos.count; v++) {
-          const vy = pos.getY(v), vr = Math.hypot(pos.getX(v), pos.getZ(v));
-          if (vr < 0.95 || vy < tpl.height * 0.5) continue;
-          const droop = (vr - 0.95) * 0.34 + 0.10 * Math.sin(pos.getX(v) * 2.1 + pos.getZ(v) * 1.7);
-          pos.setY(v, vy - droop);
-        }
-        pos.needsUpdate = true;
-        tpl.geo.computeVertexNormals();
+        // the frond droop that lived here was reverted: bending the asset's fronds down
+        // turned a date palm into a banana plant, because the paddles are wide and the
+        // bend broke their edges. The frond shape stays exactly as the asset models it.
         const cols = new Float32Array(pos.count * 3);
         for (let v = 0; v < pos.count; v++) {
           const vy = pos.getY(v);
