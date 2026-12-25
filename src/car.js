@@ -12,15 +12,15 @@ export function buildCar(scene, opts = {}) {
   car.add(shell.group);
   const wheels = shell.wheels;
   const steerPivots = shell.steer || [];
-  // the taxi is a small curved shell sitting on a 5 cm shadow texel, so its own shadow
-  // lands back on the roof and the screens as grey smears - shadow acne. Rendering the
-  // car into the shadow map from its back faces keeps its shadow on the road but stops
-  // it from shading itself.
+  // the taxi is a small curved shell on a shadow map whose texels are 5 cm wide. If the
+  // car receives shadows its own shadow lands back on the roof and screens as grey
+  // smears; rendering only its back faces into the shadow map removed the smears but
+  // also removed the car's shadow from the road. So it keeps casting (front faces, a
+  // real silhouette on the asphalt) and simply does not receive.
   car.traverse(o => {
     if (!o.isMesh) return;
-    o.castShadow = true; o.receiveShadow = true;
-    const mats = Array.isArray(o.material) ? o.material : [o.material];
-    for (const m of mats) if (m) { m.shadowSide = THREE.BackSide; m.needsUpdate = true; }
+    o.castShadow = true;
+    o.receiveShadow = false;
   });
 
   // visible damage: the bodywork picks up dents on the corners as the bar drops, and

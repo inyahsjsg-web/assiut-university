@@ -1352,7 +1352,7 @@ went from 0.22 to 0.35 m and the jamb shadows from 0.09 to 0.15 m, both just ins
 openings, same glass, no extra geometry: the opening now has a readable outline at distance.
 
 **Shadow acne off the taxi.** The taxi is a small curved shell on a shadow map whose texels are 5 cm
-wide, so the car's own shadow landed back on its roof, screens and rear quarters as grey smears. The
-car now renders into the shadow map from its back faces (`shadowSide = BackSide` on every car material),
-which keeps the taxi's shadow on the road and stops it shading itself. Nothing else about the car's
-lighting changed.
+wide, so when it received shadows its own shadow landed back on the roof, the screens and the rear
+quarters as grey smears. The car now casts but does not receive: it keeps its silhouette on the asphalt
+and stops shading itself. (An earlier attempt rendered the car into the shadow map from its back faces;
+that removed the smears but also removed the car's ground shadow, so it was replaced.)
