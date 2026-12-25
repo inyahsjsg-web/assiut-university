@@ -1372,3 +1372,7 @@ Main asked whether the bar under "حالة التاكسي" should start full, be
 ## Campus blocks behind the gate
 
 The avenue between the gate and the far blocks had nothing within 90 m of its centreline in the OSM data, so past the arch the frame was lawn, a low perimeter wall and sky. Added two faculty blocks on the right of the avenue at (14,-150) and (22,-196), 30x20 m, three banded floors, no punched openings (they are 180-220 m out, where a reveal is under a pixel). The positions are the only free ground inside the portrait cone: behind the gate the campus road network radiates from a junction at z -60, and past about 230 m there is no clear 34x22 m rectangle left in the cone at all, so the honest next step for that vista is planting or a vertical landmark, not another building footprint.
+
+## Deeper punched openings so a wall stops reading flat at 40-80 m
+
+Main's second priority: the wall goes flat from a distance because the reveal is the only depth cue and 0.28 m is a pixel or two at 60 m. Pane recess 0.28 -> 0.42 m with the four returns deepened to 0.44 m, the jamb tone on the reveal down from x0.62 to x0.55, and the head shadow 0.35 -> 0.42 m (jambs 0.15 -> 0.18). The opening now reads as a dark cavity with a defined lip well past the range where the geometry itself resolves. Same chase point before (`/downloads/p2_190.png`) and after (`/downloads/d190b.png`).

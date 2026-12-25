@@ -261,7 +261,7 @@ export function bandBlock(opts) {
   if (revealMat) {
     // a punched opening's jambs are inside the hole and out of the sun, so they are darker
     // than the wall; the surround on a flat wall is a projecting face and only a step darker
-    revealMat.color = stone.color.clone().multiplyScalar(punched ? 0.62 : 0.90);
+    revealMat.color = stone.color.clone().multiplyScalar(punched ? 0.55 : 0.90);
     revealMat.roughness = Math.min(1, (stone.roughness ?? 0.9) + 0.03);
     if (!revealMat.map) revealMat.map = wallMottleTex();
   }
@@ -302,18 +302,18 @@ export function bandBlock(opts) {
         // the pane sits at the wall face, and a stone surround stands proud of it on all
         // four sides. The pane is then behind the surround plane, which is what reads as
         // a window set into the wall rather than a dark rectangle painted on it.
-        const paneOff = punched ? -0.28 : 0.02;
+        const paneOff = punched ? -0.42 : 0.02;
         const [gx, gz] = place(s, u, paneOff);
         glassG.push(boxAt(gx, y0 + 0.75 + winH / 2, gz, winW, winH, punched ? 0.06 : 0.10, s.ry));
         if (punched) {
           // the four returns that line the opening, from the wall face back to the pane
-          const [rx0, rz0] = place(s, u, -0.14);
-          revealG.push(boxAt(rx0, y0 + 0.75 + winH - 0.03, rz0, winW, 0.06, 0.30, s.ry));
-          revealG.push(boxAt(rx0, y0 + 0.78, rz0, winW, 0.06, 0.30, s.ry));
-          const [rx1, rz1] = place(s, u - winW / 2 + 0.03, -0.14);
-          revealG.push(boxAt(rx1, y0 + 0.75 + winH / 2, rz1, 0.06, winH, 0.30, s.ry));
-          const [rx2, rz2] = place(s, u + winW / 2 - 0.03, -0.14);
-          revealG.push(boxAt(rx2, y0 + 0.75 + winH / 2, rz2, 0.06, winH, 0.30, s.ry));
+          const [rx0, rz0] = place(s, u, -0.21);
+          revealG.push(boxAt(rx0, y0 + 0.75 + winH - 0.03, rz0, winW, 0.06, 0.44, s.ry));
+          revealG.push(boxAt(rx0, y0 + 0.78, rz0, winW, 0.06, 0.44, s.ry));
+          const [rx1, rz1] = place(s, u - winW / 2 + 0.03, -0.21);
+          revealG.push(boxAt(rx1, y0 + 0.75 + winH / 2, rz1, 0.06, winH, 0.44, s.ry));
+          const [rx2, rz2] = place(s, u + winW / 2 - 0.03, -0.21);
+          revealG.push(boxAt(rx2, y0 + 0.75 + winH / 2, rz2, 0.06, winH, 0.44, s.ry));
         }
         // on a punched wall the edge of the hole is the frame, so no surround stands proud
         // of the face; only the flat-wall blocks get the projecting jambs and head
@@ -332,7 +332,7 @@ export function bandBlock(opts) {
         // about 80 m, where a 0.3 m reveal is a pixel or two: a deeper, wider dark lip on
         // the inside edge gives the opening a readable outline at any distance
         const shOff = punched ? -0.02 : 0.095;
-        const shHead = punched ? 0.35 : 0.22, shJamb = punched ? 0.15 : 0.09;
+        const shHead = punched ? 0.42 : 0.22, shJamb = punched ? 0.18 : 0.09;
         const [shx, shz] = place(s, u, shOff);
         shadeG.push(boxAt(shx, y0 + 0.75 + winH - shHead / 2, shz, winW - 0.02, shHead, 0.02, s.ry));
         shadeG.push(boxAt(place(s, u - winW / 2 + 0.04, shOff)[0], y0 + 0.75 + winH / 2, place(s, u - winW / 2 + 0.04, shOff)[1], shJamb, winH - 0.02, 0.02, s.ry));
