@@ -1420,3 +1420,10 @@ read as an oil stain. The fine map is now seven overlapping lobes around a small
 with 120 soft holes instead of 46: blurred by the 9-texel radius, that lands at about the
 density of a car's shadow, and the shade breaks into clumps the way a crown's shade does
 instead of one smooth patch.
+
+## The two blocks behind the gate get real openings (Dec 25)
+
+The comment on the gate blocks says the near two get punched openings because they sit
+40-80 m from the seat, but the flags were still false, so both were flat surrounds. Both
+are punched now: the wall that closes the right of the avenue behind the gate reads as a
+wall with holes in it rather than a printed band.

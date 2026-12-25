@@ -624,8 +624,8 @@ async function start() {
   // the right of the avenue between 150 and 210 m out. Two blocks there close the vista
   // without standing on a road.
   const gateBlocks = [
-    [14.0, -150.0, 30.0, 20.0, 0.06, false],
-    [22.0, -196.0, 30.0, 20.0, -0.04, false],
+    [14.0, -150.0, 30.0, 20.0, 0.06, true],
+    [22.0, -196.0, 30.0, 20.0, -0.04, true],
   ];
   for (const [bx, bz, bw, bd, br, pun] of gateBlocks) {
     const blk = bandBlock({ w: bw, d: bd, floors: 3, groundH: 4.6, floorH: 3.2,
