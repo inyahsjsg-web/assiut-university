@@ -1472,3 +1472,13 @@ so the crown is denser without going back to flat plates.
 The shaft borrowed the hall's 4x3 stone tile, which on a 7.4 x 33 m box stretches into
 vertical streaks and read as wood grain up close. It has its own 2x9 tile now, so the
 courses stay square up the height of the tower.
+## A building on the approach, for the first frame (Dec 25)
+
+The first frame the player sees was the gate standing alone in open ground, which gave the
+eye nothing to measure it against. There is now a two-floor hall 18 x 14 m at (-36, 10), on
+the left of the approach 20 m short of the gate: cream stone, a red band at the first-floor
+line, punched openings, 4.8 m ground floor and 3.5 m above. Its footprint is in `bpolys`, so
+the taxi cannot drive through it. In landscape it holds the left third of the first frame
+with the campus boundary wall and a palm crown in front of it; in portrait the field of view
+is only about 26 degrees wide, so the side of the road falls outside it and the gate arch
+stays the frame's mass.

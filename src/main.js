@@ -634,6 +634,21 @@ async function start() {
     blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);
   }
 
+  // ---- the near hall that gives the first frame its scale -------------------
+  // The frame a player sees on load is the approach to the gate, and it was road, palms and
+  // a blank boundary wall: nothing close enough to tell them how big the gate is. One
+  // three-floor hall on the west of the approach, 25 m from the camera, does that, and the
+  // sun comes from the west, so it throws a long shadow across the road in front of the car.
+  let approachFoot = null;
+  {
+    const AX = -36, AZ = 10;
+    const blk = bandBlock({ w: 18, d: 14, floors: 2, groundH: 4.8, floorH: 3.5,
+      stone: wingStone, glass: glassM, trim: trimM, base: baseM, roof: trimM,
+      spandrel: brickM, punched: true });
+    blk.position.set(AX, 0, AZ); blk.rotation.y = 0.06; scene.add(blk);
+    approachFoot = [[AX - 9, AZ - 7], [AX + 9, AZ - 7], [AX + 9, AZ + 7], [AX - 9, AZ + 7]];
+  }
+
   // (179,-353) is not a building: 69 points, OBB fill 0.14, a 131 x 213 m oval with one
   // long straight side. It is the university athletics track, and the generic builder was
   // raising an 11 m banded wall along it. Laid flat instead: a track ring plus a grass infield.
@@ -886,6 +901,7 @@ async function start() {
   const bpolys = data.buildings.map(b => b.p).filter(p => p && p.length > 2);
   if (towerFoot) bpolys.push(towerFoot);
   if (landmarkFoot) bpolys.push(landmarkFoot);
+  if (approachFoot) bpolys.push(approachFoot);
   street = buildStreet(scene, data);
   // fold every static mesh into one geometry per material per cell, before the moving
   // things are added: the campus is ~1200 small meshes and the draw calls were the cost
