@@ -1350,3 +1350,9 @@ those openings read by their head shadow and sill, not by parallax.
 opening needs a drawn edge to read at all. On punched blocks the dark lip inside the head of the opening
 went from 0.22 to 0.35 m and the jamb shadows from 0.09 to 0.15 m, both just inside the wall face. Same
 openings, same glass, no extra geometry: the opening now has a readable outline at distance.
+
+**Shadow acne off the taxi.** The taxi is a small curved shell on a shadow map whose texels are 5 cm
+wide, so the car's own shadow landed back on its roof, screens and rear quarters as grey smears. The
+car now renders into the shadow map from its back faces (`shadowSide = BackSide` on every car material),
+which keeps the taxi's shadow on the road and stops it shading itself. Nothing else about the car's
+lighting changed.

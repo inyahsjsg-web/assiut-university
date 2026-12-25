@@ -12,7 +12,16 @@ export function buildCar(scene, opts = {}) {
   car.add(shell.group);
   const wheels = shell.wheels;
   const steerPivots = shell.steer || [];
-  car.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  // the taxi is a small curved shell sitting on a 5 cm shadow texel, so its own shadow
+  // lands back on the roof and the screens as grey smears - shadow acne. Rendering the
+  // car into the shadow map from its back faces keeps its shadow on the road but stops
+  // it from shading itself.
+  car.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) if (m) { m.shadowSide = THREE.BackSide; m.needsUpdate = true; }
+  });
 
   // visible damage: the bodywork picks up dents on the corners as the bar drops, and
   // a headlamp dies past half. Before this the only sign of damage was the HUD bar and
