@@ -833,6 +833,22 @@ async function start() {
     add(new THREE.SphereGeometry(0.34, 10, 8), landTrim, CH + 5.3 + TW * 0.47 + 2.2);
     window.__landmark = { x: TX, z: TZ, h: CH + 5.3 + TW * 0.47 + 2.4 };
     landmarkFoot = [[LX - 13, LZ - 9], [LX + 13, LZ - 9], [LX + 13, LZ + 9], [LX - 13, LZ + 9]];
+
+      // ---- the west corridor behind the tower ---------------------------------
+    // The clock tower gives the axis one vertical, but on the west side of the avenue the
+    // ground behind it was lawn all the way to the far blocks, so the frame read as a park
+    // with one tower in it rather than a campus. Two four-floor halls on measured-clear
+    // ground at 240 m and 310 m continue the corridor past the tower.
+    const westHalls = [
+      [-76.0, -284.0, 26.0, 18.0, 0.05],
+      [-80.0, -370.0, 26.0, 18.0, -0.03],
+    ];
+    for (const [bx, bz, bw, bd, br] of westHalls) {
+      const blk = bandBlock({ w: bw, d: bd, floors: 4, groundH: 5.0, floorH: 3.5,
+        stone: landStone, glass: glassM, trim: landTrim, base: baseM, roof: landTrim,
+        spandrel: brickM, punched: true });
+      blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);
+    }
   }
 
   const ramps = [

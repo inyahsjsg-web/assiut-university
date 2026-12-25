@@ -1442,3 +1442,11 @@ building footprint in data/campus.json, and its footprint goes into the collisio
 From the seat in portrait the tower stands above the palm line left of the axis and the
 vista has a place to land. In landscape the top of it sits behind the HUD banner and the
 mirror, so the corridor still needs mass below that band: that is the next step.
+
+## Two halls continue the west corridor (Dec 25)
+
+With the clock tower up, the west side of the avenue behind it was still lawn all the way to
+the far blocks, so the frame read as a park with one tower in it. Two four-floor banded
+halls with punched openings sit at 240 m and 310 m on ground measured clear of every road
+and building footprint, and the corridor now continues past the tower instead of stopping
+at it.
