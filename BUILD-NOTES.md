@@ -1460,3 +1460,9 @@ at 370 m put a middle layer on the horizon, one each side of the axis, on measur
 ground. In landscape the tower's head still sits behind the HUD banner and the mirror, so
 the band below them is carried by those two halls and the water tower; in portrait the tower
 now stands clear above the palms with the far layer behind it.
+
+## Crown density up (Dec 25)
+
+Eighteen fronds per crown still read a little thin against a real date palm, so it is 22.
+Same strip geometry, same texture, same tone rule; only the count and the spacing change,
+so the crown is denser without going back to flat plates.

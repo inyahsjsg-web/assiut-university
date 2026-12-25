@@ -1367,7 +1367,7 @@ export function buildWorld(scene, data, TEX) {
       const frondM = new THREE.MeshStandardMaterial({
         map: frondMap, alphaTest: 0.4, roughness: 1, metalness: 0, side: THREE.DoubleSide,
       });
-      const FRONDS = 18;
+      const FRONDS = 22;   // a real crown carries more fronds than 18; the crown read sparse against a photo
       const fronds = new THREE.InstancedMesh(frondG, frondM, palms.length * FRONDS);
       fronds.frustumCulled = false;
       fronds.castShadow = false; fronds.receiveShadow = true;
