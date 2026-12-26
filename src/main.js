@@ -670,6 +670,30 @@ async function start() {
     blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);
   }
 
+  // Street frontage on the avenue itself, 100-250 m past the gate. OSM leaves this stretch
+  // open - the campus service roads run parallel about 25 m back, so there is no clear
+  // pocket for an OSM footprint to sit on - and the car drove a corridor of lawn and palms
+  // with every faculty block set well back. These bars stand on the pavement edge, one
+  // every 32 m, so the avenue has walls on both sides the whole way down. Three floors,
+  // the same as the neighbours, and real punched openings because the car passes them.
+  const frontStone = new THREE.MeshStandardMaterial({ color: 0xd8cfba, roughness: 0.92 });
+  const frontStone2 = new THREE.MeshStandardMaterial({ color: 0xc6bda6, roughness: 0.92 });
+  const streetBars = [
+    { x: -34, z: -96, w: 26, d: 12, stone: frontStone },
+    { x: -34, z: -128, w: 26, d: 12, stone: frontStone2 },
+    { x: -34, z: -160, w: 24, d: 12, stone: frontStone },
+    { x: -34, z: -192, w: 26, d: 12, stone: frontStone2 },
+    { x: -34, z: -222, w: 24, d: 12, stone: frontStone },
+    { x: 22, z: -88, w: 26, d: 16, stone: frontStone2 },
+    { x: 26, z: -120, w: 24, d: 16, stone: frontStone },
+  ];
+  for (const sb of streetBars) {
+    const blk = bandBlock({ w: sb.w, d: sb.d, floors: 3, groundH: 4.6, floorH: 3.2,
+      stone: sb.stone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM,
+      farBand: isFar(sb.x, sb.z) });
+    blk.position.set(sb.x, 0, sb.z); blk.rotation.y = Math.PI / 2; scene.add(blk);
+  }
+
   // two more compounds: OSM has them as single concave outlines (7044 m2 at -1012,11 and
   // 3449 m2 at 396,-142), so each is built as bars laid inside its min-area rectangle.
   const cmpStone = new THREE.MeshStandardMaterial({ color: 0xd6cdb8, roughness: 0.92 });
