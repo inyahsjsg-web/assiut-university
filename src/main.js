@@ -676,6 +676,7 @@ async function start() {
   // with every faculty block set well back. These bars stand on the pavement edge, one
   // every 32 m, so the avenue has walls on both sides the whole way down. Three floors,
   // the same as the neighbours, and real punched openings because the car passes them.
+  const streetFoots = [];
   const frontStone = new THREE.MeshStandardMaterial({ color: 0xd8cfba, roughness: 0.92 });
   const frontStone2 = new THREE.MeshStandardMaterial({ color: 0xc6bda6, roughness: 0.92 });
   const streetBars = [
@@ -691,11 +692,17 @@ async function start() {
     { x: 26, z: -120, w: 34, d: 16, stone: frontStone },
     { x: 24, z: -248, w: 26, d: 16, stone: frontStone2 },
   ];
+  // The bars are rotated a quarter turn, so their footprint is axis-aligned: w runs along z
+  // and d across x. Their outlines go into the collision set below, otherwise the taxi
+  // drives straight through the wall of the street it is supposed to be driving down.
   for (const sb of streetBars) {
     const blk = bandBlock({ w: sb.w, d: sb.d, floors: 3, groundH: 4.6, floorH: 3.2,
       stone: sb.stone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM,
       farBand: isFar(sb.x, sb.z) });
     blk.position.set(sb.x, 0, sb.z); blk.rotation.y = Math.PI / 2; scene.add(blk);
+    const hx = sb.d / 2, hz = sb.w / 2;
+    streetFoots.push([[sb.x - hx, sb.z - hz], [sb.x + hx, sb.z - hz],
+                      [sb.x + hx, sb.z + hz], [sb.x - hx, sb.z + hz]]);
   }
 
   // two more compounds: OSM has them as single concave outlines (7044 m2 at -1012,11 and
@@ -913,6 +920,7 @@ async function start() {
   for (const b of bumps) scene.add(makeBump(b));
   window.__bumps = bumps;
   const bpolys = data.buildings.map(b => b.p).filter(p => p && p.length > 2);
+  for (const f of streetFoots) bpolys.push(f);
   if (towerFoot) bpolys.push(towerFoot);
   if (landmarkFoot) bpolys.push(landmarkFoot);
   if (approachFoot) bpolys.push(approachFoot);

@@ -1533,3 +1533,9 @@ Past the gate the avenue was a corridor of lawn and palms with every faculty blo
 ## Closing the slit at z -136 and carrying the wall past -250 (Dec 26)
 
 The east bar at z -120 was 24 m long and stopped at z -132 while the OSM block behind it starts at z -136, so at 20 m from the car a four-metre slit of lawn showed through the middle of the street wall. It is 34 m now and meets the OSM block flush. On the west side the frontage stopped at z -234, which is where the wall visibly ran out; a bar at z -252 carries it past the -250 mark, and the east side gets one at z -248 where the OSM blocks end at -228. Checked from the gameplay chase camera at 64-67 km/h, not only standing still: the wall runs to the horizon on both sides at z -153, -215 and -255.
+
+## The street bars had no collision (Dec 26)
+
+Main's gameplay pass turned up a real hole: the taxi drove straight through the new avenue frontage and out the other side with no damage, no crash flash and the speedometer still climbing. The cause was not the physics. The collision test reads its footprints from the OSM outlines in `data/campus.json` plus three special cases, and anything placed by hand is invisible to it, so the seven bars were scenery. Their four corners now go into that set, and the same run gives what a wall should give: the taxi stops at the face, the speed flips to -5.4 m/s, damage 0.34, crash 0.63, impact 0.13, and the HUD drops to 20 km/h.
+
+Worth knowing for the next change: every hand-placed block in the scene (the faculties, the approach hall, the wings and compounds) is still missing from that set. Only the OSM-derived blocks collide.
