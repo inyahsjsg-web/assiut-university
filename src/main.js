@@ -684,8 +684,12 @@ async function start() {
     { x: -34, z: -160, w: 24, d: 12, stone: frontStone },
     { x: -34, z: -192, w: 26, d: 12, stone: frontStone2 },
     { x: -34, z: -222, w: 24, d: 12, stone: frontStone },
+    { x: -34, z: -252, w: 26, d: 12, stone: frontStone2 },
     { x: 22, z: -88, w: 26, d: 16, stone: frontStone2 },
-    { x: 26, z: -120, w: 24, d: 16, stone: frontStone },
+    // 34 m long, not 24: it has to reach the OSM block that starts at z -136, otherwise the
+    // two leave a four-metre slit of lawn in the middle of the street wall at 20 m from the car
+    { x: 26, z: -120, w: 34, d: 16, stone: frontStone },
+    { x: 24, z: -248, w: 26, d: 16, stone: frontStone2 },
   ];
   for (const sb of streetBars) {
     const blk = bandBlock({ w: sb.w, d: sb.d, floors: 3, groundH: 4.6, floorH: 3.2,
