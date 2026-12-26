@@ -1500,3 +1500,13 @@ The campus wall is a sheet, so the shadow map's depth for it matches its own sur
 wherever the sun was behind it the wall drew diagonal stripes over itself that read as a
 hatched texture from the road. It still casts shadows, but it no longer receives them; at
 2.5 m high nothing on it was casting anything worth keeping.
+## Openings that still read past 80 m (Dec 26)
+
+A punched opening was a black hole: past about 80 m the pane is a few pixels of near-black
+against cream stone, so a facade turned into a scatter of dark dots with no window rhythm.
+Two changes. Every opening now has a 0.20 m sill standing 0.12 m proud of the wall in the
+trim tone, so the light line under each window survives the distance even when the pane does
+not. And the glass itself moved from a dark navy (0x3d5563) to a mid blue-grey (0x6b8492)
+with a little more emissive, which keeps the contrast at the wall from clipping to black.
+Checked at 20 m and at 100 m: near, the panes still read as glass; far, the wall reads as
+floors of windows instead of speckle.

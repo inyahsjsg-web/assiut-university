@@ -336,6 +336,11 @@ export function bandBlock(opts) {
         const paneOff = punched ? -0.42 : 0.02;
         const [gx, gz] = place(s, u, paneOff);
         glassG.push(boxAt(gx, y0 + 0.75 + winH / 2, gz, winW, winH, punched ? 0.06 : 0.10, s.ry));
+        // a sill standing proud under the opening: past about 80 m the pane is a couple of
+        // pixels of dark, and the bright line under it is what still reads as a window
+        // instead of a dot on the wall
+        const [sx0, sz0] = place(s, u, 0.02);
+        trimG.push(boxAt(sx0, y0 + 0.68, sz0, winW + 0.36, 0.20, 0.24, s.ry));
         if (punched) {
           // the four returns that line the opening, from the wall face back to the pane
           const [rx0, rz0] = place(s, u, -0.21);

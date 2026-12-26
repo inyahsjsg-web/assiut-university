@@ -458,7 +458,7 @@ async function start() {
   const stoneMed = new THREE.MeshStandardMaterial({ color: 0xac9068, roughness: 0.93, map: stoneTex(5, 3) });
   // darker glass so an opening reads as a hole against warm stone, which is the
   // contrast the mid-ground was missing when every wall was cream
-  const glassM = new THREE.MeshStandardMaterial({ color: 0x3d5563, roughness: 0.08, metalness: 0.42, emissive: 0x0d151b, emissiveIntensity: 0.35 });
+  const glassM = new THREE.MeshStandardMaterial({ color: 0x6b8492, roughness: 0.14, metalness: 0.26, emissive: 0x1b2730, emissiveIntensity: 0.45 });
   const trimM = new THREE.MeshStandardMaterial({ color: 0xd6c8ab, roughness: 0.9 });
   const baseM = new THREE.MeshStandardMaterial({ color: 0x7a6f5f, roughness: 0.95, map: stoneTex(4, 1) });
   const brickM = new THREE.MeshStandardMaterial({ color: 0x8d4a3a, roughness: 0.95 });
