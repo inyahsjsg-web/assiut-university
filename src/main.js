@@ -53,41 +53,9 @@ const scene = new THREE.Scene();
 applyQuality();
 scene.fog = new THREE.Fog(0xd3c7ae, 480, 2400);
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 4000);
-// rear-view mirror: a second pass into a strip at the top, so the car chasing you is visible
-const mirrorCam = new THREE.PerspectiveCamera(48, 3, 0.4, 4000);
-// a rear-view mirror, not a second window: a narrow strip at the top edge, one sixth
-// of the screen wide, centred under the mission line
-const MIR_LAND = { x: 0.4165, w: 0.167, top: 66, h: 46 };
-// portrait: the top row already holds the badge and the money/minimap column, so the
-// mission line drops to 34 px and the mirror sits under it, centred, a little larger
-const MIR_PORT = { x: 0.39, w: 0.22, top: 92, h: 56 };
-function mirCfg() { return window.innerHeight > window.innerWidth ? MIR_PORT : MIR_LAND; }
-window.__mirrorCam = mirrorCam;
+// The rear-view mirror strip that used to live here was removed: see BUILD-NOTES,
+// "the rear-view mirror comes out". Globals the shot scripts still read:
 window.__renderer = renderer;
-window.__THREE = THREE;
-window.__cam = camera;
-// the mirror scene is drawn into a small target now and then, and the strip just
-// blits that texture every frame (one draw call) so the main pass cannot erase it
-const mirrorRT = new THREE.WebGLRenderTarget(512, 256, { depthBuffer: true });
-const mirrorQuadScene = new THREE.Scene();
-const mirrorQuadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-mirrorQuadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2),
-  new THREE.MeshBasicMaterial({ map: mirrorRT.texture, color: 0xaeb8c2, depthTest: false, depthWrite: false })));
-const mirrorEl = document.getElementById('mirror');
-function mirrorRect() {
-  const W = window.innerWidth, H = window.innerHeight;
-  const M = mirCfg();
-  const mw = Math.round(W * M.w), mh = M.h;
-  return { mx: Math.round(W * M.x), my: H - M.top - mh, mw, mh };
-}
-function layoutMirror() {
-  const W = window.innerWidth, M = mirCfg();
-  mirrorEl.style.left = Math.round(W * M.x) + 'px';
-  mirrorEl.style.top = M.top + 'px';
-  mirrorEl.style.width = Math.round(W * M.w) + 'px';
-  mirrorEl.style.height = M.h + 'px';
-}
-layoutMirror();
 
 const skyGeo = new THREE.SphereGeometry(2000, 32, 16);
 const skyMat = new THREE.ShaderMaterial({
@@ -1444,35 +1412,12 @@ function animate() {
   if ((frame++ & 1) === 0) drawMap(st.x, st.z, st.heading, info);
   renderer.render(scene, camera);
 
-  // rear-view mirror strip, only while something is actually chasing close behind
-  const mirrorOn = nearest < 320;   // a mirror is always there while a chase is on
-  mirrorEl.classList.toggle('on', mirrorOn);
-  if (mirrorOn) {
-    const { mx, my, mw, mh } = mirrorRect();
-    if ((frame & 3) === 0) {
-      mirrorCam.aspect = mw / mh;
-      // sit the mirror lens over the bonnet, so the taxi's own roof does not fill the strip
-      mirrorCam.position.set(st.x + fx * 2.6, 2.45 + (st.y || 0), st.z + fz * 2.6);
-      mirrorCam.lookAt(st.x - fx * 60, 2.0 + (st.y || 0), st.z - fz * 60);
-      mirrorCam.updateProjectionMatrix();
-      renderer.setRenderTarget(mirrorRT);
-      renderer.render(scene, mirrorCam);
-      renderer.setRenderTarget(null);
-    }
-    renderer.setScissorTest(true);
-    renderer.setViewport(mx, my, mw, mh);
-    renderer.setScissor(mx, my, mw, mh);
-    renderer.render(mirrorQuadScene, mirrorQuadCam);
-    renderer.setScissorTest(false);
-    renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
-  }
 }
 
 window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  layoutMirror();
 });
 
 start().catch(e => {

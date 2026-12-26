@@ -1521,3 +1521,7 @@ centre against the avenue the car actually drives (x = -16, z 46 to -420) and ba
 further than 150 m. That covers the dentistry and medicine wings, the admin compound, the two
 outer compounds, the far tier and the generic OSM blocks; the avenue blocks, the law wing,
 the gate corridor and the two seven-floor blocks that close the vista stay modelled.
+
+## The rear-view mirror comes out (Dec 26)
+
+The strip at the top of the screen was meant to be a rear-view mirror, so a car chasing you shows up behind. It never read as one: a 56-pixel box in the opening frame framed a block of flats across the junction, bright and sharp, and on the phone it looked like a screenshot pasted over the view rather than glass on the car. Two framings were tried, the last with the lens just behind the roof looking back down the road at the taxi's own rear; the strip still showed whatever stood behind the car, because at the start what stands behind the car is a building. So the strip is gone: the element, its CSS, the second camera and the render target. What is behind you is now read from the minimap, which already draws the chase car, and from the mission line that gives the distance to it. The main pass also lost a full scene render every fourth frame, which the strip cost.

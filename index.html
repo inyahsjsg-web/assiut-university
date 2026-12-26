@@ -120,20 +120,13 @@
   #crashFlash{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .12s;
     box-shadow:inset 0 0 90px 20px rgba(210,30,30,.65);z-index:5}
   #crashFlash.on{opacity:1}
-  /* the mirror is a framed rear-view mirror, not a stray photo: a chrome ring, a dark
-     inner bezel and a highlight along the top edge, so it reads as part of the car */
-  #mirror{position:fixed;border:0;border-radius:10px;
-    box-shadow:0 0 0 3px #3a4149,0 0 0 4.5px #12161b,0 0 0 5.5px #0006,
-      0 4px 12px #000a,inset 0 1px 0 #ffffff26,inset 0 0 16px #0007;
-    background:transparent;pointer-events:none;display:none;z-index:4}
-  #mirror.on{display:block}
   #dmgWrap{width:112px;height:7px;background:#0009;border-radius:4px;margin-top:6px;overflow:hidden;
     border:1px solid #ffffff2a}
   #dmgFill{display:block;height:100%;width:100%;background:#3fbf6a;
     transition:width .12s linear,background-color .25s linear}
   #dmgLabel{font-size:10px;color:#ffd9a8;margin-top:2px;letter-spacing:.3px}
   /* portrait: the badge and the money/minimap keep the top row, the mission drops under
-     them, and the mirror sits under the mission instead of on top of it */
+     them */
   @media (orientation:portrait){
     #mission{top:calc(env(safe-area-inset-top,0px) + 36px);min-width:132px;padding:3px 10px}
     #mtitle{font-size:13px}
@@ -148,7 +141,6 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="mirror"></div>
 <div id="hud"><div><div id="topL"><div id="badge">جامعة أسيوط · U1</div><div id="speed">0</div></div>
   <div id="dmgWrap"><i id="dmgFill"></i></div><div id="dmgLabel">حالة التاكسي</div></div>
   <div id="right"><div id="money">$0</div><canvas id="map" width="200" height="200"></canvas></div>
