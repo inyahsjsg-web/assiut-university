@@ -53,6 +53,12 @@ const scene = new THREE.Scene();
 applyQuality();
 scene.fog = new THREE.Fog(0xd3c7ae, 480, 2400);
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 4000);
+// live security car positions, refreshed from the chase update each frame; declared up here
+// so both the collision test and the animate loop can see the same list
+const policePos = [];
+// the world's collision test, published for the animate loop (it is built inside the world
+// setup, which the loop cannot see)
+let blockedFn = null;
 // The rear-view mirror strip that used to live here was removed: see BUILD-NOTES,
 // "the rear-view mirror comes out". Globals the shot scripts still read:
 window.__renderer = renderer;
@@ -950,7 +956,15 @@ async function start() {
   const gateBoxes = GATE_BOXES.map(b => [b[0] + AVENUE_X, b[1], b[2] + AVENUE_X, b[3]]);
   const streetBoxes = (street.footprints || []).concat(parked.boxes, gateBoxes);
   const wallSegs = (scene.userData && scene.userData.wallSegs) || [];
+  // the security cars are solid bodies too: policePos (module scope, refreshed every frame
+  // from the chase update) keeps the taxi from being driven through one, and a chaser that
+  // reaches the taxi has to shove it rather than pass through it
   const blocked = (x, z) => {
+    for (let i = 0; i < policePos.length; i++) {
+      const p = policePos[i];
+      const dx = x - p[0], dz = z - p[1];
+      if (dx * dx + dz * dz < 4.4) return true;   // ~2.1 m, a car's half-width plus the taxi's
+    }
     for (let i = 0; i < bpolys.length; i++) if (pointInPolyLocal(x, z, bpolys[i])) return true;
     for (let i = 0; i < wallSegs.length; i++) {
       const w = wallSegs[i];
@@ -972,6 +986,7 @@ async function start() {
     }
     return false;
   };
+  blockedFn = blocked;
   carRef = buildCar(scene, { ramps, bumps, blocked, start: [AVENUE_X, 30] });
   // nitro flame: two short additive cones under the rear bumper, so the boost is visible
   // from the chase camera and not only in the speed readout
@@ -1400,7 +1415,9 @@ function animate() {
   }
   let info = null;
   if (chase) {
-    info = chase.update(dt, st);
+    info = chase.update(dt, st, (x, z) => (blockedFn ? !blockedFn(x, z) : true));
+    policePos.length = 0;
+    if (info && info.cars) for (const c of info.cars) policePos.push(c);
     window.__chaseInfo = info; window.__st = st; window.__scene = scene;
     if (people) people.update(dt, [{ x: st.x, z: st.z }, ...info.cars.map(c => ({ x: c[0], z: c[1] }))]);
     if (info.marker) {
@@ -1416,14 +1433,12 @@ function animate() {
       }
     }
     // a security car on your bumper costs bodywork, not just distance
-    if (info.state === 'chase') {
-      let near = Infinity;
-      for (const c of info.cars) near = Math.min(near, Math.hypot(c[0] - st.x, c[1] - st.z));
-      if (near < 4.8) {
-        st.dmg = Math.min(1, st.dmg + dt * 0.20);
-        st.crash = Math.max(st.crash || 0, 0.55);
-        st.impact = Math.max(st.impact || 0, 0.5);
-      }
+    // bodywork only pays when the chaser is actually touching the taxi. It used to start at
+    // 4.8 m, which meant the car chewed the player's health from a car length away.
+    if (info.state === 'chase' && info.contact) {
+      st.dmg = Math.min(1, st.dmg + dt * 0.35);
+      st.crash = Math.max(st.crash || 0, 0.55);
+      st.impact = Math.max(st.impact || 0, 0.5);
     }
     // a new chase is a new level: say so, because otherwise the only sign that it got
     // harder is that you lose

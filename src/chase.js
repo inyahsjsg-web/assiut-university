@@ -268,7 +268,8 @@ export function createChase(scene, roads, opts = {}) {
     spawnCars(Math.min(5, level), px, pz, heading || 0);
   }
 
-  function update(dt, player) {
+  function update(dt, player, canStand) {
+    let contact = false;
     if (state === 'chase') {
       // how far the player is from the nearest road. Deep in open ground there is no path
       // worth following, and a road-bound chaser would simply stop at the last node while the
@@ -344,9 +345,25 @@ export function createChase(scene, roads, opts = {}) {
           });
         }
       }
+      // Contact. A chaser used to pass straight through the taxi and the catch was a pure
+      // distance test, so being hit felt like nothing. Now the car is a solid body: when it
+      // reaches the taxi it shoves it along the contact normal, and that shove is the only
+      // thing that starts the bodywork damage (main.js reads `contact`). The push is refused
+      // if it would put the taxi inside a wall, so a car cannot shove the player into a facade.
+      for (const c of cars) {
+        const dx = player.x - c.x, dz = player.z - c.z;
+        const d = Math.hypot(dx, dz);
+        if (d >= 3.7) continue;
+        contact = true;
+        const nx = d > 0.001 ? dx / d : 1, nz = d > 0.001 ? dz / d : 0;
+        const push = Math.min(0.9, 3.7 - d);
+        const px2 = player.x + nx * push, pz2 = player.z + nz * push;
+        if (!canStand || canStand(px2, pz2)) { player.x = px2; player.z = pz2; }
+        player.shove = Math.max(player.shove || 0, 0.6);
+      }
       // caught
       for (const c of cars) {
-        if (Math.hypot(c.x - player.x, c.z - player.z) < 5.2) { state = 'caught'; timer = 0; break; }
+        if (Math.hypot(c.x - player.x, c.z - player.z) < 3.4) { state = 'caught'; timer = 0; break; }
       }
       // escape
       if (marker) {
@@ -371,7 +388,7 @@ export function createChase(scene, roads, opts = {}) {
       timer += dt;
       if (timer > 2.2 && level < FINAL) startChase(player.x, player.z, player.heading);
     }
-    return { state, level, marker, cars: cars.map(c => [c.x, c.z]), dbg: cars.map(c => [Math.round(c.x), Math.round(c.z), +c.speed.toFixed(1), +c.heading.toFixed(2), c.path ? c.path.length : -1, c.pi, c.path && c.path[c.pi] ? [Math.round(c.path[c.pi][0]), Math.round(c.path[c.pi][1])] : null]) };
+    return { state, level, marker, contact, cars: cars.map(c => [c.x, c.z]), dbg: cars.map(c => [Math.round(c.x), Math.round(c.z), +c.speed.toFixed(1), +c.heading.toFixed(2), c.path ? c.path.length : -1, c.pi, c.path && c.path[c.pi] ? [Math.round(c.path[c.pi][0]), Math.round(c.path[c.pi][1])] : null]) };
   }
 
   startChase(startPos[0], startPos[1], 0);
