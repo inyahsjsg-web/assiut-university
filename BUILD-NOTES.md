@@ -1539,3 +1539,9 @@ The east bar at z -120 was 24 m long and stopped at z -132 while the OSM block b
 Main's gameplay pass turned up a real hole: the taxi drove straight through the new avenue frontage and out the other side with no damage, no crash flash and the speedometer still climbing. The cause was not the physics. The collision test reads its footprints from the OSM outlines in `data/campus.json` plus three special cases, and anything placed by hand is invisible to it, so the seven bars were scenery. Their four corners now go into that set, and the same run gives what a wall should give: the taxi stops at the face, the speed flips to -5.4 m/s, damage 0.34, crash 0.63, impact 0.13, and the HUD drops to 20 km/h.
 
 Worth knowing for the next change: every hand-placed block in the scene (the faculties, the approach hall, the wings and compounds) is still missing from that set. Only the OSM-derived blocks collide.
+
+## Every hand-placed block collides now (Dec 26)
+
+The collision test only knew the OSM outlines plus three special cases, so every building placed by hand - the faculties, the approach hall, the wings, the compounds, the avenue frontage - was scenery the taxi drove through. bandBlock and facultyBlock now stamp their own w/d on the group they return, and one pass over the scene before the collision set is built turns each of those into a footprint through its world matrix, so rotation and nesting come out right without a per-building list to keep in sync.
+
+Verified by driving into the engineering faculty at 72 km/h: the taxi stops at its face, the speed flips to -4.9 m/s, damage 0.31, crash 0.63, impact 0.13, the HUD reads 18 km/h. Same result against the new avenue frontage. Nothing about the look changed; the only difference is that the buildings are now solid.

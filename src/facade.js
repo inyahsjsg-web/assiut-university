@@ -223,6 +223,7 @@ export function facultyBlock(opts) {
     plateM.position.set(0, 3.55, d / 2 + 0.62);
     grp.add(plateM);
   }
+  grp.userData.block = { w: opts.w, d: opts.d };
   return grp;
 }
 
@@ -495,5 +496,6 @@ export function bandBlock(opts) {
     plate.position.set(0, 3.55, ez + 0.62);
     grp.add(plate);
   }
+  grp.userData.block = { w: opts.w, d: opts.d };
   return grp;
 }

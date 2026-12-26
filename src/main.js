@@ -919,8 +919,24 @@ async function start() {
   ];
   for (const b of bumps) scene.add(makeBump(b));
   window.__bumps = bumps;
+  // Every block that was placed by hand - the faculties, the approach hall, the wings, the
+  // compounds, the avenue frontage - reports its own footprint from bandBlock/facultyBlock,
+  // so the collision test sees them exactly the way it sees the OSM outlines. Without this
+  // the taxi drove straight through the engineering faculty.
+  scene.updateMatrixWorld(true);
+  const blockFoots = [];
+  scene.traverse(o => {
+    const b = o.userData && o.userData.block;
+    if (!b || !Number.isFinite(b.w) || !Number.isFinite(b.d)) return;
+    const hx = b.w / 2, hz = b.d / 2;
+    blockFoots.push([[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]].map(([x, z]) => {
+      const v = new THREE.Vector3(x, 0, z).applyMatrix4(o.matrixWorld);
+      return [v.x, v.z];
+    }));
+  });
   const bpolys = data.buildings.map(b => b.p).filter(p => p && p.length > 2);
   for (const f of streetFoots) bpolys.push(f);
+  for (const f of blockFoots) bpolys.push(f);
   if (towerFoot) bpolys.push(towerFoot);
   if (landmarkFoot) bpolys.push(landmarkFoot);
   if (approachFoot) bpolys.push(approachFoot);
