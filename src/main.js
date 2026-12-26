@@ -56,6 +56,8 @@ const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerH
 // The rear-view mirror strip that used to live here was removed: see BUILD-NOTES,
 // "the rear-view mirror comes out". Globals the shot scripts still read:
 window.__renderer = renderer;
+window.__THREE = THREE;
+window.__cam = camera;
 
 const skyGeo = new THREE.SphereGeometry(2000, 32, 16);
 const skyMat = new THREE.ShaderMaterial({
