@@ -1244,9 +1244,12 @@ const backCam = qs.get('back') === '1';
 const TSCALE = +(qs.get('ts') || 1);
 let qAcc = 0, qN = 0, qCooldown = 3;
 
+let hintT = 8;   // seconds of the opening hint
+
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05) * TSCALE;
+  if (hintT > 0) hintT -= dt;
   window.__simT = (window.__simT || 0) + dt;
   // frame-time governor: drop detail if the phone cannot hold ~45 fps, creep back up when it can
   {
@@ -1468,7 +1471,12 @@ function animate() {
     }
     const caught = info.state === 'caught';
     caughtEl.classList.toggle('show', caught);
-    missionEl.textContent = caught ? 'تم القبض عليك' : (info.state === 'escaped' ? 'هربت! مطاردة أصعب' : 'اهرب من الأمن');
+    // the first eight seconds say what the objective actually is, once: the green portal is
+    // the way out. After that the line goes back to the standing objective, so it stays one
+    // line and never turns into a tutorial.
+    missionEl.textContent = caught ? 'تم القبض عليك'
+      : (hintT > 0 ? 'اهرب من البوابة الخضرا'
+        : (info.state === 'escaped' ? 'هربت! مطاردة أصعب' : 'اهرب من الأمن'));
   }
   let nearest = Infinity;
   if (info && info.cars) for (const c of info.cars) {

@@ -1551,3 +1551,7 @@ Verified by driving into the engineering faculty at 72 km/h: the taxi stops at i
 The chaser used to drive straight through the taxi and the catch was a pure distance test, so being hit felt like nothing. Now the police cars are in the player's collision set (their positions are refreshed from the chase update every frame, a 2.1 m radius around each), and a chaser that reaches the taxi shoves it along the contact normal instead of passing through: the shove is refused if it would put the taxi inside a wall, and it is the only thing that starts bodywork damage. The 4.8 m drain that chewed the player's health from a car length away is gone, and the catch radius dropped from 5.2 m to 3.4 m, so the catch happens on contact rather than near it.
 
 Verified in a run: the chaser closes on a standing taxi, contact fires at 1.7 m, the taxi is shoved 0.9 m and the state goes to caught in the same frame. Still open: the reverse case, the player deliberately driving into a chaser to block it, has not been verified in a clean run yet.
+
+## The opening line says what the objective is (Dec 26)
+
+For the first eight seconds of a run the mission line reads «اهرب من البوابة الخضرا» with the compass arrow and the distance under it, then it settles back to the standing «اهرب من الأمن». One line, same place as the objective that was already there, no new panel and no tutorial: the player is told once that the green portal is the way out. The timer is game time (`hintT -= dt`), so it lasts eight seconds of play on any device, not eight seconds of a slow device's frames.
