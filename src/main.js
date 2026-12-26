@@ -462,6 +462,15 @@ async function start() {
   const trimM = new THREE.MeshStandardMaterial({ color: 0xd6c8ab, roughness: 0.9 });
   const baseM = new THREE.MeshStandardMaterial({ color: 0x7a6f5f, roughness: 0.95, map: stoneTex(4, 1) });
   const brickM = new THREE.MeshStandardMaterial({ color: 0x8d4a3a, roughness: 0.95 });
+  // Anything the drive never comes within 150 m of gets a banded facade instead of modelled
+  // openings: at that distance a pane is one or two pixels and a wall of them reads as
+  // speckle, while a dark band per floor still reads as floors of windows.
+  const driveDist = (x, z) => {
+    const zc = Math.max(-420, Math.min(46, z));
+    return Math.hypot(x - AVENUE_X, z - zc);
+  };
+  const isFar = (x, z) => driveDist(x, z) > 150;
+
   const eng = facultyBlock({ w: 64, d: 22, floors: 4, name: 'كلية الهندسة', stone: stoneEng, glass: glassM, trim: trimM, base: baseM, roof: trimM });
   eng.position.set(-381, 0, -83);
   eng.rotation.y = 0.05;
@@ -482,11 +491,13 @@ async function start() {
 
   // Faculty of Dentistry: long wing along its own axis plus a low entrance wing
   const dentMats = { stone: stoneDent, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
-  const dentMain = bandBlock({ w: 104, d: 34, floors: 4, name: 'كلية طب الأسنان', ...dentMats });
+  const dentMain = bandBlock({ w: 104, d: 34, floors: 4, name: 'كلية طب الأسنان', ...dentMats,
+    farBand: isFar(-514, -24) });
   dentMain.position.set(-514, 0, -24);
   dentMain.rotation.y = -1.303;
   scene.add(dentMain);
-  const dentFront = bandBlock({ w: 40, d: 16, floors: 2, groundH: 5.2, ...dentMats });
+  const dentFront = bandBlock({ w: 40, d: 16, floors: 2, groundH: 5.2, ...dentMats,
+    farBand: isFar(-497, -9) });
   dentFront.position.set(-497, 0, -9);
   dentFront.rotation.y = -1.303;
   scene.add(dentFront);
@@ -499,7 +510,8 @@ async function start() {
     [-799, -112, 4, null],
   ];
   for (const [mx, mz, fl, nm] of medWings) {
-    const wing = bandBlock({ w: 98, d: 22, floors: fl, name: nm || undefined, ...medMats });
+    const wing = bandBlock({ w: 98, d: 22, floors: fl, name: nm || undefined, ...medMats,
+      farBand: isFar(mx, mz) });
     wing.position.set(mx, 0, mz);
     wing.rotation.y = -1.34;
     scene.add(wing);
@@ -525,23 +537,23 @@ async function start() {
   const stoneW2 = new THREE.MeshStandardMaterial({ color: 0xc4b49a, roughness: 0.92, map: stoneTex(5, 3) });
   const stoneW3 = new THREE.MeshStandardMaterial({ color: 0xded6c6, roughness: 0.92, map: stoneTex(5, 3) });
   const w1 = bandBlock({ w: 123, d: 22, floors: 3, groundH: 4.6, floorH: 3.2,
-    stone: stoneW1, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+    stone: stoneW1, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM, farBand: isFar(-531, 59) });
   w1.position.set(-531, 0, 59); w1.rotation.y = 0.255; scene.add(w1);
   const w2 = bandBlock({ w: 111, d: 36, floors: 3, groundH: 4.6, floorH: 3.2,
-    stone: stoneW2, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+    stone: stoneW2, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM, farBand: isFar(-679, 62) });
   w2.position.set(-679, 0, 62); w2.rotation.y = -1.335; scene.add(w2);
   const w3 = bandBlock({ w: 86, d: 31, floors: 3, groundH: 4.6, floorH: 3.2,
-    stone: stoneW3, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+    stone: stoneW3, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM, farBand: isFar(-855, -23) });
   w3.position.set(-855, 0, -23); w3.rotation.y = -2.915; scene.add(w3);
 
   // the long block north of the street and the one at the north end of the avenue
   const stoneW4 = new THREE.MeshStandardMaterial({ color: 0xcfc6b1, roughness: 0.92 });
   const stoneW5 = new THREE.MeshStandardMaterial({ color: 0xc9bda8, roughness: 0.92 });
   const w4 = bandBlock({ w: 177, d: 33, floors: 3, groundH: 4.6, floorH: 3.2,
-    stone: stoneW4, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+    stone: stoneW4, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM, farBand: isFar(-280, 62) });
   w4.position.set(-280, 0, 62); w4.rotation.y = -2.880; scene.add(w4);
   const w5 = bandBlock({ w: 79, d: 27, floors: 3, groundH: 4.6, floorH: 3.2,
-    stone: stoneW5, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+    stone: stoneW5, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM, farBand: isFar(-212, -405) });
   w5.position.set(-212, 0, -405); w5.rotation.y = 0.281; scene.add(w5);
 
   const stoneW6 = new THREE.MeshStandardMaterial({ color: 0xd3cbb9, roughness: 0.93 });
@@ -555,7 +567,8 @@ async function start() {
   ];
   for (const fb of farBlocks) {
     const blk = bandBlock({ w: fb.w, d: fb.d, floors: 3, groundH: 4.6, floorH: 3.2,
-      stone: fb.stone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+      stone: fb.stone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM,
+      farBand: isFar(fb.x, fb.z) });
     blk.position.set(fb.x, 0, fb.z); blk.rotation.y = fb.rot; scene.add(blk);
   }
 
@@ -583,7 +596,7 @@ async function start() {
   for (const [bx, bz, bw, bd, br] of wingBlocks) {
     const blk = bandBlock({ w: bw, d: bd, floors: 3, groundH: 4.6, floorH: 3.2,
       stone: wingStone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM,
-      punched: punchedAt(bx, bz) });
+      punched: punchedAt(bx, bz), farBand: isFar(bx, bz) && !punchedAt(bx, bz) });
     blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);
   }
 
@@ -609,7 +622,7 @@ async function start() {
   for (const [bx, bz, bw, bd, br] of rectBlocks) {
     const blk = bandBlock({ w: bw, d: bd, floors: 3, groundH: 4.6, floorH: 3.2,
       stone: wingStone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM,
-      punched: punchedAt(bx, bz) });
+      punched: punchedAt(bx, bz), farBand: isFar(bx, bz) && !punchedAt(bx, bz) });
     blk.position.set(bx, 0, bz); blk.rotation.y = br; scene.add(blk);
   }
 
@@ -700,7 +713,8 @@ async function start() {
   ];
   for (const cb of compoundBars) {
     const blk = bandBlock({ w: cb.w, d: cb.d, floors: 3, groundH: 4.6, floorH: 3.2,
-      stone: cb.stone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+      stone: cb.stone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM,
+      farBand: isFar(cb.x, cb.z) });
     blk.position.set(cb.x, 0, cb.z); blk.rotation.y = cb.rot; scene.add(blk);
   }
 
@@ -716,7 +730,8 @@ async function start() {
   ];
   for (const ab of adminBars) {
     const blk = bandBlock({ w: ab.w, d: ab.d, floors: 4, groundH: 5.0, floorH: 3.4,
-      stone: adminStone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+      stone: adminStone, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM,
+      farBand: isFar(ab.x, ab.z) });
     blk.position.set(ab.x, 0, ab.z); blk.rotation.y = ab.rot; scene.add(blk);
   }
 
@@ -735,7 +750,8 @@ async function start() {
   ];
   for (const fb of farTall) {
     const blk = bandBlock({ w: fb.w, d: fb.d, floors: 7, groundH: 5.0, floorH: 3.3,
-      stone: fb.mat, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM });
+      stone: fb.mat, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM,
+      farBand: true });
     blk.position.set(fb.x, 0, fb.z);
     blk.rotation.y = fb.rot;
     scene.add(blk);

@@ -270,7 +270,7 @@ export function bandBlock(opts) {
   const {
     w = 60, d = 20, floors = 5, floorH = 3.4, groundH = 4.2,
     pierEvery = 7.0, stone, glass, trim, base, roof, spandrel, name,
-    towers = true, arcade = true, punched = false, uvM = 3.6,
+    towers = true, arcade = true, punched = false, uvM = 3.6, farBand = false,
   } = opts;
   const H = groundH + (floors - 1) * floorH;
   // the surround was the same stone as the wall, but a projecting white face in sun reads
@@ -328,6 +328,13 @@ export function bandBlock(opts) {
       const step = s.len / piers;
       // punched windows between the pilasters, not one glass band
       const winW = Math.max(1.2, Math.min(step - 1.9, 3.4));
+      if (farBand) {
+        // one band per floor instead of individual panes. Past about 150 m a pane is one or
+        // two pixels, so a wall of them reads as speckle, while a continuous band still
+        // reads as a floor of windows; the pilasters stay, so the wall keeps its rhythm.
+        const [fx0, fz0] = place(s, 0, 0.02);
+        glassG.push(boxAt(fx0, y0 + 0.75 + winH / 2, fz0, s.len - 1.4, winH, 0.12, s.ry));
+      } else
       for (let bq = 0; bq < piers; bq++) {
         const u = -s.len / 2 + step * (bq + 0.5);
         // the pane sits at the wall face, and a stone surround stands proud of it on all

@@ -1510,3 +1510,14 @@ not. And the glass itself moved from a dark navy (0x3d5563) to a mid blue-grey (
 with a little more emissive, which keeps the contrast at the wall from clipping to black.
 Checked at 20 m and at 100 m: near, the panes still read as glass; far, the wall reads as
 floors of windows instead of speckle.
+## Banded facades on everything the drive never comes near (Dec 26)
+
+Past about 150 m a pane is one or two pixels, and a facade of them turns into speckle - which
+is what a phone screen shows most of the campus as. `bandBlock` now takes `farBand`, which
+draws one continuous dark band per floor per side instead of individual openings; the
+pilasters and spandrels stay, so the wall keeps its rhythm and reads as floors of windows
+rather than noise. Main passes it from a distance test: `isFar(x, z)` measures the block's
+centre against the avenue the car actually drives (x = -16, z 46 to -420) and bands anything
+further than 150 m. That covers the dentistry and medicine wings, the admin compound, the two
+outer compounds, the far tier and the generic OSM blocks; the avenue blocks, the law wing,
+the gate corridor and the two seven-floor blocks that close the vista stay modelled.
