@@ -130,28 +130,28 @@ export function buildGate(scene, TEX) {
   sc.strokeStyle = '#c9a24a'; sc.lineWidth = 10; sc.strokeRect(14, 14, 996, 228);
   sc.fillStyle = '#f6f3ea';
   sc.textAlign = 'center'; sc.textBaseline = 'middle';
-  sc.font = 'bold 118px "Noto Naskh Arabic", "Geeza Pro", serif';
-  sc.fillText('جامعة أسيوط', 512, 104);
-  sc.font = '600 44px system-ui, sans-serif';
+  sc.font = 'bold 124px "Noto Naskh Arabic", "Geeza Pro", serif';
+  sc.fillText('كلية الهندسة', 512, 96);
+  sc.font = '600 46px "Noto Naskh Arabic", "Geeza Pro", serif';
   sc.fillStyle = '#d8c48a';
-  sc.fillText('ASSIUT UNIVERSITY', 512, 196);
+  sc.fillText('جامعة أسيوط', 512, 196);
   const signTex = new THREE.CanvasTexture(signCv);
   signTex.colorSpace = THREE.SRGBColorSpace;
   signTex.anisotropy = 4;
-  const signMesh = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6),
+  const signMesh = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 2.0),
     new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.7 }));
   signMesh.position.set(0, 6.85, 0.95);   // clear of the sign back's front face at 0.90: coplanar they z-fight into stripes
   g.add(signMesh);
-  const signBack = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.8, 0.16), white);
+  const signBack = new THREE.Mesh(new THREE.BoxGeometry(8.2, 2.2, 0.16), white);
   signBack.position.set(0, 6.85, 0.82);
   signBack.castShadow = true;
   g.add(signBack);
-  const signMesh2 = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6),
+  const signMesh2 = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 2.0),
     new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.7 }));
   signMesh2.position.set(0, 6.85, -0.95);
   signMesh2.rotation.y = Math.PI;
   g.add(signMesh2);
-  const signBack2 = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.8, 0.16), white);
+  const signBack2 = new THREE.Mesh(new THREE.BoxGeometry(8.2, 2.2, 0.16), white);
   signBack2.position.set(0, 6.85, -0.82);
   g.add(signBack2);
 

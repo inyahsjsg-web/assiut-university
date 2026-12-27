@@ -104,6 +104,14 @@ function roofPlant(w, d, H, seed, stoneG, plantG, darkG) {
 
 // A modelled faculty block: piers, recessed windows, floor bands, cornice,
 // entrance steps + canopy. No photo-on-a-box facades.
+// A stable draw for one window: the same side, floor and bay always give the same value,
+// so a capture taken before and after a change shows the same building.
+function hash01(a, b, c, d) {
+  let h = Math.imul(a + 1, 73856093) ^ Math.imul(b + 1, 19349663) ^ Math.imul(c + 1, 83492791) ^ Math.imul(d + 1, 2654435761);
+  h ^= h >>> 13; h = Math.imul(h, 1274126177); h ^= h >>> 16;
+  return ((h >>> 0) % 100000) / 100000;
+}
+
 export function facultyBlock(opts) {
   const {
     w = 60, d = 20, floors = 4, floorH = 3.6, groundH = 4.4, bay = 3.4,
@@ -118,12 +126,14 @@ export function facultyBlock(opts) {
   }
   const revealMat = stone ? stone.clone() : null;
   if (revealMat) {
-    revealMat.color = stone.color.clone().multiplyScalar(0.90);
+    revealMat.color = stone.color.clone().multiplyScalar(0.97);
     revealMat.roughness = Math.min(1, (stone.roughness ?? 0.9) + 0.03);
     if (!revealMat.map) revealMat.map = wallMottleTex();
   }
   const stoneG = [], glassG = [], trimG = [], baseG = [], roofG = [];
   const plantG = [], darkG = [];
+  const revealG = [], shadeG = [], curtainG = [];
+  const curtainMat = new THREE.MeshStandardMaterial({ color: 0xd2c9b2, roughness: 0.96 });
 
   // core mass, inset so the piers read as depth
   stoneG.push(boxAt(0, H / 2, 0, w - 0.3, H, d - 0.3));
@@ -135,8 +145,14 @@ export function facultyBlock(opts) {
     { len: d, ry: -Math.PI / 2, ox: -w / 2, oz: 0, nx: -1, nz: 0 },
   ];
 
+  let si = -1;
   for (const s of sides) {
+    si++;
     const bays = Math.max(2, Math.round(s.len / bay));
+    // local (along the wall, out of the wall) -> world, for every opening on this side
+    const P = (uu, oo) => (s.ry === 0 || s.ry === Math.PI
+      ? [s.ox + s.nx * oo + uu * (s.ry === 0 ? 1 : -1), s.oz + s.nz * oo]
+      : [s.ox + s.nx * oo, s.oz + s.nz * oo - uu * (s.ry === Math.PI / 2 ? 1 : -1)]);
     const bw = s.len / bays;
     // floor bands + spandrels
     for (let f = 0; f < floors; f++) {
@@ -150,15 +166,43 @@ export function facultyBlock(opts) {
         trimG.push(boxAt(s.ox + s.nx * 0.28 + ux, y0 + 0.45, s.oz + s.nz * 0.28 + uz, bw - 0.5, 0.9, 0.44, s.ry));
         trimG.push(boxAt(s.ox + s.nx * 0.24 + ux, y0 + fh - 0.28, s.oz + s.nz * 0.24 + uz, bw - 0.5, 0.56, 0.36, s.ry));
       }
-      // windows
+      // windows: a stone reveal stands proud of the wall face and the pane sits behind it,
+      // so every opening has a shadow down its jambs and under its head instead of a dark
+      // rectangle lying flat on the wall. Nothing is one repeated tile either: a seeded
+      // draw per opening decides curtains, an open leaf, a two-pane window, a condenser.
       for (let b = 0; b < bays; b++) {
         const u = -s.len / 2 + bw * (b + 0.5);
-        const wx = s.ox + s.nx * 0.06 + Math.cos(s.ry) * u * 0 + (s.ry === 0 || s.ry === Math.PI ? u : 0) * (s.ry === 0 ? 1 : -1);
-        const wz = s.oz + s.nz * 0.06 + (s.ry === Math.PI / 2 || s.ry === -Math.PI / 2 ? -u * (s.ry === Math.PI / 2 ? 1 : -1) : 0);
-        const wh = fh - 1.9, wy = y0 + 0.9 + wh / 2;
-        glassG.push(boxAt(wx, wy, wz, Math.min(bw - 1.0, 2.3), wh, 0.12, s.ry));
-        // window frame
-        trimG.push(boxAt(wx, wy + wh / 2 + 0.06, wz + s.nz * 0.05, Math.min(bw - 0.9, 2.4), 0.12, 0.2, s.ry));
+        const wh = fh - 1.45, wy = y0 + 0.78 + wh / 2;
+        const ww = Math.min(bw - 0.7, 2.6);
+        const RD = 0.32;                       // how far the reveal stands off the face
+        const r1 = hash01(si, f, b, 1), r2 = hash01(si, f, b, 2);
+        const [gx, gz] = P(u, -0.13);          // the pane, set back inside the reveal
+        glassG.push(boxAt(gx, wy, gz, ww, wh, 0.08, s.ry));
+        for (const sgn of [-1, 1]) {           // jambs
+          const [jx, jz] = P(u + sgn * (ww / 2 + 0.10), 0.0);
+          revealG.push(boxAt(jx, wy, jz, 0.14, wh + 0.36, RD, s.ry));
+        }
+        const [hx, hz] = P(u, 0.0);            // head
+        revealG.push(boxAt(hx, wy + wh / 2 + 0.09, hz, ww + 0.28, 0.18, RD, s.ry));
+        const [sx2, sz2] = P(u, 0.08);         // sill, wider and standing further out
+        revealG.push(boxAt(sx2, wy - wh / 2 - 0.10, sz2, ww + 0.40, 0.18, RD + 0.18, s.ry));
+        const [shx, shz] = P(u, -0.18);        // the shadow under the head
+        shadeG.push(boxAt(shx, wy + wh / 2 - 0.10, shz, ww - 0.02, 0.20, 0.02, s.ry));
+
+        if (r1 < 0.16) {                       // curtains drawn behind the glass
+          const [cx3, cz3] = P(u, -0.26);
+          curtainG.push(boxAt(cx3, wy, cz3, ww - 0.08, wh - 0.06, 0.05, s.ry));
+        } else if (r1 < 0.27) {                // one leaf standing open, out of the wall plane
+          const [ox3, oz3] = P(u - ww / 2 + 0.16, 0.02);
+          glassG.push(boxAt(ox3, wy, oz3, ww * 0.46, wh * 0.84, 0.05, s.ry + 0.95));
+        } else if (r1 < 0.36) {                // a mullion down the middle: two panes, not one
+          const [mx, mz] = P(u, -0.16);
+          trimG.push(boxAt(mx, wy, mz, 0.10, wh, 0.10, s.ry));
+        }
+        if (f > 0 && r2 < 0.14) {              // a condenser box under an upper window
+          const [ax, az] = P(u + 0.5, 0.16);
+          darkG.push(boxAt(ax, wy - wh / 2 - 0.36, az, 0.62, 0.44, 0.34, s.ry));
+        }
       }
       // piers between bays
       for (let b = 0; b <= bays; b++) {
@@ -180,11 +224,14 @@ export function facultyBlock(opts) {
   roofG.push(boxAt(w / 2 - 0.2, H + 0.75, 0, 0.4, 0.9, d));
   roofG.push(boxAt(-w / 2 + 0.2, H + 0.75, 0, 0.4, 0.9, d));
 
-  // entrance: steps, portal, canopy on two columns
+  // entrance: a portal that stands out of the wall, doors set back under it
   const ez = d / 2 + 0.1;
   baseG.push(boxAt(0, 0.12, ez + 1.4, 12, 0.24, 2.8));
   baseG.push(boxAt(0, 0.36, ez + 0.6, 10, 0.48, 1.6));
-  glassG.push(boxAt(0, 2.0, ez + 0.02, 6.4, 3.4, 0.16));
+  for (const sx of [-4.6, 4.6]) stoneG.push(boxAt(sx, 3.1, ez + 0.55, 1.5, 6.2, 1.5));
+  stoneG.push(boxAt(0, 6.05, ez + 0.55, 10.7, 1.7, 1.5));
+  revealG.push(boxAt(0, 2.05, ez - 0.05, 8.2, 4.1, 0.30));
+  glassG.push(boxAt(0, 2.0, ez - 0.22, 6.4, 3.4, 0.16));
   trimG.push(boxAt(0, 3.9, ez + 0.1, 7.6, 0.4, 0.5));
   for (const sx of [-3.2, 3.2]) {
     stoneG.push(boxAt(sx, 2.0, ez + 2.6, 0.5, 4.0, 0.5));
@@ -205,6 +252,7 @@ export function facultyBlock(opts) {
   mk(roofG, roof || trim);
   roofPlant(w, d, H, Math.round(w * 3 + H * 7), stoneG, plantG, darkG);
   mk(stoneG, stone); mk(plantG, PLANT_MAT); mk(darkG, DARK_MAT);
+  mk(revealG, revealMat); mk(shadeG, SHADE_MAT); mk(curtainG, curtainMat);
   // name band over the entrance, same treatment as the banded blocks, so the oldest
   // faculty carries its name like the newer ones do
   if (name) {
@@ -493,7 +541,7 @@ export function bandBlock(opts) {
     tex.anisotropy = 4;
     const plate = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.2),
       new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
-    plate.position.set(0, 3.55, ez + 0.62);
+    plate.position.set(0, 6.05, ez + 1.32);
     grp.add(plate);
   }
   grp.userData.block = { w: opts.w, d: opts.d };
