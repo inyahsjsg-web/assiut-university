@@ -635,6 +635,9 @@ export function addPaths(scene, data) {
         const px = w[0][0] + dx * t + nx * side * (2.3 + rnd() * 0.7);
         const pz = w[0][1] + dz * t + nz * side * (2.3 + rnd() * 0.7);
         if (!pointInPoly(px, pz, data.campus) || !okSpot(px, pz)) continue;
+        // the flower clumps are faceted lumps too, and two of them sat at the foot of the
+        // faculty steps in the middle of every entrance shot: keep them off that doorstep
+        if (Math.hypot(px + 381, pz + 72) < 26) continue;
         flowerSpots.push([px, pz, rnd() * 6.283, 0.85 + rnd() * 0.7, Math.floor(rnd() * 3)]);
       }
     }

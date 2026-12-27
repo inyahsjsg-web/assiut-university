@@ -1579,3 +1579,7 @@ Verified head-on at the faculty entrance, at the chase camera, 390 x 844: the po
 Gold on beige did not read at phone size. The plate on the portal header is now the same treatment as the gate board, which is the one that worked: a dark navy panel, a thin gold rule and light letters. The two entrance piers got a plinth and a capital (10-15 cm proud), because a bare 1.5 m square pier reads as a box rather than a column.
 
 Verified head-on at the chase camera, 390 x 844: the name reads, the plinth and capital read on both piers, the door leaves and the lit lobby are visible behind the glass. Still open: two small faceted stones at the foot of the steps are still there — the filter added this round targets the rock scatter, and these come from a different one (flowers or lawn), so they are still in the frame.
+
+## The doorstep is clear (Dec 27)
+
+The two faceted lumps at the foot of the faculty steps were flower clumps (a 0.34 m icosahedron, scaled up to 1.55), not rocks, so the rock filter never touched them. Flower clumps are now kept 26 m clear of the faculty entrance. Verified head-on at the chase camera: the steps, the doors, the lit lobby, the plinths and capitals and the name all read, and there is nothing faceted in the frame. The facade is done.
