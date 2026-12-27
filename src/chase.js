@@ -268,6 +268,15 @@ export function createChase(scene, roads, opts = {}) {
     spawnCars(Math.min(5, level), px, pz, heading || 0);
   }
 
+  // caught: the same chase again, one level lower so the net level does not move. The card
+  // promises "this chase again", and the automatic restart after the card has to keep that
+  // promise too: it used to call startChase, so a player who did not tap the button within
+  // 2.2 s came back to one more police car than the chase they had just lost.
+  function retryChase(px, pz, heading) {
+    if (level > 0) level--;
+    startChase(px, pz, heading);
+  }
+
   function update(dt, player, canStand) {
     let contact = false;
     if (state === 'chase') {
@@ -386,7 +395,7 @@ export function createChase(scene, roads, opts = {}) {
       }
     } else {
       timer += dt;
-      if (timer > 2.2 && level < FINAL) startChase(player.x, player.z, player.heading);
+      if (timer > 2.2 && level < FINAL) retryChase(player.x, player.z, player.heading);
     }
     return { state, level, marker, contact, cars: cars.map(c => [c.x, c.z]), dbg: cars.map(c => [Math.round(c.x), Math.round(c.z), +c.speed.toFixed(1), +c.heading.toFixed(2), c.path ? c.path.length : -1, c.pi, c.path && c.path[c.pi] ? [Math.round(c.path[c.pi][0]), Math.round(c.path[c.pi][1])] : null]) };
   }
@@ -401,10 +410,19 @@ export function createChase(scene, roads, opts = {}) {
     restart(px, pz, heading) { level = 0; startChase(px, pz, heading); },
     // caught: the same chase again from where the taxi is standing, so the player is
     // never left on the red screen with nothing to press
-    retry(px, pz, heading) { if (level > 0) level--; startChase(px, pz, heading); },
+    retry(px, pz, heading) { retryChase(px, pz, heading); },
     finish() { state = 'finished'; timer = 0; if (markerMesh) markerMesh.visible = false; },
     // debug only: drop the escape marker at a chosen point so the escape -> next chase
     // path can be driven in a test instead of hoping the picked node is reachable
     setMarkerForTest(x, z) { setMarker([x, z]); },
+    // debug only: park a chaser at a chosen point so a frame can show a police car beside
+    // the taxi without waiting for the AI to drive itself there
+    putCarForTest(i, x, z, heading) {
+      const c = cars[i];
+      if (!c) return false;
+      c.x = x; c.z = z; c.heading = heading || 0; c.path = null; c.pi = 0; c.repath = 0;
+      c.group.position.set(x, 0, z);
+      return true;
+    },
   };
 }
