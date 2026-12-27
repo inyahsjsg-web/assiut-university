@@ -292,7 +292,10 @@ export function addPaths(scene, data) {
       const side = k % 2 ? 1 : -1;
       const nx = dz * side, nz = -dx * side;
       const px = w[0][0] + dx * t + nx * 5.4, pz = w[0][1] + dz * t + nz * 5.4;
-      if (okSpot(px, pz)) treeSpots.push([px, pz]);
+      const nr = nearestOnRoads(roads, px, pz);
+      // no round crown within 22 m of a carriageway: the strip the player drives past is
+      // palms, and a faceted blob belongs deeper in the campus
+      if (okSpot(px, pz) && (!nr || nr.d > 22)) treeSpots.push([px, pz]);
       if (k % 3 === 0) {
         const bx = w[0][0] + dx * t - nx * 5.0, bz = w[0][1] + dz * t - nz * 5.0;
         if (okSpot(bx, bz)) benchSpots.push([bx, bz, Math.atan2(-nx, -nz)]);
@@ -476,7 +479,9 @@ export function addPaths(scene, data) {
       let k = i;
       for (let t = 4; t < L; t += 11) {
         k++;
-        for (const off of [7, 15]) {
+        // round trees are pushed back off the carriageway: the strip along the road is palms
+        // only, and a round crown belongs deeper in the campus, not three metres from the lens
+        for (const off of [26, 34]) {
           const px = a[0] + (ex / L) * t + nx * sgn * off;
           const pz = a[1] + (ez / L) * t + nz * sgn * off;
           if (okSpot(px, pz) && !nearWalk(px, pz)) roadTrees.push([px, pz, (k * 1.7 + off) % 6.283]);
