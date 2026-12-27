@@ -318,6 +318,23 @@ export function createChase(scene, roads, opts = {}) {
         }
         let tx, tz;
         const pd0 = Math.hypot(player.x - c.x, player.z - c.z);
+        // Commit. Inside 6 m a chaser stops navigating and drives straight at the taxi with a
+        // floor under its speed: it used to arrive at 3.8 m, lose its waypoint and sit beside
+        // the player for seconds, which reads as the AI hesitating next to you. Now it either
+        // hits or pins the taxi, and a car standing still next to the player is a bug.
+        if (pd0 < 6) {
+          const wantC = Math.atan2(player.x - c.x, -(player.z - c.z));
+          let dc = wantC - c.heading;
+          while (dc > Math.PI) dc -= Math.PI * 2;
+          while (dc < -Math.PI) dc += Math.PI * 2;
+          c.heading += Math.max(-4.5 * dt, Math.min(4.5 * dt, dc));
+          c.speed = Math.max(c.speed, 9 + (6 - pd0) * 2.2);
+          c.x += Math.sin(c.heading) * c.speed * dt;
+          c.z += -Math.cos(c.heading) * c.speed * dt;
+          c.group.position.set(c.x, 0, c.z);
+          c.group.rotation.y = c.heading;
+          continue;
+        }
         const wp = c.path[Math.min(c.pi, c.path.length - 1)];
         tx = wp[0]; tz = wp[1];
         if (pd0 < 30 || offRoadFar) { tx = player.x; tz = player.z; }

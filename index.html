@@ -73,6 +73,15 @@
     padding:4px 14px;text-align:center;color:#fff;pointer-events:none;min-width:150px}
   #mtitle{font-size:14px;font-weight:700;letter-spacing:.2px}
   #mdist{font-size:12px;color:#9fe3b6;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:6px}
+  /* the security car is behind the camera most of the time: this line and the edge of the
+     screen are the only thing that says someone is closing in */
+  #copLine{font-size:12px;color:#ff9a9a;font-variant-numeric:tabular-nums;margin-top:2px;letter-spacing:.2px}
+  #copLine b{font-weight:800;color:#ffd0d0}
+  #copLine.hot{color:#ff6060}
+  #copLine.hot b{color:#fff}
+  #copLine.hide{display:none}
+  #vig{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity .18s linear;
+    box-shadow:inset 0 0 120px 40px rgba(214,26,26,.75), inset 0 0 42px 8px rgba(255,64,64,.35)}
   #mArrow{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;
     border-bottom:9px solid #9fe3b6;transform-origin:50% 55%;will-change:transform}
   #caught{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:13;
@@ -141,6 +150,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="vig"></div>
 <div id="hud"><div><div id="topL"><div id="badge">جامعة أسيوط · U1</div><div id="speed">0</div></div>
   <div id="dmgWrap"><i id="dmgFill"></i></div><div id="dmgLabel">حالة التاكسي</div></div>
   <div id="right"><div id="money">$0</div><canvas id="map" width="200" height="200"></canvas></div>
@@ -154,7 +164,7 @@
 </div>
 <button id="tilt">تحكم: لمس</button>
 <button id="snd">🔊</button>
-<div id="mission"><div id="mtitle">اهرب من الأمن</div><div id="mdist"><span id="mArrow"></span><span id="mText">—</span></div></div>
+<div id="mission"><div id="mtitle">اهرب من الأمن</div><div id="mdist"><span id="mArrow"></span><span id="mText">—</span></div><div id="copLine" class="hide">الأمن <b id="copM">—</b> م</div></div>
 <div id="crashFlash"></div>
 <div id="caught"><div id="caughtCard"><h2>تم القبض عليك</h2><div id="caughtSub">الأمن لحقك. جرّب المطاردة دي تاني.</div><button id="caughtGo">حاول تاني</button></div></div>
 <div id="win"><div id="winCard"><h2>خلصت المطاردات</h2><div id="winSub">هربت من ست مطاردات في جامعة أسيوط</div><div id="winMoney">$0</div><button id="winGo">العب تاني</button></div></div>

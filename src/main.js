@@ -306,6 +306,12 @@ const distEl = document.getElementById('mText');
 // a reward has to outlive the frame that earns it: the distance line is rewritten every
 // frame, which used to wipe the "+$400" escape bonus before it was ever drawn
 let rewardUntil = 0, rewardText = '';
+// the chase readout: how far the nearest security car is, and a red edge that grows as it
+// closes. The car sits behind the chase camera most of the time, so without this the only
+// sign of a chase is the siren.
+const copLineEl = document.getElementById('copLine');
+const copMEl = document.getElementById('copM');
+const vigEl = document.getElementById('vig');
 const arrowEl = document.getElementById('mArrow');
 const caughtEl = document.getElementById('caught');
 
@@ -1489,6 +1495,17 @@ function animate() {
   if (info && info.cars) for (const c of info.cars) {
     const d = Math.hypot(c[0] - st.x, c[1] - st.z);
     if (d < nearest) nearest = d;
+  }
+  {
+    const chasing = !!(info && info.state === 'chase' && isFinite(nearest));
+    if (copLineEl) {
+      copLineEl.classList.toggle('hide', !chasing);
+      if (chasing) {
+        copMEl.textContent = String(Math.round(nearest));
+        copLineEl.classList.toggle('hot', nearest < 25);
+      }
+    }
+    if (vigEl) vigEl.style.opacity = chasing ? String(Math.max(0, Math.min(0.9, (55 - nearest) / 42))) : '0';
   }
   audio.update({ speed: st.speed, boosting: st.boosting, nearest, state: info ? info.state : 'chase' });
   const cf = document.getElementById('crashFlash');

@@ -1583,3 +1583,19 @@ Verified head-on at the chase camera, 390 x 844: the name reads, the plinth and 
 ## The doorstep is clear (Dec 27)
 
 The two faceted lumps at the foot of the faculty steps were flower clumps (a 0.34 m icosahedron, scaled up to 1.55), not rocks, so the rock filter never touched them. Flower clumps are now kept 26 m clear of the faculty entrance. Verified head-on at the chase camera: the steps, the doors, the lit lobby, the plinths and capitals and the name all read, and there is nothing faceted in the frame. The facade is done.
+
+## A caught chase is the same chase again (Dec 27)
+
+The card says «جرّب المطاردة دي تاني», but the automatic restart behind the card went through the level-up path, so a player who did not tap the button within 2.2 s came back to one more police car than the chase they had just lost. The restart now calls the same retry the button calls (one level down, then start), so being caught costs the chase and nothing else. Measured in a real run: caught on level 1, three seconds later still level 1 with the card up; the same sample before the change read level 2 with the card gone.
+
+## The escape bonus stays on the screen (Dec 27)
+
+The distance line under the mission title is rewritten every frame, so the «+$» bonus was overwritten in the frame that set it and the player never saw the reward. The bonus now holds the line for 1.6 s before the distance takes it back.
+
+## A chaser commits inside 6 m (Dec 27)
+
+Sampled in a real run: a security car reached 3.8 m from a standing taxi and then sat there for six seconds without catching, because its waypoint was the player's node and it had arrived. Inside 6 m a chaser now drops navigation and drives straight at the taxi with a floor under its speed, so it either hits or pins it. A car standing still next to the player is a bug, not a standoff. Measured after the change: a car dropped 5 m in front of a standing taxi closed to 2.1 m and caught.
+
+## The chase is readable without the siren (Dec 27)
+
+The security car is behind the chase camera most of the time, so a real frame with a car 13 m behind the taxi showed no car at all. The HUD now carries «الأمن NN م» under the mission line, red under 25 m, and a red edge that fades in from 55 m and is strong inside 15 m. Verified in two frames from the chase camera at 390 x 844: at 42 m the line reads and the edge is faint, at 8 m the line is red and the edge frames the whole screen. The indicator hides itself the moment the state leaves `chase`.
