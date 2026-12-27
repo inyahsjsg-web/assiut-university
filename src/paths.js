@@ -701,6 +701,9 @@ export function addPaths(scene, data) {
         if (near) break;
       }
       if (near) continue;
+      // nothing faceted on the faculty's doorstep: the rocks and scrub are kept clear of
+      // the entrance steps, where they sat in the middle of the shot
+      if (Math.hypot(px + 381, pz + 72) < 26) continue;
       if (rnd() < 0.74) scrubSpots.push([px, pz, rnd() * 6.283, 0.9 + rnd() * 1.6]);
       else rockSpots.push([px, pz, rnd() * 6.283, 0.6 + rnd() * 1.2]);
     }

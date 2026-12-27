@@ -247,7 +247,13 @@ export function facultyBlock(opts) {
   const ez = d / 2 + 0.1;
   baseG.push(boxAt(0, 0.12, ez + 1.4, 12, 0.24, 2.8));
   baseG.push(boxAt(0, 0.36, ez + 0.6, 10, 0.48, 1.6));
-  for (const sx of [-4.6, 4.6]) stoneG.push(boxAt(sx, 3.1, ez + 0.55, 1.5, 6.2, 1.5));
+  for (const sx of [-4.6, 4.6]) {
+    stoneG.push(boxAt(sx, 3.1, ez + 0.55, 1.5, 6.2, 1.5));
+    // a plinth and a capital: a bare square pier reads as a box, these two make it a column
+    stoneG.push(boxAt(sx, 0.22, ez + 0.55, 1.86, 0.44, 1.86));
+    revealG.push(boxAt(sx, 5.86, ez + 0.55, 1.80, 0.30, 1.80));
+    revealG.push(boxAt(sx, 5.66, ez + 0.55, 1.66, 0.14, 1.66));
+  }
   stoneG.push(boxAt(0, 6.05, ez + 0.55, 10.7, 1.7, 1.5));
   revealG.push(boxAt(0, 2.05, ez - 0.05, 8.2, 4.1, 0.30));
   glassG.push(boxAt(0, 2.0, ez - 0.22, 6.4, 3.4, 0.16));
@@ -286,8 +292,11 @@ export function facultyBlock(opts) {
     const cv = document.createElement('canvas');
     cv.width = 1024; cv.height = 128;
     const c = cv.getContext('2d');
-    c.fillStyle = '#efe8d8'; c.fillRect(0, 0, 1024, 128);
-    c.fillStyle = '#8a6a1f';
+    // gold on beige did not read at 390 px. The gate board is the one that worked: a dark
+    // panel with light letters and a thin gold rule.
+    c.fillStyle = '#123a5e'; c.fillRect(0, 0, 1024, 128);
+    c.strokeStyle = '#c9a24a'; c.lineWidth = 7; c.strokeRect(8, 8, 1008, 112);
+    c.fillStyle = '#f6f3ea';
     c.font = 'bold 74px "Noto Naskh Arabic", "Amiri", serif';
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(name, 512, 68);

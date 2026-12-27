@@ -1573,3 +1573,9 @@ Verified from the real chase camera at two points, both frames inspected: the cl
 A faceted round crown three metres from the lens is the one thing not to show, and adding faces only made it a smoother polyhedron. The roadside band is palms now: the road trees moved from 7 and 15 m off the carriageway to 26 and 34 m, and the walkway trees are dropped wherever the nearest road is closer than 22 m (`nearestOnRoads`, which was already in the file for the planting pass). The round trees still exist, just deeper in the campus where the player passes them at a distance.
 
 Verified head-on at the faculty entrance, at the chase camera, 390 x 844: the portal piers, the header with the name, the four door leaves and the lit lobby behind them all read, and the crown that used to stand in front of the doors is gone. Two small stones at the foot of the steps are the only faceted thing left in that frame.
+
+## The faculty name reads at 390 px, and the entrance piers are columns (Dec 27)
+
+Gold on beige did not read at phone size. The plate on the portal header is now the same treatment as the gate board, which is the one that worked: a dark navy panel, a thin gold rule and light letters. The two entrance piers got a plinth and a capital (10-15 cm proud), because a bare 1.5 m square pier reads as a box rather than a column.
+
+Verified head-on at the chase camera, 390 x 844: the name reads, the plinth and capital read on both piers, the door leaves and the lit lobby are visible behind the glass. Still open: two small faceted stones at the foot of the steps are still there — the filter added this round targets the rock scatter, and these come from a different one (flowers or lawn), so they are still in the frame.
