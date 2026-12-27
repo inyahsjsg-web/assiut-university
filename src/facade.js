@@ -128,12 +128,25 @@ export function facultyBlock(opts) {
   if (revealMat) {
     revealMat.color = stone.color.clone().multiplyScalar(0.97);
     revealMat.roughness = Math.min(1, (stone.roughness ?? 0.9) + 0.03);
-    if (!revealMat.map) revealMat.map = wallMottleTex();
+    // no map on the reveal: its faces are a hand's width wide, and the wall's mottle map
+    // box-uv'd onto a face that narrow stretches into vertical grain, which read as timber
+    revealMat.map = null;
   }
   const stoneG = [], glassG = [], trimG = [], baseG = [], roofG = [];
   const plantG = [], darkG = [];
-  const revealG = [], shadeG = [], curtainG = [];
-  const curtainMat = new THREE.MeshStandardMaterial({ color: 0xd2c9b2, roughness: 0.96 });
+  const revealG = [], shadeG = [], curtainG = [], litG = [];
+  const curtainMat = new THREE.MeshStandardMaterial({ color: 0xe4dbc6, roughness: 0.96 });
+  // the wall's mottle map is box-uv'd, so a 0.55 m pier and a 20 m face both get 0..1 and
+  // the noise stretches into vertical grain on the narrow ones. Tiling it finer per face
+  // keeps the grain the same size whatever the face is.
+  let stoneM = stone;
+  if (stone && stone.map) {
+    // the faculty wall is one plane: the mottle map box-uv'd onto the 1.1 m strips between
+    // openings gives each strip a different slice of the noise, which read as vertical
+    // timber. Flat stone, with the relief coming from the courses and the window reveals.
+    stoneM = stone.clone();
+    stoneM.map = null;
+  }
 
   // core mass, inset so the piers read as depth
   stoneG.push(boxAt(0, H / 2, 0, w - 0.3, H, d - 0.3));
@@ -173,7 +186,7 @@ export function facultyBlock(opts) {
       for (let b = 0; b < bays; b++) {
         const u = -s.len / 2 + bw * (b + 0.5);
         const wh = fh - 1.45, wy = y0 + 0.78 + wh / 2;
-        const ww = Math.min(bw - 0.7, 2.6);
+        const ww = Math.min(bw - 1.7, 2.3);
         const RD = 0.32;                       // how far the reveal stands off the face
         const r1 = hash01(si, f, b, 1), r2 = hash01(si, f, b, 2);
         const [gx, gz] = P(u, -0.13);          // the pane, set back inside the reveal
@@ -189,13 +202,24 @@ export function facultyBlock(opts) {
         const [shx, shz] = P(u, -0.18);        // the shadow under the head
         shadeG.push(boxAt(shx, wy + wh / 2 - 0.10, shz, ww - 0.02, 0.20, 0.02, s.ry));
 
-        if (r1 < 0.16) {                       // curtains drawn behind the glass
-          const [cx3, cz3] = P(u, -0.26);
-          curtainG.push(boxAt(cx3, wy, cz3, ww - 0.08, wh - 0.06, 0.05, s.ry));
-        } else if (r1 < 0.27) {                // one leaf standing open, out of the wall plane
-          const [ox3, oz3] = P(u - ww / 2 + 0.16, 0.02);
-          glassG.push(boxAt(ox3, wy, oz3, ww * 0.46, wh * 0.84, 0.05, s.ry + 0.95));
-        } else if (r1 < 0.36) {                // a mullion down the middle: two panes, not one
+        // masonry courses: faint horizontal joints in the wall either side of the opening,
+        // nothing vertical standing proud, so no face is narrow enough to read as timber
+        for (let cy = y0 + 0.44; cy < y0 + fh - 0.12; cy += 0.86) {
+          if (cy > wy - wh / 2 - 0.26 && cy < wy + wh / 2 + 0.26) continue;
+          const half = (bw - ww) / 2 - 0.08;
+          if (half < 0.14) continue;
+          for (const sgn of [-1, 1]) {
+            const [kx, kz] = P(u + sgn * (ww / 2 + half / 2 + 0.04), -0.13);
+            shadeG.push(boxAt(kx, cy, kz, half, 0.03, 0.02, s.ry));
+          }
+        }
+        if (r1 < 0.20) {                       // curtains drawn behind the glass
+          const [cx3, cz3] = P(u, -0.24);
+          curtainG.push(boxAt(cx3, wy, cz3, ww - 0.06, wh - 0.04, 0.05, s.ry));
+        } else if (r1 < 0.32) {                // one leaf standing open, out of the wall plane
+          const [ox3, oz3] = P(u - ww / 2 + 0.20, 0.06);
+          glassG.push(boxAt(ox3, wy, oz3, ww * 0.58, wh * 0.88, 0.05, s.ry + 1.15));
+        } else if (r1 < 0.41) {                // a mullion down the middle: two panes, not one
           const [mx, mz] = P(u, -0.16);
           trimG.push(boxAt(mx, wy, mz, 0.10, wh, 0.10, s.ry));
         }
@@ -204,13 +228,8 @@ export function facultyBlock(opts) {
           darkG.push(boxAt(ax, wy - wh / 2 - 0.36, az, 0.62, 0.44, 0.34, s.ry));
         }
       }
-      // piers between bays
-      for (let b = 0; b <= bays; b++) {
-        const u = -s.len / 2 + bw * b;
-        const px = s.ox + s.nx * 0.2 + (s.ry === 0 || s.ry === Math.PI ? u * (s.ry === 0 ? 1 : -1) : 0);
-        const pz = s.oz + s.nz * 0.2 + (s.ry === Math.PI / 2 || s.ry === -Math.PI / 2 ? -u * (s.ry === Math.PI / 2 ? 1 : -1) : 0);
-        stoneG.push(boxAt(px, y0 + fh / 2, pz, 0.55, fh, 0.42, s.ry));
-      }
+      // no piers stand proud between the bays: a narrow projecting face is what read as a
+      // timber batten. The wall is one plane and its relief comes from the courses.
     }
     // cornice
     trimG.push(boxAt(s.ox + s.nx * 0.3, H + 0.18, s.oz + s.nz * 0.3, s.len + 0.6, 0.36, 0.6, s.ry));
@@ -232,6 +251,13 @@ export function facultyBlock(opts) {
   stoneG.push(boxAt(0, 6.05, ez + 0.55, 10.7, 1.7, 1.5));
   revealG.push(boxAt(0, 2.05, ez - 0.05, 8.2, 4.1, 0.30));
   glassG.push(boxAt(0, 2.0, ez - 0.22, 6.4, 3.4, 0.16));
+  // a lobby behind the glass: the entrance read as a black hole, so there is something lit
+  // on the far side of the doors
+  litG.push(boxAt(0, 2.05, ez - 0.78, 7.6, 3.5, 0.08));
+  // the doors themselves: four leaves in stone frames, with a transom over them
+  for (const dx of [-3.2, -1.6, 0, 1.6, 3.2]) trimG.push(boxAt(dx, 2.0, ez - 0.14, 0.14, 3.4, 0.22));
+  trimG.push(boxAt(0, 3.34, ez - 0.14, 6.6, 0.14, 0.24));
+  trimG.push(boxAt(0, 0.70, ez - 0.14, 6.6, 0.14, 0.24));
   trimG.push(boxAt(0, 3.9, ez + 0.1, 7.6, 0.4, 0.5));
   for (const sx of [-3.2, 3.2]) {
     stoneG.push(boxAt(sx, 2.0, ez + 2.6, 0.5, 4.0, 0.5));
@@ -251,8 +277,9 @@ export function facultyBlock(opts) {
   mk(baseG, base || stone);
   mk(roofG, roof || trim);
   roofPlant(w, d, H, Math.round(w * 3 + H * 7), stoneG, plantG, darkG);
-  mk(stoneG, stone); mk(plantG, PLANT_MAT); mk(darkG, DARK_MAT);
+  mk(stoneG, stoneM); mk(plantG, PLANT_MAT); mk(darkG, DARK_MAT);
   mk(revealG, revealMat); mk(shadeG, SHADE_MAT); mk(curtainG, curtainMat);
+  mk(litG, new THREE.MeshStandardMaterial({ color: 0xd8c9a6, emissive: 0x9c8552, emissiveIntensity: 0.7, roughness: 0.95 }));
   // name band over the entrance, same treatment as the banded blocks, so the oldest
   // faculty carries its name like the newer ones do
   if (name) {

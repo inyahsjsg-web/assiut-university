@@ -1425,7 +1425,7 @@ function animate() {
     if (people) people.update(dt, [{ x: st.x, z: st.z }, ...info.cars.map(c => ({ x: c[0], z: c[1] }))]);
     if (info.marker) {
       const d = Math.hypot(info.marker[0] - st.x, info.marker[1] - st.z);
-      distEl.textContent = Math.round(d) + ' م للهروب';
+      distEl.textContent = 'للهروب ' + Math.round(d) + ' م';
       // a compass chevron next to the distance: up is straight ahead, so the target
       // is readable even when it is behind the car and off the screen
       if (arrowEl) {

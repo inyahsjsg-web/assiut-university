@@ -58,7 +58,8 @@ function mergeGeos(list) {
 // scatter, so this costs a draw call and no per-tree geometry.
 function addCrownClumps(scene, list) {
   if (!list.length) return;
-  const g = new THREE.IcosahedronGeometry(1, 0);
+  const g = new THREE.IcosahedronGeometry(1, 1);   // 80 faces, not 20: up close the 20-face
+  // clump read as a green polyhedron next to the lens, which is the one thing not to show
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true, vertexColors: false });
   const im = new THREE.InstancedMesh(g, m, list.length);
   im.frustumCulled = false;   // instances are everywhere; the origin-sphere test would cull them
