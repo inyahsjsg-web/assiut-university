@@ -1382,6 +1382,30 @@ function animate() {
   // across that distance would fly the camera over the campus, so anything that far snaps
   camPos.lerp(camWant, camPos.distanceTo(camWant) > 40 ? 1 : Math.min(1, dt * 4));
   camera.position.copy(occludeCam(camPos, st, dt));
+  // A chaser on the taxi's bumper sits between the lens and the player's car: the camera is
+  // bound to the taxi, but the player ends up looking at the roof of a police car with their
+  // own car hidden behind it, which reads as the camera following the wrong vehicle. Lift the
+  // lens over the obstruction and pull it in a little so the taxi stays in view.
+  if (policePos.length) {
+    const ax = camera.position.x, az = camera.position.z;
+    const vx = st.x - ax, vz = st.z - az;
+    const L2 = vx * vx + vz * vz || 1;
+    let block = 0;
+    for (const c of policePos) {
+      const t = ((c[0] - ax) * vx + (c[1] - az) * vz) / L2;
+      if (t < 0.05 || t > 0.9) continue;
+      const perp = Math.hypot(c[0] - (ax + vx * t), c[1] - (az + vz * t));
+      if (perp < 2.8) block = Math.max(block, 1 - perp / 2.8);
+    }
+    if (block > 0) {
+      camera.position.y += 2.1 * block;
+      const dx = camera.position.x - st.x, dz = camera.position.z - st.z;
+      const d = Math.hypot(dx, dz) || 1;
+      const want = Math.max(3.4, d * (1 - 0.22 * block));
+      camera.position.x = st.x + (dx / d) * want;
+      camera.position.z = st.z + (dz / d) * want;
+    }
+  }
   lookAt.lerp(new THREE.Vector3(st.x + fx * camAim * camBack, aimY + (st.y || 0) * 0.25, st.z + fz * camAim * camBack), Math.min(1, dt * 6));
   camera.lookAt(lookAt);
   // the lens opens a little with speed: it reads as speed on a phone screen without

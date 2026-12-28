@@ -1599,3 +1599,7 @@ Sampled in a real run: a security car reached 3.8 m from a standing taxi and the
 ## The chase is readable without the siren (Dec 27)
 
 The security car is behind the chase camera most of the time, so a real frame with a car 13 m behind the taxi showed no car at all. The HUD now carries «الأمن NN م» under the mission line, red under 25 m, and a red edge that fades in from 55 m and is strong inside 15 m. Verified in two frames from the chase camera at 390 x 844: at 42 m the line reads and the edge is faint, at 8 m the line is red and the edge frames the whole screen. The indicator hides itself the moment the state leaves `chase`.
+
+## The player's car stays visible when a chaser is on its bumper (Dec 28)
+
+The chase camera is bound to the taxi, but a chaser five metres behind it sits in the corridor between the lens and the car. In a captured frame at 390 x 844 the player was looking at the roof of a black-and-white police car with its light bar, with their own taxi hidden beyond it, which reads as the camera following the police car. The lens now lifts over the obstruction and pulls in towards the taxi whenever a chaser sits inside that corridor, so the player's car is never covered. Verified on the same staged chase: at «الأمن ٥ م» the taxi is centred and clear; before the change the same moment showed the police car filling the lower half of the frame.
