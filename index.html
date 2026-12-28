@@ -27,20 +27,20 @@
      has to find a button. A ring at the bottom left shows the neutral point. */
   #steerZone{position:fixed;left:0;top:0;bottom:0;width:50%;z-index:3;touch-action:none}
   #steerBase{position:fixed;left:calc(env(safe-area-inset-left,0px) + 26px);
-    bottom:calc(env(safe-area-inset-bottom,0px) + 30px);width:138px;height:138px;border-radius:50%;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 44px);width:138px;height:138px;border-radius:50%;
     border:2px solid #ffffff26;background:#0000001f;pointer-events:none;z-index:4;
     display:flex;align-items:center;justify-content:center;transition:opacity .15s}
   #steerKnob{width:66px;height:66px;border-radius:50%;background:#ffffff2e;border:2px solid #ffffff77;
     box-shadow:0 2px 8px #0006;will-change:transform}
   #steerHint{position:fixed;left:calc(env(safe-area-inset-left,0px) + 26px);
-    bottom:calc(env(safe-area-inset-bottom,0px) + 176px);width:138px;text-align:center;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 190px);width:138px;text-align:center;
     color:#ffffffb0;font-size:11px;pointer-events:none;z-index:4;text-shadow:0 1px 3px #000}
   /* gas and brake: tall pills at the bottom right, hit area 14px larger than the
      drawn shape on every side */
   /* the pedals sat on the taxi's rear panel and hid its number plate. They are smaller,
      lower and pushed out toward the right edge so the back of the car stays clear. */
   #padR{position:fixed;right:calc(env(safe-area-inset-right,0px) + 4px);
-    bottom:calc(env(safe-area-inset-bottom,0px) + 6px);display:flex;gap:11px;align-items:flex-end;z-index:5}
+    bottom:calc(env(safe-area-inset-bottom,0px) + 26px);display:flex;gap:11px;align-items:flex-end;z-index:5}
   #colB{display:flex;flex-direction:column;gap:12px;align-items:center}
   /* the pills used to be a frosted blur over the scene, and over the white car that read
      as a smeared white blob with no shape. They are solid dark now, like the other HUD

@@ -1603,3 +1603,7 @@ The security car is behind the chase camera most of the time, so a real frame wi
 ## The player's car stays visible when a chaser is on its bumper (Dec 28)
 
 The chase camera is bound to the taxi, but a chaser five metres behind it sits in the corridor between the lens and the car. In a captured frame at 390 x 844 the player was looking at the roof of a black-and-white police car with its light bar, with their own taxi hidden beyond it, which reads as the camera following the police car. The lens now lifts over the obstruction and pulls in towards the taxi whenever a chaser sits inside that corridor, so the player's car is never covered. Verified on the same staged chase: at «الأمن ٥ م» the taxi is centred and clear; before the change the same moment showed the police car filling the lower half of the frame.
+
+## The controls sit above the bottom of the phone screen (Dec 28)
+
+In a 390 x 844 capture the pedals and the steering ring were anchored 6 px and 30 px from the bottom edge, so their rounded bottoms ran into the screen edge and a phone with a home bar would have covered them. The whole control row now clears the safe-area inset plus 26 px under the pedals and 44 px under the steering ring. Measured on the live build with the real layout: at 390 x 844 the pedal row ends 26 px above the bottom and the steering ring 44 px; at 393 x 852 the same, 26 px and 44 px.
