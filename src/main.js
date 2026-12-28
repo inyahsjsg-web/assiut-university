@@ -502,6 +502,19 @@ async function start() {
     wing.rotation.y = -1.34;
     scene.add(wing);
   }
+  // Faculty of Science (OSM relation 1400892). Its outline is a courtyard comb, not one
+  // rectangle: two 20 m bars 67 m apart joined by a 17 m cross-bar at the south end, total
+  // 133 x 88 m. Built as those three bars on the real outline (centre -275,-425, long axis
+  // -84.4 deg) instead of one slab, so it reads as the building that is actually on the map.
+  const stoneSci = new THREE.MeshStandardMaterial({ color: 0xc0aa86, roughness: 0.92, map: stoneTex(5, 3) });
+  const sciMats = { stone: stoneSci, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
+  const sciBack = bandBlock({ w: 96, d: 20, floors: 4, groundH: 4.6, floorH: 3.4, name: 'كلية العلوم', ...sciMats });
+  sciBack.position.set(-306.2, 0, -424.9); sciBack.rotation.y = 1.472; scene.add(sciBack);
+  const sciFront = bandBlock({ w: 99, d: 20, floors: 4, groundH: 4.6, floorH: 3.4, ...sciMats });
+  sciFront.position.set(-238.7, 0, -422.8); sciFront.rotation.y = 1.472; scene.add(sciFront);
+  const sciWest = bandBlock({ w: 17, d: 67, floors: 4, groundH: 4.6, floorH: 3.4, ...sciMats });
+  sciWest.position.set(-287.8, 0, -367.3); sciWest.rotation.y = 1.472; scene.add(sciWest);
+
   // two more avenue blocks get a modelled front too: a 62 m bar on the east side at the
   // north end and the square block past it. No name band - their real identity is not
   // established, so they stay unnamed rather than carry a wrong faculty name.
@@ -600,7 +613,7 @@ async function start() {
     [-881.9, -205.9, 29.4, 23.2, 0.226], [-99.3, -608.2, 42.9, 12.4, -2.852],
     [-417.9, -524.2, 33.5, 14.5, 0.182], [-1141.7, -75.5, 24.0, 21.8, -2.766],
     [-774.5, -393.2, 41.6, 10.2, 0.313], [-406.5, 101.1, 33.3, 12.3, -2.882],
-    [-238.1, -429.9, 64.7, 5.9, -2.869], [-79.1, -441.4, 21.0, 17.5, -1.281],
+    [-79.1, -441.4, 21.0, 17.5, -1.281],
     [76.2, -585.0, 34.7, 9.6, 0.125], [-69.9, -413.7, 27.4, 12.0, -2.868],
     [41.6, -540.6, 30.1, 10.1, -2.998], [13.3, -492.3, 30.1, 8.3, 0.154],
     [-22.7, -449.4, 31.1, 7.6, -2.983], [-315.3, -501.6, 23.5, 10.3, 1.834],

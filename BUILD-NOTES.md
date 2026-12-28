@@ -1607,3 +1607,15 @@ The chase camera is bound to the taxi, but a chaser five metres behind it sits i
 ## The controls sit above the bottom of the phone screen (Dec 28)
 
 In a 390 x 844 capture the pedals and the steering ring were anchored 6 px and 30 px from the bottom edge, so their rounded bottoms ran into the screen edge and a phone with a home bar would have covered them. The whole control row now clears the safe-area inset plus 26 px under the pedals and 44 px under the steering ring. Measured on the live build with the real layout: at 390 x 844 the pedal row ends 26 px above the bottom and the steering ring 44 px; at 393 x 852 the same, 26 px and 44 px.
+
+## Dec 28: كلية العلوم — first faculty built from the real campus map
+
+The user's verdict on the 2 PM trial was about scope, not polish: "انت كل ده لسه معملتش ولا مبني ولا خريطة الجامعه اصلا". Only the gate and the avenue behind it existed as buildings anyone would recognise. So gameplay work stopped and the campus build started, one named faculty at a time, in the order of the plan sent to main (campus_plan.png).
+
+Faculty of Science, first of them. Its OSM outline (relation 1400892) is not a rectangle: it is a courtyard comb, two 20 m bars 67 m apart joined by a 17 m cross-bar at the south end, 133 x 88 m overall, long axis -84.4 deg. Building it as one slab would have put a wrong shape on a real name, so it is built as those three bars on the real outline: sciBack 96x20, sciFront 99x20, sciWest 17x67, all at rotation.y 1.472 around the outline centre (-275, -425). Four floors, stone 0xc0aa86, the same glass/trim/base/roof set the other faculties use, and the name band «كلية العلوم» on the back bar.
+
+Placing it needed a transform between lat/lon and the game's world coordinates. The game's footprints are hand-placed simplifications, not the raw OSM outlines, so a four-point fit from the four faculties that already existed left residuals up to 106 m. An ICP fit over the 80 campus footprints and the 156 OSM building polygons brings the median residual to 30 m, which is the floor set by the hand placement, and puts Science at (-275, -425). That transform is saved in /workspace/assiut-campus/transform-icp.json and the outline in science.json, so the next faculties do not re-derive it.
+
+One generic block was removed with it: the 64.7 x 5.9 sliver at (-238.1, -429.9) sat inside the front bar and poked through its facade. The block at (-212, -405) is kept: it is 60 m east of the outline and reads as a neighbour, not an overlap.
+
+Verified from a free camera over the complex at 844x390 (`sci_air.png`): three bars, floors of windows on every face, roofs, the lawn and road network around it. Not yet verified from the driver's seat at 390x844 — the nearest campus road is 121 m from the centre, so the faculty is seen across the lawn rather than from a kerb; an access road to its entrance is the next change.
