@@ -1627,3 +1627,13 @@ Faculty of Agriculture, second faculty built from the map. OSM relation 1400893 
 Science: the name band was on the back bar, where no road can see it. It now sits on sciFront, the east bar that faces the nearest road.
 
 Both buildings are deep inside their blocks: the nearest road in data/campus.json is 121 m from the Science centre and 202 m from the Agriculture centre, so from a kerb you see them across lawn rather than beside the car. The campus path network does run past them, which is why the aerial reads connected, but the driveable network does not reach either entrance. That is the next structural fix: the OSM service-road network inside the campus, so every faculty has a road beside it and the drive stops being one avenue with empty blocks on both sides.
+
+## Dec 29: the campus service-road network from OSM
+
+Both new faculties sat in the middle of a block: the nearest driveable road in data/campus.json was 121 m from the Science centre and 202 m from the Agriculture centre, so the campus was one avenue with buildings seen across lawn. That is what made it read as empty, more than the number of buildings.
+
+data/campus-roads.json carries 198 OSM highway ways inside the campus (service, residential, tertiary, secondary, primary, track; 1426 points) converted to world coordinates with the ICP transform and filtered: a way is dropped when more than 60% of its points already sit within 9 m of a road or path the game has. They are pushed into data.roads after the avenue and the cross street, so the road mesh, the drive graph, the traffic and the minimap all pick them up with no other change.
+
+Effect on the two built faculties: nearest driveable point 121 -> 52 m (Science), 202 -> 60 m (Agriculture).
+
+Checked so far: the aerial over the Agriculture block shows the network running past the building on both sides, and a car placed on one of the new ways reads offRoad=false and accelerates (speed 1.2 m/s after one rendered frame at ts=3, which is the slow-render frame budget, not a stall). Not yet checked: a long drive over the new network for seams, kerbs or a car catching on a corner, and whether the chase spawn points still land on tarmac. Both before the next trial.

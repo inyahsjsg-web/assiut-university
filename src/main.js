@@ -404,6 +404,12 @@ async function start() {
   data.roads.push(...paths);
   data.roads.push({ t: 'main', w: 16, p: [[AVENUE_X, 46], [AVENUE_X, -420]] });
   data.roads.push({ t: 'street', w: 15, p: [[-280, 40], [280, 40]] });
+  // the campus service-road network from OSM (198 ways, 1426 points), so the faculties are on
+  // a road and not seen across lawn: the nearest driveable point to the Science centre was
+  // 121 m before this and to Agriculture 202 m. Duplicates of the roads already in
+  // campus.json were dropped when the file was built.
+  const campusRoads = await fetch('data/campus-roads.json').then(r => r.json());
+  data.roads.push(...campusRoads);
   window.__roads = data.roads;
   window.__buildings = data.buildings;
   buildWorld(scene, data, TEX);
