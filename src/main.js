@@ -508,12 +508,25 @@ async function start() {
   // -84.4 deg) instead of one slab, so it reads as the building that is actually on the map.
   const stoneSci = new THREE.MeshStandardMaterial({ color: 0xc0aa86, roughness: 0.92, map: stoneTex(5, 3) });
   const sciMats = { stone: stoneSci, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
-  const sciBack = bandBlock({ w: 96, d: 20, floors: 4, groundH: 4.6, floorH: 3.4, name: 'كلية العلوم', ...sciMats });
+  const sciBack = bandBlock({ w: 96, d: 20, floors: 4, groundH: 4.6, floorH: 3.4, ...sciMats });
   sciBack.position.set(-306.2, 0, -424.9); sciBack.rotation.y = 1.472; scene.add(sciBack);
-  const sciFront = bandBlock({ w: 99, d: 20, floors: 4, groundH: 4.6, floorH: 3.4, ...sciMats });
+  const sciFront = bandBlock({ w: 99, d: 20, floors: 4, groundH: 4.6, floorH: 3.4, name: 'كلية العلوم', ...sciMats });
   sciFront.position.set(-238.7, 0, -422.8); sciFront.rotation.y = 1.472; scene.add(sciFront);
   const sciWest = bandBlock({ w: 17, d: 67, floors: 4, groundH: 4.6, floorH: 3.4, ...sciMats });
   sciWest.position.set(-287.8, 0, -367.3); sciWest.rotation.y = 1.472; scene.add(sciWest);
+
+  // Faculty of Agriculture (OSM relation 1400893). Same courtyard comb as Science: a 21 m
+  // back bar, a 17 m front bar 66 m apart and a 21 m cross-bar at the west end, 132 x 85 m
+  // overall, long axis -87.1 deg. Built as those three bars on the real outline (centre
+  // -526,-379), not as a slab, so the name sits on the building that is on the map.
+  const stoneAgri = new THREE.MeshStandardMaterial({ color: 0xc6b492, roughness: 0.92, map: stoneTex(5, 3) });
+  const agriMats = { stone: stoneAgri, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
+  const agriBack = bandBlock({ w: 110, d: 21, floors: 3, groundH: 4.6, floorH: 3.4, ...agriMats });
+  agriBack.position.set(-556.6, 0, -365.1); agriBack.rotation.y = 1.5209; scene.add(agriBack);
+  const agriFront = bandBlock({ w: 111, d: 17, floors: 3, groundH: 4.6, floorH: 3.4, name: 'كلية الزراعة', ...agriMats });
+  agriFront.position.set(-490.2, 0, -382.3); agriFront.rotation.y = 1.5209; scene.add(agriFront);
+  const agriWest = bandBlock({ w: 21, d: 68, floors: 3, groundH: 4.6, floorH: 3.4, ...agriMats });
+  agriWest.position.set(-535.4, 0, -319.0); agriWest.rotation.y = 1.5209; scene.add(agriWest);
 
   // two more avenue blocks get a modelled front too: a 62 m bar on the east side at the
   // north end and the square block past it. No name band - their real identity is not

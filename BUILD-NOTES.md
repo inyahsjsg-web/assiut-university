@@ -1619,3 +1619,11 @@ Placing it needed a transform between lat/lon and the game's world coordinates. 
 One generic block was removed with it: the 64.7 x 5.9 sliver at (-238.1, -429.9) sat inside the front bar and poked through its facade. The block at (-212, -405) is kept: it is 60 m east of the outline and reads as a neighbour, not an overlap.
 
 Verified from a free camera over the complex at 844x390 (`sci_air.png`): three bars, floors of windows on every face, roofs, the lawn and road network around it. Not yet verified from the driver's seat at 390x844 — the nearest campus road is 121 m from the centre, so the faculty is seen across the lawn rather than from a kerb; an access road to its entrance is the next change.
+
+## Dec 29: كلية الزراعة, and the Science name band moved to the road face
+
+Faculty of Agriculture, second faculty built from the map. OSM relation 1400893 is the same courtyard comb as Science: a 21 m back bar, a 17 m front bar 66 m apart, and a 21 m cross-bar at the west end, 132 x 85 m overall, long axis -87.1 deg. Built as those three bars on the real outline (centre -526, -379, rotation.y 1.5209), three floors, stone 0xc6b492, and the name band «كلية الزراعة» on the front bar. No generic block sat on its outline, so nothing was removed for it.
+
+Science: the name band was on the back bar, where no road can see it. It now sits on sciFront, the east bar that faces the nearest road.
+
+Both buildings are deep inside their blocks: the nearest road in data/campus.json is 121 m from the Science centre and 202 m from the Agriculture centre, so from a kerb you see them across lawn rather than beside the car. The campus path network does run past them, which is why the aerial reads connected, but the driveable network does not reach either entrance. That is the next structural fix: the OSM service-road network inside the campus, so every faculty has a road beside it and the drive stops being one avenue with empty blocks on both sides.
