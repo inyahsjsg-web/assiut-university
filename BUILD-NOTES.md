@@ -1637,3 +1637,11 @@ data/campus-roads.json carries 198 OSM highway ways inside the campus (service, 
 Effect on the two built faculties: nearest driveable point 121 -> 52 m (Science), 202 -> 60 m (Agriculture).
 
 Checked so far: the aerial over the Agriculture block shows the network running past the building on both sides, and a car placed on one of the new ways reads offRoad=false and accelerates (speed 1.2 m/s after one rendered frame at ts=3, which is the slow-render frame budget, not a stall). Not yet checked: a long drive over the new network for seams, kerbs or a car catching on a corner, and whether the chase spawn points still land on tarmac. Both before the next trial.
+
+## Dec 30: كلية التربية
+
+OSM carries no building polygon for the Education faculty, only the node 5427951524 «كلية التربية». The nearest building outline to that node is way 97495651, a single 86.9 x 27.2 m bar 40 m from it, and that is what is built: centre (-153.4, -421.9), long axis 0.274 rad, four floors, its own stone 0xc9b89b, name band «كلية التربية». Named from the node it is next to, not from a polygon that carries the name, and that is a weaker claim than the other three faculties.
+
+The 25 x 24 generic block at (-147.9, -406.8) was removed: it sat inside the new bar's footprint and would have poked through the facade. That block was the only thing standing on this ground before, so the change is visible from the road 15 m away.
+
+Checked from a free camera at 844x390 (`educ_air.png`): the bar reads as a faculty among the smaller blocks, with the service-road network on both sides and the palms in front.

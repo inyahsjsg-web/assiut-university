@@ -534,6 +534,16 @@ async function start() {
   const agriWest = bandBlock({ w: 21, d: 68, floors: 3, groundH: 4.6, floorH: 3.4, ...agriMats });
   agriWest.position.set(-535.4, 0, -319.0); agriWest.rotation.y = 1.5209; scene.add(agriWest);
 
+  // Faculty of Education. OSM has no building polygon carrying its name, only the node
+  // 5427951524 «كلية التربية»; the nearest building outline to that node is way 97495651,
+  // a single 86.9 x 27.2 m bar 40 m from it, so that is what is built here (centre
+  // -153,-422, long axis 0.274 rad). Four floors and its own stone so it does not read as
+  // the generic block that used to stand on this ground.
+  const stoneEduc = new THREE.MeshStandardMaterial({ color: 0xc9b89b, roughness: 0.92, map: stoneTex(5, 3) });
+  const educMats = { stone: stoneEduc, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
+  const educMain = bandBlock({ w: 86.9, d: 27.2, floors: 4, groundH: 4.8, floorH: 3.3, name: 'كلية التربية', ...educMats });
+  educMain.position.set(-153.4, 0, -421.9); educMain.rotation.y = 0.2739; scene.add(educMain);
+
   // two more avenue blocks get a modelled front too: a 62 m bar on the east side at the
   // north end and the square block past it. No name band - their real identity is not
   // established, so they stay unnamed rather than carry a wrong faculty name.
@@ -626,7 +636,7 @@ async function start() {
     [2.8, -388.1, 49.8, 16.1, -1.712], [-949.0, -39.2, 39.7, 19.5, 0.249],
     [-362.5, -495.4, 41.1, 17.3, 0.178], [54.2, -381.7, 54.5, 12.7, 1.423],
     [135.3, -482.2, 61.4, 11.2, 0.365], [-998.1, -27.9, 36.2, 17.0, 0.243],
-    [-147.9, -406.8, 25.0, 24.0, 1.856], [-437.0, -483.8, 24.7, 24.1, 1.775],
+    [-437.0, -483.8, 24.7, 24.1, 1.775],
     [-1039.9, -244.5, 25.3, 23.1, 0.247], [-691.9, -418.1, 24.6, 23.1, 0.292],
     [-272.3, -513.5, 28.7, 19.6, 0.274],
     [-881.9, -205.9, 29.4, 23.2, 0.226], [-99.3, -608.2, 42.9, 12.4, -2.852],
