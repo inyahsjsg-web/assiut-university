@@ -1645,3 +1645,11 @@ OSM carries no building polygon for the Education faculty, only the node 5427951
 The 25 x 24 generic block at (-147.9, -406.8) was removed: it sat inside the new bar's footprint and would have poked through the facade. That block was the only thing standing on this ground before, so the change is visible from the road 15 m away.
 
 Checked from a free camera at 844x390 (`educ_air.png`): the bar reads as a faculty among the smaller blocks, with the service-road network on both sides and the palms in front.
+
+## Dec 31: كلية التربية الرياضية
+
+Fourth faculty from the map. OSM relation 1401985 is another courtyard plan, turned across the others: a 67 x 14 m back bar, a 78 x 15 m front bar 58 m apart, and a 13 x 57 m wing closing the west end, 93 x 73 m overall, long axis -0.215 rad. Built as those three bars at centre (-720, -334), rotation.y 0.2148, three floors, stone 0xbfae90, name band «كلية التربية الرياضية» on the front bar.
+
+Nothing was removed for it: no generic block stood on this outline. The aerial at 844x390 (`sport_air.png`) shows the three bars on their real outline with the service-road network running past the west and south sides, and a separate pre-existing block 70 m north that is not part of the complex.
+
+Still owed from Dec 30: a chase-camera frame of the Education name band. The band itself was verified complete with a free camera (`educ_band2.png`); the seat-camera angle there is blocked by trees and by the wall.

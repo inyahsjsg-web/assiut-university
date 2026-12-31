@@ -544,6 +544,18 @@ async function start() {
   const educMain = bandBlock({ w: 86.9, d: 27.2, floors: 4, groundH: 4.8, floorH: 3.3, name: 'كلية التربية', ...educMats });
   educMain.position.set(-153.4, 0, -421.9); educMain.rotation.y = 0.2739; scene.add(educMain);
 
+  // Faculty of Physical Education (OSM relation 1401985). A courtyard plan like Science and
+  // Agriculture, turned the other way: a 67 x 14 m back bar, a 78 x 15 m front bar 58 m
+  // apart and a 13 x 57 m wing closing the west end, 93 x 73 m overall, long axis -0.215 rad.
+  const stoneSport = new THREE.MeshStandardMaterial({ color: 0xbfae90, roughness: 0.92, map: stoneTex(5, 3) });
+  const sportMats = { stone: stoneSport, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
+  const sportBack = bandBlock({ w: 67, d: 14, floors: 3, groundH: 4.6, floorH: 3.4, ...sportMats });
+  sportBack.position.set(-711.3, 0, -373.0); sportBack.rotation.y = 0.2148; scene.add(sportBack);
+  const sportFront = bandBlock({ w: 78, d: 15, floors: 3, groundH: 4.6, floorH: 3.4, name: 'كلية التربية الرياضية', ...sportMats });
+  sportFront.position.set(-717.8, 0, -311.7); sportFront.rotation.y = 0.2148; scene.add(sportFront);
+  const sportWest = bandBlock({ w: 13, d: 57, floors: 3, groundH: 4.6, floorH: 3.4, ...sportMats });
+  sportWest.position.set(-754.5, 0, -327.2); sportWest.rotation.y = 0.2148; scene.add(sportWest);
+
   // two more avenue blocks get a modelled front too: a 62 m bar on the east side at the
   // north end and the square block past it. No name band - their real identity is not
   // established, so they stay unnamed rather than carry a wrong faculty name.
