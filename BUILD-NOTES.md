@@ -1681,3 +1681,11 @@ No generic block had to be removed for it: its centre was already in MODELLED_C.
 Open, not fixed: the name board is on the east face, but a plain 73 x 38 m shell (a second, coarser OSM polygon over the same complex) still stands there and there is another block 40 m north, so neither face has a clean view yet. The shell's centroid is not the same as the polygon centre, so the MODELLED_C entry added today did not suppress it; that is the first thing to fix, then the name frame.
 
 The aerial (`pharm_air2.png`) shows the four bars on the outline with the roads around them.
+
+### Jan 1, fix: what was actually covering the Pharmacy
+
+The plain mass on the Pharmacy was not an OSM building and not the `MODELLED_C` entry: it was **two hand-placed wing blocks** in main.js `wingBlocks` - `[-831.9,-211.4]` and `[-808.7,-197.6]`, each 69.3 x 22.8 m at 0.237 - which are the min-area rectangles of the same outline the four modelled bars now follow. The east wing was 11 m in front of the name board, which is why no camera could see it.
+
+What changed: the east wing is gone (the four bars stand there), the west wing stays as the outline's own rectangle, and the board on the east face is readable from the road at 30 m (`pharm_eye6.png`). The `MODELLED_C` entry added earlier stays as a harmless guard.
+
+Lesson for the next faculties: a modelled faculty has to remove its own wing/rect blocks from `wingBlocks` and `rectBlocks` too, not only the OSM generic. Check both lists against the footprint before building.

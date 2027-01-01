@@ -659,10 +659,13 @@ async function start() {
   const wingStone = new THREE.MeshStandardMaterial({ color: 0xd0c7b2, roughness: 0.92 });
   const wingBlocks = [
     [-995.4, -174.8, 67.8, 25.5, 0.230], [-906.8, -167.0, 73.3, 24.2, 0.227],
+    // the west wing of the pharmacy complex stays as the outline's own rectangle; its east
+    // wing is gone, the four modelled bars stand there now and a board on the east face had
+    // the old wing 11 m in front of it
+    [-831.9, -211.4, 69.3, 22.8, 0.237],
     [48.0, -200.7, 55.6, 34.3, 1.857], [31.7, -163.6, 55.6, 34.3, 1.857],
     [-1205.1, -261.2, 130.6, 19.2, 0.342], [-1189.7, -244.7, 130.6, 19.2, 0.342],
     [-943.1, -102.2, 137.9, 19.9, 0.255], [-922.1, -112.7, 137.9, 19.9, 0.255],
-    [-831.9, -211.4, 69.3, 22.8, 0.237], [-808.7, -197.6, 69.3, 22.8, 0.237],
     [-542.2, 123.3, 46.5, 38.1, 0.206], [-311.7, 2.5, 165.9, 13.9, 0.230],
   ];
   // real punched openings go to the blocks the driver actually looks at, and nothing else.
