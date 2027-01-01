@@ -581,6 +581,23 @@ async function start() {
     scene.add(sign);
   }
 
+  // Faculty of Pharmacy (OSM footprint 39). An 81 x 57 m comb on a long axis of -13.5 deg:
+  // an east block on the north road, a west block split by a 5 m slot, and a low link across
+  // the south. Four bars, not one slab. No generic block stood here - its centre is already
+  // in world.js MODELLED_C, so nothing had to be removed.
+  const stonePharm = new THREE.MeshStandardMaterial({ color: 0xc2b394, roughness: 0.92, map: stoneTex(5, 3) });
+  const pharmMats = { stone: stonePharm, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
+  // the board faces east, on the side the campus road runs past; the north face looks
+  // straight into the next block 40 m away and a board there would never be seen
+  const pharmEast = bandBlock({ w: 33, d: 31, floors: 3, groundH: 4.6, floorH: 3.4, name: 'كلية الصيدلة', ...pharmMats });
+  pharmEast.position.set(-798.2, 0, -203.1); pharmEast.rotation.y = 1.806; scene.add(pharmEast);
+  const pharmWestN = bandBlock({ w: 18, d: 20.3, floors: 3, groundH: 4.6, floorH: 3.4, ...pharmMats });
+  pharmWestN.position.set(-843.2, 0, -182.7); pharmWestN.rotation.y = 0.2355; scene.add(pharmWestN);
+  const pharmWestS = bandBlock({ w: 18, d: 21.3, floors: 3, groundH: 4.6, floorH: 3.4, ...pharmMats });
+  pharmWestS.position.set(-849.3, 0, -208.1); pharmWestS.rotation.y = 0.2355; scene.add(pharmWestS);
+  const pharmLink = bandBlock({ w: 18, d: 7, floors: 2, groundH: 4.6, floorH: 3.4, ...pharmMats });
+  pharmLink.position.set(-828.4, 0, -220.7); pharmLink.rotation.y = -0.384; scene.add(pharmLink);
+
   // two more avenue blocks get a modelled front too: a 62 m bar on the east side at the
   // north end and the square block past it. No name band - their real identity is not
   // established, so they stay unnamed rather than carry a wrong faculty name.

@@ -113,7 +113,10 @@ const MODELLED_C = [[36.5, -286], [-85.3, -499], [-531, 59], [-679, 62], [-855, 
   // 19 Dec: the near-rectangle blocks (OBB fill 0.93 and up)
   [-881.9, -205.9], [-99.3, -608.2], [-417.9, -524.2], [-1141.7, -75.5], [-774.5, -393.2],
   [-406.5, 101.1], [-238.1, -429.9], [-79.1, -441.4], [76.2, -585.0], [-69.9, -413.7],
-  [41.6, -540.6], [13.3, -492.3], [-22.7, -449.4], [-315.3, -501.6]];
+  [41.6, -540.6], [13.3, -492.3], [-22.7, -449.4], [-315.3, -501.6],
+  // 1 Jan: the outer shell of the Pharmacy complex. Its own comb footprint is modelled in
+  // main.js, so the plain 73 x 38 m shell behind it was drawn on top of the new bars.
+  [-808.7, -197.6]];
 function isModelled(b) {
   if (MODELLED.has(b.n)) return true;
   const p = b.p;
@@ -364,6 +367,7 @@ export const SIGHT_WINDOWS = [
   { name: 'education', x: -157.2, z: -408.2, nx: 0.2705, nz: 0.9628, len: 32, half: 14 },
   { name: 'physical education', x: -715.9, z: -303.1, nx: 0.2131, nz: 0.9770, len: 36, half: 17 },
   { name: 'physical education corner board', x: -678.4, z: -311.2, nx: 0.0998, nz: 0.9950, len: 34, half: 19 },
+  { name: 'pharmacy', x: -781.9, z: -207.0, nx: 0.9724, nz: -0.2330, len: 34, half: 17 },
 ];
 export function inSightWindow(x, z) {
   for (const w of SIGHT_WINDOWS) {

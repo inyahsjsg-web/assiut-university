@@ -1671,3 +1671,13 @@ Not yet verified: a clean driver's-seat frame of the corner board. The first att
 - The corner sight window goes from 30 x 13 m to 34 x 19 m: a broadleaf just outside the old half-width still hung over the connector and hid the board.
 - Screenshots lag the polled state by seconds of simulated time (the page keeps stepping while the frame is encoded), so a "drive past" frame can be captured well past the intended spot. The composition frame here is taken with the car stopped at 22 m from the board, speed 0, so nothing in it claims motion.
 - Debug hooks added for capture and measurement: `window.__carState`, `window.__bpolys`, `window.__streetBoxes`. They report; they do not change the game.
+
+## Jan 1: كلية الصيدلة
+
+Fifth faculty from the map, ninth of the 87. OSM footprint 39 is a comb 81 x 57 m on a long axis of -13.5 deg, so it is built as four bars rather than one slab: a 33 x 31 east block, two west blocks 18 x 20.3 and 18 x 21.3 split by the 5 m slot the outline shows, and an 18 x 7 low link across the south. Three floors, stone 0xc2b394, centre (-827.4, -202.7), long axis 0.2355 rad.
+
+No generic block had to be removed for it: its centre was already in MODELLED_C.
+
+Open, not fixed: the name board is on the east face, but a plain 73 x 38 m shell (a second, coarser OSM polygon over the same complex) still stands there and there is another block 40 m north, so neither face has a clean view yet. The shell's centroid is not the same as the polygon centre, so the MODELLED_C entry added today did not suppress it; that is the first thing to fix, then the name frame.
+
+The aerial (`pharm_air2.png`) shows the four bars on the outline with the roads around them.
