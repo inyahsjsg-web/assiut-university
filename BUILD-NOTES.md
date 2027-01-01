@@ -1653,3 +1653,13 @@ Fourth faculty from the map. OSM relation 1401985 is another courtyard plan, tur
 Nothing was removed for it: no generic block stood on this outline. The aerial at 844x390 (`sport_air.png`) shows the three bars on their real outline with the service-road network running past the west and south sides, and a separate pre-existing block 70 m north that is not part of the complex.
 
 Still owed from Dec 30: a chase-camera frame of the Education name band. The band itself was verified complete with a free camera (`educ_band2.png`); the seat-camera angle there is blocked by trees and by the wall.
+
+## Jan 1: the name board has to be visible from the road
+
+Two changes, both from the frames of Dec 31.
+
+1. **Trees no longer stand in front of a name board.** The scatter planted broadleaves along both kerbs with no idea a board was behind them, so the Physical Education frontage sat behind a tree row and no driver's-seat frame could show it. `world.js` now carries `SIGHT_WINDOWS`: for each board built so far (Science, Agriculture, Education, Physical Education, plus the new corner board) a plate position, the direction it faces, how far the view has to stay clear and how wide. Nothing is planted inside one, at either the kerb scatter or the general scatter. A new faculty adds its board here.
+
+2. **A second board at the Physical Education north-east corner.** The wall board faces across the service road, which runs parallel to that wall, so a car coming down the connector from the main campus road read it edge-on. The corner board is the same name turned to face the connector, on two posts with a rail, 9.6 x 1.2 m at 7 m. `facade.js` exports `namePlateMesh` so both boards are drawn by the same code.
+
+Not yet verified: a clean driver's-seat frame of the corner board. The first attempt was taken 0.7 s after placing the car, so the chase camera had not swung round and the car came out side-on, and a broadleaf crown still overhung the connector. The corner window has since been widened to 30 x 13 m and the next shot waits 2.5 s for the camera.

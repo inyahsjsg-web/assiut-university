@@ -565,21 +565,27 @@ export function bandBlock(opts) {
   _uvTile = prevTile;
 
   if (name) {
-    const cv = document.createElement('canvas');
-    cv.width = 1024; cv.height = 128;
-    const c = cv.getContext('2d');
-    c.fillStyle = '#efe8d8'; c.fillRect(0, 0, 1024, 128);
-    c.fillStyle = '#8a6a1f';
-    c.font = 'bold 74px "Noto Naskh Arabic", "Amiri", serif';
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(name, 512, 68);
-    const tex = new THREE.CanvasTexture(cv);
-    tex.anisotropy = 4;
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.2),
-      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+    const plate = namePlateMesh(name);
     plate.position.set(0, 6.05, ez + 1.32);
     grp.add(plate);
   }
   grp.userData.block = { w: opts.w, d: opts.d };
   return grp;
+}
+
+// the faculty name board: one canvas, one plane. Pulled out of bandBlock so a second
+// board can hang where the wall-mounted one cannot be read from the road.
+export function namePlateMesh(name, w = 9.6, h = 1.2) {
+  const cv = document.createElement('canvas');
+  cv.width = 1024; cv.height = 128;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#efe8d8'; c.fillRect(0, 0, 1024, 128);
+  c.fillStyle = '#8a6a1f';
+  c.font = 'bold 74px "Noto Naskh Arabic", "Amiri", serif';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(name, 512, 68);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.anisotropy = 4;
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
 }

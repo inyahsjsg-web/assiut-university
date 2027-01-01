@@ -352,6 +352,30 @@ function crownOnlyGeo(geo, yMin, rMin) {
   return out;
 }
 
+// A faculty name board is only worth having if the road can see it. Trees were scattered
+// along both kerbs with no idea that a board stood behind them, so a row of broadleaves
+// ended up between the service road and the Physical Education frontage and the building
+// was invisible from the driver's seat. These are the clear windows in front of the boards
+// built so far (plate position, plate normal, reach, half width): nothing is planted
+// inside one. A new faculty adds its board here.
+export const SIGHT_WINDOWS = [
+  { name: 'science', x: -227.4, z: -421.7, nx: 0.9951, nz: 0.0990, len: 32, half: 14 },
+  { name: 'agriculture', x: -480.4, z: -381.8, nx: 0.9988, nz: 0.0488, len: 32, half: 14 },
+  { name: 'education', x: -157.2, z: -408.2, nx: 0.2705, nz: 0.9628, len: 32, half: 14 },
+  { name: 'physical education', x: -715.9, z: -303.1, nx: 0.2131, nz: 0.9770, len: 36, half: 17 },
+  { name: 'physical education corner board', x: -678.4, z: -311.2, nx: 0.0998, nz: 0.9950, len: 30, half: 13 },
+];
+export function inSightWindow(x, z) {
+  for (const w of SIGHT_WINDOWS) {
+    const dx = x - w.x, dz = z - w.z;
+    const along = dx * w.nx + dz * w.nz;
+    if (along < -2 || along > w.len) continue;
+    const side = -dx * w.nz + dz * w.nx;
+    if (Math.abs(side) < w.half) return true;
+  }
+  return false;
+}
+
 export function buildWorld(scene, data, TEX) {
   // the ground outside the campus is desert: dust, gravel and dry scrub patches,
   // so it reads as ground rather than a flat sheet
@@ -1005,6 +1029,7 @@ export function buildWorld(scene, data, TEX) {
         const px = x1 + nx * off + (rnd() - .5) * 3, pz = z1 + nz * off + (rnd() - .5) * 3;
         if (Math.hypot(px, pz - 30) < 55) continue;
         if (Math.abs(px) < 26 && pz < 70 && pz > -120) continue;
+        if (inSightWindow(px, pz)) continue;
         spots.push([px, pz]);
       }
     }
@@ -1017,6 +1042,7 @@ export function buildWorld(scene, data, TEX) {
     const x = -1340 + rnd() * 1800, z = -650 + rnd() * 920;
     if (Math.abs(x) < 26 && z < 70 && z > -120) continue;
     if (data.campus && data.campus.length > 5 && !pointInPoly(x, z, data.campus)) continue;
+    if (inSightWindow(x, z)) continue;
     let bad = false;
     for (const poly of shapes) { if (pointInPoly(x, z, poly)) { bad = true; break; } }
     if (!bad) spots.push([x, z]);

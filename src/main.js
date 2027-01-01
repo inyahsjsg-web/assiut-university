@@ -7,7 +7,7 @@ import { createAudio } from './audio.js';
 import { buildGate, GATE_BOXES } from './gate.js';
 import { buildStreet } from './street.js';
 import { buildCar } from './car.js';
-import { facultyBlock, bandBlock } from './facade.js';
+import { facultyBlock, bandBlock, namePlateMesh } from './facade.js';
 import { buildParkedCars } from './parkcars.js';
 import { createChase } from './chase.js';
 import { batchStatic } from './batch.js';
@@ -555,6 +555,30 @@ async function start() {
   sportFront.position.set(-717.8, 0, -311.7); sportFront.rotation.y = 0.2148; scene.add(sportFront);
   const sportWest = bandBlock({ w: 13, d: 57, floors: 3, groundH: 4.6, floorH: 3.4, ...sportMats });
   sportWest.position.set(-754.5, 0, -327.2); sportWest.rotation.y = 0.2148; scene.add(sportWest);
+
+  // The board on the wall faces the service road across it, so a car coming down the
+  // connector from the main campus road reads it edge-on, and the broadleaves along the
+  // kerb stood in front of it anyway. This is the same name on a board at the north-east
+  // corner, turned to face that connector, so the approach sees it face-on.
+  {
+    const sign = new THREE.Group();
+    const board = namePlateMesh('كلية التربية الرياضية', 9.6, 1.2);
+    board.position.y = 7.0;
+    sign.add(board);
+    const postG = new THREE.BoxGeometry(0.42, 7.0, 0.42);
+    for (const sx of [-4.3, 4.3]) {
+      const post = new THREE.Mesh(postG, trimM);
+      post.position.set(sx, 3.5, -0.12);
+      post.castShadow = true;
+      sign.add(post);
+    }
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(9.9, 0.24, 0.3), trimM);
+    rail.position.y = 7.66; rail.castShadow = true;
+    sign.add(rail);
+    sign.position.set(-678.4, 0, -311.2);
+    sign.rotation.y = 0.10;
+    scene.add(sign);
+  }
 
   // two more avenue blocks get a modelled front too: a 62 m bar on the east side at the
   // north end and the square block past it. No name band - their real identity is not
