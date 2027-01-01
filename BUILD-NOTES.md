@@ -1663,3 +1663,11 @@ Two changes, both from the frames of Dec 31.
 2. **A second board at the Physical Education north-east corner.** The wall board faces across the service road, which runs parallel to that wall, so a car coming down the connector from the main campus road read it edge-on. The corner board is the same name turned to face the connector, on two posts with a rail, 9.6 x 1.2 m at 7 m. `facade.js` exports `namePlateMesh` so both boards are drawn by the same code.
 
 Not yet verified: a clean driver's-seat frame of the corner board. The first attempt was taken 0.7 s after placing the car, so the chase camera had not swung round and the car came out side-on, and a broadleaf crown still overhung the connector. The corner window has since been widened to 30 x 13 m and the next shot waits 2.5 s for the camera.
+
+### Jan 1, second pass: how to capture motion, and the corner window
+
+- The capture harness was the bug, not the game. `dt` is clamped at 0.05 s, and headless Chrome draws this scene at **0.29 fps** (measured: 2 frames in 7 s), so a 1.8 s poll window often advanced zero frames and the taxi looked pinned. Measured with a real run: 14.25 m travelled, 51 km/h at the shot, off:false.
+- The taxi also crept north-west on every heading except 0 until `state.steer` was set to 0 as well as the input axis: an unset steer field drifts.
+- The corner sight window goes from 30 x 13 m to 34 x 19 m: a broadleaf just outside the old half-width still hung over the connector and hid the board.
+- Screenshots lag the polled state by seconds of simulated time (the page keeps stepping while the frame is encoded), so a "drive past" frame can be captured well past the intended spot. The composition frame here is taken with the car stopped at 22 m from the board, speed 0, so nothing in it claims motion.
+- Debug hooks added for capture and measurement: `window.__carState`, `window.__bpolys`, `window.__streetBoxes`. They report; they do not change the game.

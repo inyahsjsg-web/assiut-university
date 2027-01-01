@@ -363,7 +363,7 @@ export const SIGHT_WINDOWS = [
   { name: 'agriculture', x: -480.4, z: -381.8, nx: 0.9988, nz: 0.0488, len: 32, half: 14 },
   { name: 'education', x: -157.2, z: -408.2, nx: 0.2705, nz: 0.9628, len: 32, half: 14 },
   { name: 'physical education', x: -715.9, z: -303.1, nx: 0.2131, nz: 0.9770, len: 36, half: 17 },
-  { name: 'physical education corner board', x: -678.4, z: -311.2, nx: 0.0998, nz: 0.9950, len: 30, half: 13 },
+  { name: 'physical education corner board', x: -678.4, z: -311.2, nx: 0.0998, nz: 0.9950, len: 34, half: 19 },
 ];
 export function inSightWindow(x, z) {
   for (const w of SIGHT_WINDOWS) {
