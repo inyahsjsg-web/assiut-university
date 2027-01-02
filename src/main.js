@@ -608,6 +608,48 @@ async function start() {
   const fciMain = bandBlock({ w: 26.9, d: 75.1, floors: 3, groundH: 4.8, floorH: 3.4, name: 'معامل الحاسبات FCI', ...fciMats });
   fciMain.position.set(-608.4, 0, -45.1); fciMain.rotation.y = -1.311; scene.add(fciMain);
 
+  // University Hospital (OSM footprint 78). The outline is one 188 x 77 m compound at 0.58
+  // fill, so it is not one slab: a 106 x 34 m block along the east, and two 50 x 30 m blocks
+  // behind it, all on the outline's own axis of 166 deg. The east face stands 10 m off the
+  // service road that runs up the hospital's east side, so the entrance opens onto it. The
+  // outline's west tip is a 5 m sliver that overlaps the 11 m secondary road in OSM, so it
+  // stays unbuilt rather than putting a wall in the road.
+  const stoneHosp = new THREE.MeshStandardMaterial({ color: 0xd9d3c6, roughness: 0.92, map: stoneTex(5, 3) });
+  const stoneHosp2 = new THREE.MeshStandardMaterial({ color: 0xcdc5b4, roughness: 0.92, map: stoneTex(5, 3) });
+  const hospMats = { stone: stoneHosp, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
+  const hospMats2 = { stone: stoneHosp2, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
+  const hospEast = bandBlock({ w: 34, d: 106, floors: 3, groundH: 4.6, floorH: 3.4, ...hospMats });
+  hospEast.position.set(-970.6, 0, 5.0); hospEast.rotation.y = 1.8146; scene.add(hospEast);
+  const hospW1 = bandBlock({ w: 30, d: 50, floors: 3, groundH: 4.6, floorH: 3.4, farBand: true, ...hospMats2 });
+  hospW1.position.set(-1042.9, 0, 37.4); hospW1.rotation.y = -1.327; scene.add(hospW1);
+  const hospW2 = bandBlock({ w: 30, d: 50, floors: 3, groundH: 4.6, floorH: 3.4, farBand: true, ...hospMats2 });
+  hospW2.position.set(-1050.9, 0, 5.4); hospW2.rotation.y = -1.327; scene.add(hospW2);
+
+  // The hospital's name cannot go on a wall: its long faces run parallel to the two roads
+  // that pass it, 13 m and 10 m off, so a band there is read edge-on, and its east face
+  // looks straight up a 6 m service road with a row of broadleaves in front of it. So the
+  // name stands on its own board beside the diagonal road south of the compound, turned to
+  // face back down the approach a car coming from the campus actually drives.
+  {
+    const sign = new THREE.Group();
+    const board = namePlateMesh('مستشفى الجامعة', 9.6, 1.2);
+    board.position.y = 7.0;
+    sign.add(board);
+    const postG = new THREE.BoxGeometry(0.42, 7.0, 0.42);
+    for (const sx of [-4.3, 4.3]) {
+      const post = new THREE.Mesh(postG, trimM);
+      post.position.set(sx, 3.5, -0.12);
+      post.castShadow = true;
+      sign.add(post);
+    }
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(9.9, 0.24, 0.3), trimM);
+    rail.position.y = 7.66; rail.castShadow = true;
+    sign.add(rail);
+    sign.position.set(-970, 0, -34);
+    sign.rotation.y = 1.619;
+    scene.add(sign);
+  }
+
   // two more avenue blocks get a modelled front too: a 62 m bar on the east side at the
   // north end and the square block past it. No name band - their real identity is not
   // established, so they stay unnamed rather than carry a wrong faculty name.

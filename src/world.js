@@ -370,6 +370,7 @@ export const SIGHT_WINDOWS = [
   { name: 'pharmacy', x: -781.9, z: -207.0, nx: 0.9724, nz: -0.2330, len: 34, half: 17 },
   { name: 'fci', x: -646.1, z: -35.1, nx: -0.9660, nz: 0.2570, len: 40, half: 18 },
   { name: 'administration', x: -240, z: -302, nx: 0, nz: -1, len: 34, half: 18 },
+  { name: 'hospital', x: -970, z: -34, nx: 1.0, nz: -0.05, len: 46, half: 18 },
 ];
 export function inSightWindow(x, z) {
   for (const w of SIGHT_WINDOWS) {

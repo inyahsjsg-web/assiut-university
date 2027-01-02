@@ -1703,3 +1703,11 @@ The name board is on the west end, the only side a road reaches (the nearest ser
 The administration compound was already built - four bars hugging the ring OSM gives as one 9886 m2 concave outline (main.js `adminBars`) - but it carried no name, and it could not have one on a wall: the four bars face each other across a courtyard and no face of the compound looks at a road. So the name stands on its own board at the south edge (-240, -312), 9.6 x 1.2 m at 7 m on two posts, facing south down the service road at x -255, and the driver reads it head on. The board is not a bandBlock plate, so it needed its own sight window in `SIGHT_WINDOWS`.
 
 Guest house: not built. There is no footprint for it in the campus data (the footprint list has science, agriculture, education, sport, pharmacy, FCI, hospital, admin, dorms and the hall), so it needs its own Overpass lookup before it can stand on its real outline - guessing a position would put a building where the map has none.
+
+## Jan 2: University Hospital
+
+The outline is one 188 x 77 m compound at 0.58 fill, so it is not one slab: a 106 x 34 m block along the east, and two 50 x 30 m blocks behind it, all on the outline's own axis of 166 deg, 3 floors each, which is the 11 m OSM gives the outline. The east face stands 10 m off the service road up the hospital's east side, so the entrance opens onto it. The outline's west tip is a 5 m sliver that overlaps the 11 m secondary road in OSM, so it stays unbuilt rather than putting a wall in the road.
+
+The name cannot go on a wall here. The two long faces run parallel to the roads that pass them, 13 m and 10 m off, so a band on either is read edge-on; the east face looks up a 6 m service road with a row of broadleaves in front. So the name stands on its own board at (-970, -34), beside the diagonal road south of the compound, turned to face back down the approach. That placement is not yet verified from the driver's seat - see the note at the end of this entry.
+
+Unverified: the seat-height frame of the board. Two attempts put the chase camera inside buildings on the south side of that road, so the approach point still has to be found.
