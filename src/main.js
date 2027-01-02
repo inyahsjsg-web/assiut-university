@@ -628,8 +628,9 @@ async function start() {
   // The hospital's name cannot go on a wall: its long faces run parallel to the two roads
   // that pass it, 13 m and 10 m off, so a band there is read edge-on, and its east face
   // looks straight up a 6 m service road with a row of broadleaves in front of it. So the
-  // name stands on its own board beside the diagonal road south of the compound, turned to
-  // face back down the approach a car coming from the campus actually drives.
+  // name stands on its own board east of that service road at the hospital's gate, facing
+  // north up the open stretch of that road; south of it the street is only a few metres
+  // wide between the hospital and the next block, and the chase camera has no room there.
   {
     const sign = new THREE.Group();
     const board = namePlateMesh('مستشفى الجامعة', 9.6, 1.2);
@@ -645,8 +646,8 @@ async function start() {
     const rail = new THREE.Mesh(new THREE.BoxGeometry(9.9, 0.24, 0.3), trimM);
     rail.position.y = 7.66; rail.castShadow = true;
     sign.add(rail);
-    sign.position.set(-970, 0, -34);
-    sign.rotation.y = 1.619;
+    sign.position.set(-899, 0, 9);
+    sign.rotation.y = 0;
     scene.add(sign);
   }
 
