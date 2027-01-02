@@ -1721,3 +1721,7 @@ A block whose OSM outline crosses a road was drawn straight over it. South of th
 Hand-built blocks in main.js are not clipped - they are placed deliberately on their own footprints - but a new block must not cross a road either.
 
 The hospital's name board now faces south down that service road, the way a car comes up from the campus, at (-899, 9).
+
+## Jan 2, night: the hospital plate is a size up
+
+The only stop point on the hospital's east road with room for the chase camera is 54 m from the board, where a 9.6 x 1.2 m plate reads at about 20 px. The plate is now 12 x 1.6 m on 8 m posts. Unverified: the frame still has not been captured - the stop point at (-906, -45) puts the camera inside a tree canopy, so the next step is to find a gap in the palms along that road rather than another building measurement.

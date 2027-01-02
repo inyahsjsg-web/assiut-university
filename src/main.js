@@ -632,19 +632,21 @@ async function start() {
   // south down it, the way a car comes up from the campus. It could not be read from that
   // side until the city block lying across the road was cut back to the road edge.
   {
+    // the stop point on this road that has room for the chase camera is 54 m out, so the
+    // plate is a size up from the other faculties' 9.6 x 1.2: at 54 m it still reads
     const sign = new THREE.Group();
-    const board = namePlateMesh('مستشفى الجامعة', 9.6, 1.2);
-    board.position.y = 7.0;
+    const board = namePlateMesh('مستشفى الجامعة', 12.0, 1.6);
+    board.position.y = 8.0;
     sign.add(board);
-    const postG = new THREE.BoxGeometry(0.42, 7.0, 0.42);
-    for (const sx of [-4.3, 4.3]) {
+    const postG = new THREE.BoxGeometry(0.44, 8.0, 0.44);
+    for (const sx of [-5.4, 5.4]) {
       const post = new THREE.Mesh(postG, trimM);
-      post.position.set(sx, 3.5, -0.12);
+      post.position.set(sx, 4.0, -0.12);
       post.castShadow = true;
       sign.add(post);
     }
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(9.9, 0.24, 0.3), trimM);
-    rail.position.y = 7.66; rail.castShadow = true;
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(12.4, 0.26, 0.32), trimM);
+    rail.position.y = 8.76; rail.castShadow = true;
     sign.add(rail);
     sign.position.set(-899, 0, 9);
     sign.rotation.y = Math.PI;
