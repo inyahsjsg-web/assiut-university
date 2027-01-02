@@ -1713,3 +1713,11 @@ The name cannot go on a wall here. The two long faces run parallel to the roads 
 The first placement, (-970, -34) on the diagonal road south of the compound, was wrong: the OSM city blocks south of that road are drawn over the road itself (one spans x -975 to -927 across z -25 to -54), so the board stood inside a building and the chase camera could not be put there either. The east road south of z 0 has the same problem in miniature - the block at x -909 runs to the road's edge, leaving a 2-3 m street - so the only stretch of road with room for a chase camera is the open ground north of z 0, and the board faces that way.
 
 Unverified: the driver-seat frame of the board. Attempts from the open stretch north of it have not yet framed the plate clear of the tree canopy, so the readable-name frame for this faculty is still owed.
+
+## Jan 2: the road always wins
+
+A block whose OSM outline crosses a road was drawn straight over it. South of the hospital one city block covers 50 m of the service road, so the road could not be driven and the chase camera could not be put on it. From today every generic block is cut back to the road edge on the side its own centre sits on, before it is drawn and before its collision shape is registered (`clipRoads` in world.js, corridor = road width / 2 + 0.8 m). Measured after the change: the free corridor south of the hospital widened 4 m on its east side, to the road's own edge.
+
+Hand-built blocks in main.js are not clipped - they are placed deliberately on their own footprints - but a new block must not cross a road either.
+
+The hospital's name board now faces south down that service road, the way a car comes up from the campus, at (-899, 9).

@@ -629,8 +629,8 @@ async function start() {
   // that pass it, 13 m and 10 m off, so a band there is read edge-on, and its east face
   // looks straight up a 6 m service road with a row of broadleaves in front of it. So the
   // name stands on its own board east of that service road at the hospital's gate, facing
-  // north up the open stretch of that road; south of it the street is only a few metres
-  // wide between the hospital and the next block, and the chase camera has no room there.
+  // south down it, the way a car comes up from the campus. It could not be read from that
+  // side until the city block lying across the road was cut back to the road edge.
   {
     const sign = new THREE.Group();
     const board = namePlateMesh('مستشفى الجامعة', 9.6, 1.2);
@@ -647,7 +647,7 @@ async function start() {
     rail.position.y = 7.66; rail.castShadow = true;
     sign.add(rail);
     sign.position.set(-899, 0, 9);
-    sign.rotation.y = 0;
+    sign.rotation.y = Math.PI;
     scene.add(sign);
   }
 

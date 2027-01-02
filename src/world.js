@@ -49,6 +49,53 @@ class Acc {
   get empty() { return this.pos.length === 0; }
 }
 
+// The road always wins. A city block whose OSM outline crosses a road used to be drawn
+// straight over it: south of the university hospital one block covers 50 m of the service
+// road, and the chase camera could not be placed on that road at all. Every block is now
+// cut back to the road edge on the side its own centre sits on, before it is drawn and
+// before its collision shape is registered.
+function clipHalfPlane(poly, nx, nz, lim) {
+  const out = [];
+  const d = (p) => nx * p[0] + nz * p[1] - lim;
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], q = poly[(i + 1) % poly.length];
+    const dp = d(p), dq = d(q);
+    if (dp >= 0) out.push(p);
+    if ((dp >= 0) !== (dq >= 0)) {
+      const t = dp / (dp - dq);
+      out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+    }
+  }
+  return out;
+}
+function clipRoads(poly, segs) {
+  let p = poly;
+  for (const s of segs) {
+    let minx = Infinity, maxx = -Infinity, minz = Infinity, maxz = -Infinity;
+    for (const q of p) {
+      if (q[0] < minx) minx = q[0]; if (q[0] > maxx) maxx = q[0];
+      if (q[1] < minz) minz = q[1]; if (q[1] > maxz) maxz = q[1];
+    }
+    if (s.bx1 < minx || s.bx0 > maxx || s.bz1 < minz || s.bz0 > maxz) continue;
+    let lo = Infinity, hi = -Infinity, tmin = Infinity, tmax = -Infinity;
+    for (const q of p) {
+      const d = s.nx * q[0] + s.nz * q[1] - s.c;
+      if (d < lo) lo = d; if (d > hi) hi = d;
+      const t = (q[0] - s.ax) * s.ux + (q[1] - s.az) * s.uz;
+      if (t < tmin) tmin = t; if (t > tmax) tmax = t;
+    }
+    if (lo >= s.hw || hi <= -s.hw) continue;
+    if (tmax < -s.hw || tmin > s.len + s.hw) continue;
+    let cx = 0, cz = 0;
+    for (const q of p) { cx += q[0]; cz += q[1]; }
+    cx /= p.length; cz /= p.length;
+    const side = (s.nx * cx + s.nz * cz - s.c) >= 0 ? 1 : -1;
+    const next = clipHalfPlane(p, s.nx * side, s.nz * side, s.c * side + s.hw);
+    if (next.length >= 3) p = next;
+  }
+  return p;
+}
+
 function signedArea(poly) {
   let a = 0;
   for (let i = 0; i < poly.length; i++) {
@@ -742,11 +789,27 @@ export function buildWorld(scene, data, TEX) {
     const cz = b.p.reduce((s2, q) => s2 + q[1], 0) / b.p.length;
     if (Math.abs(cx - AVENUE_X) < 85 && cz > -440 && cz < 60) detailed.add(i);
   });
+  const roadSegs = [];
+  for (const r of data.roads) {
+    const hw = (r.w || 5) / 2 + 0.8;
+    for (let i = 0; i < r.p.length - 1; i++) {
+      const ax = r.p[i][0], az = r.p[i][1], bx = r.p[i + 1][0], bz = r.p[i + 1][1];
+      const len = Math.hypot(bx - ax, bz - az);
+      if (len < 0.5) continue;
+      const ux = (bx - ax) / len, uz = (bz - az) / len;
+      const nx = uz, nz = -ux;
+      roadSegs.push({ ax, az, ux, uz, nx, nz, c: nx * ax + nz * az, hw, len,
+        bx0: Math.min(ax, bx) - hw, bx1: Math.max(ax, bx) + hw,
+        bz0: Math.min(az, bz) - hw, bz1: Math.max(az, bz) + hw });
+    }
+  }
   let bi = 0;
   for (const b of data.buildings) {
     let poly = b.p.slice();
     if (signedArea(poly) < 0) poly.reverse();
     if (isModelled(b)) { shapes.push(poly); bi++; continue; }
+    poly = clipRoads(poly, roadSegs);
+    if (poly.length < 3 || Math.abs(signedArea(poly)) < 25) { bi++; continue; }
     shapes.push(poly);
     const h = b.h;
     const seed = (bi * 7 + Math.round(poly[0][0] * 3 + poly[0][1] * 5)) >>> 0;
