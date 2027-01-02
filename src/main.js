@@ -864,6 +864,29 @@ async function start() {
     blk.position.set(ab.x, 0, ab.z); blk.rotation.y = ab.rot; scene.add(blk);
   }
 
+  // The compound carried no name: its four bars face each other across a courtyard, so no
+  // wall of it looks at a road. This board stands on the south edge facing the service road
+  // that runs past the compound at x -255, and the driver reads it head on from the south.
+  {
+    const sign = new THREE.Group();
+    const board = namePlateMesh('المبنى الإداري', 9.6, 1.2);
+    board.position.y = 7.0;
+    sign.add(board);
+    const postG = new THREE.BoxGeometry(0.42, 7.0, 0.42);
+    for (const sx of [-4.3, 4.3]) {
+      const post = new THREE.Mesh(postG, trimM);
+      post.position.set(sx, 3.5, -0.12);
+      post.castShadow = true;
+      sign.add(post);
+    }
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(9.9, 0.24, 0.3), trimM);
+    rail.position.y = 7.66; rail.castShadow = true;
+    sign.add(rail);
+    sign.position.set(-240, 0, -312);
+    sign.rotation.y = Math.PI;
+    scene.add(sign);
+  }
+
   let towerFoot = null;
   // ---- far campus ---------------------------------------------------------
   // From the driver's seat mid-avenue the road ran to a pale vanishing point: the blocks

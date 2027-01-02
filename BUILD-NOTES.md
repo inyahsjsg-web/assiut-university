@@ -1697,3 +1697,9 @@ Tenth of the 87. OSM footprint 77 is a clean 75.1 x 26.9 m rectangle on a long a
 The block that used to stand here was a hand-placed 75 x 27 at (-600.4, -44.4) with rotation 1.831 rad, which is about 90 deg off the outline: the bar crossed its own footprint diagonally. It is removed and the measured bar replaces it - the same trap as the Pharmacy wings, caught this time before the aerial.
 
 The name board is on the west end, the only side a road reaches (the nearest service road is 57 m west, the building has 40 m of open ground on every other side), and it reads at 35 m from the road (`fci_eye.png`). The aerial (`fci_air.png`) shows the bar on its outline with the road network around it.
+
+## Jan 2: المبنى الإداري gets its name
+
+The administration compound was already built - four bars hugging the ring OSM gives as one 9886 m2 concave outline (main.js `adminBars`) - but it carried no name, and it could not have one on a wall: the four bars face each other across a courtyard and no face of the compound looks at a road. So the name stands on its own board at the south edge (-240, -312), 9.6 x 1.2 m at 7 m on two posts, facing south down the service road at x -255, and the driver reads it head on. The board is not a bandBlock plate, so it needed its own sight window in `SIGHT_WINDOWS`.
+
+Guest house: not built. There is no footprint for it in the campus data (the footprint list has science, agriculture, education, sport, pharmacy, FCI, hospital, admin, dorms and the hall), so it needs its own Overpass lookup before it can stand on its real outline - guessing a position would put a building where the map has none.
