@@ -1689,3 +1689,11 @@ The plain mass on the Pharmacy was not an OSM building and not the `MODELLED_C` 
 What changed: the east wing is gone (the four bars stand there), the west wing stays as the outline's own rectangle, and the board on the east face is readable from the road at 30 m (`pharm_eye6.png`). The `MODELLED_C` entry added earlier stays as a harmless guard.
 
 Lesson for the next faculties: a modelled faculty has to remove its own wing/rect blocks from `wingBlocks` and `rectBlocks` too, not only the OSM generic. Check both lists against the footprint before building.
+
+## Jan 2: معامل الحاسبات FCI
+
+Tenth of the 87. OSM footprint 77 is a clean 75.1 x 26.9 m rectangle on a long axis of -14.9 deg, so one bar carries it: 26.9 x 75.1, three floors, stone 0xcdbfa4, centre (-608.4, -45.1), rotation.y -1.311.
+
+The block that used to stand here was a hand-placed 75 x 27 at (-600.4, -44.4) with rotation 1.831 rad, which is about 90 deg off the outline: the bar crossed its own footprint diagonally. It is removed and the measured bar replaces it - the same trap as the Pharmacy wings, caught this time before the aerial.
+
+The name board is on the west end, the only side a road reaches (the nearest service road is 57 m west, the building has 40 m of open ground on every other side), and it reads at 35 m from the road (`fci_eye.png`). The aerial (`fci_air.png`) shows the bar on its outline with the road network around it.

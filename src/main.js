@@ -598,6 +598,16 @@ async function start() {
   const pharmLink = bandBlock({ w: 18, d: 7, floors: 2, groundH: 4.6, floorH: 3.4, ...pharmMats });
   pharmLink.position.set(-828.4, 0, -220.7); pharmLink.rotation.y = -0.384; scene.add(pharmLink);
 
+  // Faculty of Computers and Information (OSM footprint 77). A clean 75.1 x 26.9 m rectangle
+  // on a long axis of -14.9 deg, so one bar carries it. The hand block that used to stand
+  // here (75 x 27 at -600.4,-44.4) was rotated 1.831 rad, about 90 deg off the outline, so
+  // the block crossed its own footprint diagonally; it is removed and this bar replaces it.
+  // The name goes on the west end, the only side a road passes (57 m to the west).
+  const stoneFci = new THREE.MeshStandardMaterial({ color: 0xcdbfa4, roughness: 0.92, map: stoneTex(5, 3) });
+  const fciMats = { stone: stoneFci, glass: glassM, trim: trimM, base: baseM, roof: trimM, spandrel: brickM };
+  const fciMain = bandBlock({ w: 26.9, d: 75.1, floors: 3, groundH: 4.8, floorH: 3.4, name: 'معامل الحاسبات FCI', ...fciMats });
+  fciMain.position.set(-608.4, 0, -45.1); fciMain.rotation.y = -1.311; scene.add(fciMain);
+
   // two more avenue blocks get a modelled front too: a 62 m bar on the east side at the
   // north end and the square block past it. No name band - their real identity is not
   // established, so they stay unnamed rather than carry a wrong faculty name.
@@ -645,7 +655,6 @@ async function start() {
     { x: -975.8, z: -282.5, w: 77, d: 27, rot: 0.246, stone: stoneW7 },
     { x: -1053.9, z: -52.6, w: 74, d: 36, rot: 0.349, stone: stoneW6 },
     { x: -1058.8, z: -122.8, w: 74, d: 28, rot: 1.932, stone: stoneW7 },
-    { x: -600.4, z: -44.4, w: 75, d: 27, rot: 1.831, stone: stoneW6 },
   ];
   for (const fb of farBlocks) {
     const blk = bandBlock({ w: fb.w, d: fb.d, floors: 3, groundH: 4.6, floorH: 3.2,
